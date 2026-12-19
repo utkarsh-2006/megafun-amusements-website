@@ -42,9 +42,6 @@ const groups = h.portfolio.groups.map((g) => {
   return { ...g, thumbs, href, count: cats.reduce((n, c) => n + c.attractions.length, 0) };
 });
 
-// Hero composition: one still from each of up to three categories.
-const heroPicks = r.categories.map((c) => c.attractions.find((a) => a.stills[0])).filter((a) => !!a).slice(0, 3);
-
 const sections = [
   'about',
   'portfolio',
@@ -80,61 +77,22 @@ const idx = (s: string) => String(sections.indexOf(s) + 1).padStart(2, '0');
       />
 
       <div class="wrap relative grid min-h-[min(88svh,56rem)] gap-14 pt-16 pb-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-20 lg:pb-32">
-        <div class:list={['relative', heroPicks.length ? 'lg:col-span-7' : 'lg:col-span-10']}>
-          <!-- Descriptive H1 for search; the large line below is the visual tagline. -->
-          <h1 id="hero-title" class="eyebrow max-w-[60ch] text-blue-300 [text-wrap:balance]" data-hero-line>{h.h1}</h1>
-          <p class="t-hero mt-6 font-display">
-            <span class="block" data-hero-line>Attractions,</span>
-            <span class="block" data-hero-line>engineered</span>
+        <div class="relative lg:col-span-10">
+          <!-- One statement, one line of support, one action; the ribbon carries the right side. -->
+          <h1 id="hero-title" class="t-hero font-display">
+            <span class="block" data-hero-line>Attractions,</span>{' '}
+            <span class="block" data-hero-line>engineered</span>{' '}
             <span class="block" data-hero-line>
               to <span class="bg-gradient-to-r from-blue-300 via-brand-violet to-brand-magenta bg-clip-text pr-1 text-transparent">thrill.</span>
             </span>
-          </p>
+          </h1>
           <p class="t-lead mt-8 max-w-[46ch] text-on-dark-muted" data-hero-line>{h.tagline}</p>
-          <div class="mt-10 flex flex-wrap gap-3" data-hero-line>
-            {
-              r.attractions.length > 0 && (
-                <a href="/attractions/" class="btn btn-light">
-                  Explore attractions <ArrowRight class="arrow" aria-hidden="true" />
-                </a>
-              )
-            }
-            <a
-              href={contactHref({ intent: 'project', source: 'home' })}
-              class:list={['btn', r.attractions.length ? 'btn-ghost-dark' : 'btn-light']}
-              data-track="project_cta_click"
-              data-track-source="home"
-            >
-              Discuss a Project {!r.attractions.length && <ArrowRight class="arrow" aria-hidden="true" />}
+          <div class="mt-10" data-hero-line>
+            <a href={contactHref({ intent: 'project', source: 'home' })} class="btn btn-light" data-track="project_cta_click" data-track-source="home">
+              Discuss a Project <ArrowRight class="arrow" aria-hidden="true" />
             </a>
           </div>
         </div>
-
-        {
-          heroPicks.length > 0 && (
-            <div class="relative lg:col-span-5" aria-label="Featured attractions">
-              <div class="grid grid-cols-6 gap-3 sm:gap-4">
-                {heroPicks.map((a, i) => (
-                  <a
-                    href={`/attractions/${a.slug}/`}
-                    class:list={[
-                      'mf-glow group relative block overflow-hidden rounded-2xl ring-1 ring-white/10',
-                      i === 0 && 'col-span-6 sm:col-span-4 sm:row-span-2',
-                      i > 0 && 'col-span-3 sm:col-span-2',
-                    ]}
-                    data-hero-line
-                  >
-                    <MediaFrame media={a.stills[0]} aspect={i === 0 ? '4 / 5' : '3 / 4'} sizes={i === 0 ? '(min-width:1024px) 26vw, 90vw' : '(min-width:1024px) 13vw, 45vw'} eager={i === 0} tone="dark" imgClass="transition-transform duration-700 group-hover:scale-105" />
-                    <span class="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-xl bg-ink-950/75 px-3 py-2 text-[0.8rem] font-semibold text-white backdrop-blur">
-                      {a.name}
-                      <ArrowUpRight class="size-3.5 shrink-0" aria-hidden="true" />
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          )
-        }
       </div>
     </div>
   </section>
