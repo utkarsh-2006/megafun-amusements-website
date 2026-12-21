@@ -7,17 +7,19 @@ primaryCategory: virtual-reality
 secondaryCategories: []
 summary:
   text: "A six-seat virtual-reality motion simulator on an electric motion base."
+  verified: true
   visitor: "A six-seat virtual-reality motion simulator."
   claims:
     - { phrase: "electric motion base", question: "Q-6S" }
 experience:
   - text: "Up to six guests ride together, each wearing a VR headset, while an electric motion base moves the seats in sync with the virtual ride."
+    verified: true
     visitor: "Up to six guests ride together, each wearing a VR headset, while the seats move in sync with the virtual ride."
     claims:
       - { phrase: "electric motion base", question: "Q-6S" }
 features:
   - "Six seats"
-  - { text: "Electric motion base", visitor: null, claims: [{ phrase: "Electric motion base", question: "Q-6S" }] }
+  - { verified: true, text: "Electric motion base", visitor: null, claims: [{ phrase: "Electric motion base", question: "Q-6S" }] }
   - "VR headset per rider"
 variants: []
 suitableVenues: []

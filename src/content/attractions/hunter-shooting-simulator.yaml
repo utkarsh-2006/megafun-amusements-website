@@ -1,25 +1,27 @@
 name: "Hunter Shooting Simulator"
 slug: hunter-shooting-simulator
 operationalStatus: active
-status: review
+status: published
 presentation: entry
 primaryCategory: interactive-games
 secondaryCategories: [virtual-reality]
 summary:
   text: "A shooting-game simulator with omni-directional motion control and environmental effects."
+  verified: true
   visitor: "A shooting-game simulator."
   claims:
     - { phrase: "omni-directional", question: "Q-HU1" }
     - { phrase: "environmental effects", question: "Q-HU1" }
 experience:
   - text: "Players aim at targets in a simulated hunt while motion control and environmental effects react to the game."
+    verified: true
     visitor: "Guests aim at targets in a simulated hunt."
     claims:
       - { phrase: "motion control", question: "Q-HU1" }
       - { phrase: "environmental effects", question: "Q-HU1" }
 features:
-  - { text: "Omni-directional motion control", visitor: null, claims: [{ phrase: "Omni-directional", question: "Q-HU1" }] }
-  - { text: "Environmental effects", visitor: null, claims: [{ phrase: "Environmental effects", question: "Q-HU1" }] }
+  - { verified: true, text: "Omni-directional motion control", visitor: null, claims: [{ phrase: "Omni-directional", question: "Q-HU1" }] }
+  - { verified: true, text: "Environmental effects", visitor: null, claims: [{ phrase: "Environmental effects", question: "Q-HU1" }] }
 variants: []
 suitableVenues: []
 media:

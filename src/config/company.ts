@@ -22,10 +22,10 @@ export const company = {
   /** Shown in titles and structured data. */
   shortName: 'Mega Fun',
 
-  /** Working positioning line (approved copy pending). */
+  /** Positioning line. Confirmed by the owner (website approval, 21 Dec 2026). */
   descriptor: {
     value: 'Amusement attractions manufacturer and turnkey project partner',
-    confirmed: false,
+    confirmed: true,
     source: 'existing-site',
   } satisfies Fact<string>,
 
@@ -39,16 +39,16 @@ export const company = {
 
   contact: {
     /** Shared enquiry mailbox. Published on the existing site; a domain mailbox is recommended. */
-    email: { value: 'megafunamusements@gmail.com', confirmed: false, source: 'existing-site' } satisfies Fact<string>,
+    email: { value: 'megafunamusements@gmail.com', confirmed: true, source: 'existing-site' } satisfies Fact<string>,
     /** E.164 for tel: links, plus the display form. */
     phone: {
       value: { tel: '+919566201124', display: '+91 95662 01124' },
-      confirmed: false,
+      confirmed: true,
       source: 'existing-site',
     } satisfies Fact<{ tel: string; display: string }>,
     address: {
       value: ['#13D, 4th Street, Reddipalayam Road', 'Mogappair Industrial Estate', 'Chennai 600037, India'],
-      confirmed: false,
+      confirmed: true,
       source: 'existing-site',
     } satisfies Fact<string[]>,
     /**

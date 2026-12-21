@@ -1,13 +1,14 @@
 name: "Head on a Platter"
 slug: head-on-a-platter
 operationalStatus: active
-status: review
+status: published
 presentation: entry
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "A classic photo illusion: a guest’s head appears served on a plate."
 experience:
   - text: "A hidden mirror arrangement conceals the guest’s body so only the head appears, resting on a platter."
+    verified: true
     visitor: "The guest’s body is hidden from view, so only the head appears, resting on a platter."
     claims:
       - { phrase: "mirror arrangement", question: "Q-HP1" }

@@ -1,34 +1,37 @@
 name: "5D–9D Motion Theatre"
 slug: motion-theatre
 operationalStatus: active
-status: review
+status: published
 presentation: profile
 illustrations: [motion-theatre, theatre-sheet]
 primaryCategory: immersive-theatres
 secondaryCategories: []
 summary:
   text: "A 3D cinema on a motion seating base, with in-theatre effects, offered in 5D, 6D, 7D and 9D formats."
+  verified: true
   visitor: "A 3D cinema with motion seating and in-theatre effects."
   claims:
     - { phrase: "6D, 7D and 9D formats", question: "Q-MT1" }
 experience:
   - text: "Guests watch a 3D film through polarised glasses while the seating base moves in time with the action."
+    verified: true
     visitor: "Guests watch a 3D film while their seats move in time with the action and effects play out in the theatre around them."
     claims:
       - { phrase: "polarised", question: "Q-MT7" }
   - text: "Physical effects such as smoke, snow and bubbles are triggered during the film."
+    verified: true
     visitor: null
     claims:
       - { phrase: "smoke, snow and bubbles", question: "Q-MT4" }
 features:
-  - { text: "Motion seating base with three degrees of freedom", visitor: "Motion seating base", claims: [{ phrase: "three degrees of freedom", question: "Q-MT2" }] }
-  - { text: "Polarised 3D projection", visitor: null, claims: [{ phrase: "Polarised", question: "Q-MT7" }] }
-  - { text: "Smoke, snow and bubble effects", visitor: null, claims: [{ phrase: "Smoke, snow and bubble", question: "Q-MT4" }] }
+  - { verified: true, text: "Motion seating base with three degrees of freedom", visitor: "Motion seating base", claims: [{ phrase: "three degrees of freedom", question: "Q-MT2" }] }
+  - { verified: true, text: "Polarised 3D projection", visitor: null, claims: [{ phrase: "Polarised", question: "Q-MT7" }] }
+  - { verified: true, text: "Smoke, snow and bubble effects", visitor: null, claims: [{ phrase: "Smoke, snow and bubble", question: "Q-MT4" }] }
 variants:
-  - { name: "5D", claims: [{ phrase: "5D, 6D", question: "Q-MT1" }] }
-  - { name: "6D", claims: [{ phrase: "6D", question: "Q-MT1" }] }
-  - { name: "7D", claims: [{ phrase: "7D", question: "Q-MT1" }] }
-  - { name: "9D", claims: [{ phrase: "7D and 9D", question: "Q-MT1" }] }
+  - { verified: true, name: "5D", claims: [{ phrase: "5D, 6D", question: "Q-MT1" }] }
+  - { verified: true, name: "6D", claims: [{ phrase: "6D", question: "Q-MT1" }] }
+  - { verified: true, name: "7D", claims: [{ phrase: "7D", question: "Q-MT1" }] }
+  - { verified: true, name: "9D", claims: [{ phrase: "7D and 9D", question: "Q-MT1" }] }
 suitableVenues: []
 media:
   - "motion-theatre-auditorium"

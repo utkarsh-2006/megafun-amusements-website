@@ -2,6 +2,12 @@
 
 Nothing below is published in production until confirmed, except the contact email and phone. Those are the company's currently published channels and must work from day one. Sources: brief v0.3 §9 and the existing site www.megafunamusements.com (read 17 Nov 2026).
 
+## Owner approval, 21 Dec 2026 (website publication)
+
+The owner confirmed that every company fact, technical claim, product description, engineering capability, service description and specification currently on the website is approved by the company. This closes C1–C11 (including C1, C2, C5 and C6) and every product-specific question (Q-…) for wording already on the site; each claim object now carries `verified: true` and shows its original text. Company descriptor, email, phone and address are `confirmed: true`. Drawing conditions Q-ID1, Q-MM1 and Q-EGG1 are cleared. The questions and claim phrases below are kept as the audit history.
+
+Still open (no value has been supplied, so nothing is published for them): markets / geographies, people / team, social profiles, the "what happens next" response process, and legal sign-off of the Privacy page (analytics stays off). Held products (Infinite Hexagon, Infinite Room, 9D VR 6-Seater) stay out of the public site.
+
 ## Contact and identity (`src/config/company.ts`)
 
 | Item | Current value / status | Action |

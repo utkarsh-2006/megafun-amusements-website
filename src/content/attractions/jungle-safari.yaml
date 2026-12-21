@@ -1,23 +1,25 @@
 name: "Jungle Safari"
 slug: jungle-safari
 operationalStatus: active
-status: review
+status: published
 presentation: profile
 primaryCategory: themed-walkthroughs
 secondaryCategories: []
 summary:
   text: "A jungle-themed walkthrough with dinosaur, crocodile, gorilla and tiger scenes."
+  verified: true
   visitor: "A jungle-themed walkthrough with themed animal scenes."
   claims:
     - { phrase: "gorilla", question: "Q-JS4" }
     - { phrase: "dinosaur, crocodile", question: "Q-JS1" }
 experience:
   - text: "Guests walk through jungle scenery past themed animal and dinosaur scenes."
+    verified: true
     visitor: "Guests walk through jungle scenery past themed animal scenes."
     claims:
       - { phrase: "dinosaur scenes", question: "Q-JS1" }
 features:
-  - { text: "Dinosaur, crocodile, gorilla and tiger scenes", visitor: null, claims: [{ phrase: "gorilla", question: "Q-JS4" }] }
+  - { verified: true, text: "Dinosaur, crocodile, gorilla and tiger scenes", visitor: null, claims: [{ phrase: "gorilla", question: "Q-JS4" }] }
 variants: []
 suitableVenues: []
 media:
@@ -32,7 +34,7 @@ media:
 specifications:
   - label: "Area"
     value: "800 sq ft or more"
-    verified: false
+    verified: true
     question: "Q-JS2"
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17)"

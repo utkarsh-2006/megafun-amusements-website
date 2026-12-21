@@ -209,6 +209,8 @@ Mirror Maze no longer carries a secondary *Themed walkthroughs* tag, so it appea
 
 ## 7. Claims needing verification
 
+**Owner approval, 21 Dec 2026:** every claim listed in this section, and every product-specific question, is confirmed for the wording currently on the website (see docs/COMPANY_FACTS_TO_CONFIRM.md, "Owner approval"). Records carry `verified: true` and production shows the original wording. The table is kept as the audit history.
+
 *21 Dec 2026: every claim below that is still open is gated sentence by sentence on all pages (src/lib/claims.ts); see the audit note in docs/COMPANY_FACTS_TO_CONFIRM.md for what visitors see instead. C1 and C2 remain visible pending the owner's decision.*
 
 | # | Claim | Appears in | Source | Status |

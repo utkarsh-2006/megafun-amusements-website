@@ -1,7 +1,8 @@
 name: "Testing & commissioning"
 kind: delivery_stage
 deliveryModel: in_house
-deliveryModelConfirmed: false
+deliveryModelConfirmed: true
+verified: true
 description: "Testing the attraction and commissioning it for operation."
 order: 6
-status: review
+status: published

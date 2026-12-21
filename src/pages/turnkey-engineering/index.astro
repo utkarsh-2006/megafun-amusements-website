@@ -152,10 +152,10 @@ const review = [
           <div class="mt-14 lg:mt-20" style="--sr-ground:#fff" data-reveal>
             <StageRibbon stages={stages} />
           </div>
-          <div class="mt-6 flex flex-wrap gap-2" data-review-note>
+          {r.preview && (<div class="mt-6 flex flex-wrap gap-2" data-review-note>
             {stages.map((st) => <ModelTag model={st.deliveryModel} confirmed={st.deliveryModelConfirmed} />)}
             <DraftFlag when={stages.some((s) => s.draft)} />
-          </div>
+          </div>)}
         </div>
       </section>
     )
@@ -199,10 +199,10 @@ const review = [
               </figure>
             )}
           </div>
-          {capabilities.length > 0 && (
+          {r.preview && capabilities.length > 0 && (
             <dl class="grid-12 mt-16 gap-y-8 lg:mt-20" data-reveal>
               {capabilities.map((c) => (
-                <div class="col-span-4 border-t border-line-strong pt-5 sm:col-span-4 lg:col-span-4" data-review-note={open(c) ? '' : undefined}>
+                <div class="col-span-4 border-t border-line-strong pt-5 sm:col-span-4 lg:col-span-4" data-review-note>
                   <dt class="text-[1.125rem] font-semibold">{c.name}</dt>
                   <dd class="mt-2 max-w-[40ch] text-[0.9375rem] leading-relaxed text-muted">{c.description}</dd>
                   <dd class="mt-3 flex flex-wrap gap-2"><ModelTag model={c.deliveryModel} confirmed={c.deliveryModelConfirmed} /><DraftFlag when={c.draft} /></dd>

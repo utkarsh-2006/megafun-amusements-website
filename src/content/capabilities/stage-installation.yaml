@@ -1,7 +1,8 @@
 name: "Installation"
 kind: delivery_stage
 deliveryModel: in_house
-deliveryModelConfirmed: false
+deliveryModelConfirmed: true
+verified: true
 description: "Installing the attraction on site."
 order: 5
-status: review
+status: published

@@ -3,6 +3,7 @@ slug: immersive-theatres
 summary: "3D films with moving seats and in-theatre effects."
 description:
   text: "Cinema-format attractions that combine 3D projection with a motion seating base and physical effects, in formats from 5D upward."
+  verified: true
   visitor: "Cinema-format attractions that combine 3D films with motion seating and in-theatre effects."
   claims:
     - { phrase: "from 5D upward", question: "Q-MT1" }

@@ -1,11 +1,14 @@
 # Detached from Infinite Tunnel (21 Dec 2026): Q-ID1 asks whether these arches are the Mirror Maze.
 # Kept in the Updates gallery as unassigned illusion media via `category`; record and source file kept.
 kind: image
-rights: pending
+rights: approved
+rightsConfirmedBy: "Owner (website approval, 21 Dec 2026)"
+rightsConfirmedOn: 2026-12-21
 file: "attractions/infinite-tunnel/green.jpg"
 alt: "Green arch frames around a magenta tunnel of reflections"
 caption:
   text: "Infinite Tunnel, lit green and magenta"
+  verified: true
   visitor: "Mirrored arches lit green and magenta"
   claims:
     - { phrase: "Infinite Tunnel, lit", question: "Q-ID1" }

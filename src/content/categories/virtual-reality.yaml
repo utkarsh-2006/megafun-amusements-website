@@ -2,6 +2,7 @@ name: "Virtual Reality Attractions"
 slug: virtual-reality
 summary:
   text: "Headset-based experiences, many on electric motion bases."
+  verified: true
   visitor: "Headset-based virtual-reality experiences."
   claims:
     - { phrase: "electric motion bases", question: "Q-EGG2" }

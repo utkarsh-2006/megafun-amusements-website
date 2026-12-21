@@ -1,7 +1,7 @@
 name: "Ames Room"
 slug: ames-room
 operationalStatus: active
-status: review
+status: published
 presentation: entry
 illustrations: [ames-room]
 primaryCategory: illusion-experiences

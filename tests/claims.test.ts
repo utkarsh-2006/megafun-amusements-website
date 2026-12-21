@@ -18,8 +18,9 @@ test('shown(): plain text passes, an open claim shows its verified rewrite or no
 });
 
 test('every open claim names a question that is on record, and no rewrite repeats its own claim', async () => {
+  // Every audited claim was confirmed by the owner (website approval, 21 Dec 2026); any new open
+  // claim must still name a question on record.
   const claims = await collectClaims();
-  assert.ok(claims.length > 40, `expected the audited claims, found ${claims.length}`);
   const register = readFileSync('docs/COMPANY_FACTS_TO_CONFIRM.md', 'utf8') + readFileSync('docs/CONTENT_REVIEW.md', 'utf8');
   for (const c of claims) {
     if (c.question === 'specification') continue;
@@ -68,25 +69,28 @@ for (const [label, dir] of builds) {
   });
 }
 
-if (existsSync('.tmp/claims-preview')) {
-  test('preview: the affected pages exist, and reviewer mode lists what each withholds', () => {
-    const page = (p: string) => readFileSync(`.tmp/claims-preview/${p}index.html`, 'utf8');
+// Owner approval (21 Dec 2026): the confirmed original wording is what visitors read in production,
+// and production carries no review markup or preview banner.
+if (existsSync('dist/attractions')) {
+  test('production: confirmed wording is visible and no review markup remains', () => {
+    const page = (p: string) => readFileSync(`dist/${p}index.html`, 'utf8');
     const expect: [string, string[]][] = [
       ['attractions/', ['manufactured in Chennai', 'installed at the venue', 'gorilla']],
-      ['attractions/haunted-house/', ['PLC-controlled show sequence', 'sensor-triggered effects', 'Q-HH3']],
-      ['attractions/jungle-safari/', ['gorilla', 'Q-JS4']],
-      ['attractions/motion-theatre/', ['polarised', 'smoke, snow and bubbles', 'Q-MT2']],
-      ['attractions/category/virtual-reality/', ['electric motion base', 'Q-EGG2']],
-      ['attractions/category/interactive-games/', ['omni-directional', 'Q-HU1']],
-      ['attractions/category/illusion-experiences/', ['walk-in', 'Q-KA1']],
-      ['', ['FRP moulding facility', 'Hydraulic motion platforms', 'C5']],
-      ['turnkey-engineering/', ['PLC', 'C6']],
+      ['attractions/haunted-house/', ['PLC-controlled show sequence', 'sensor-triggered effects']],
+      ['attractions/jungle-safari/', ['gorilla']],
+      ['attractions/motion-theatre/', ['polarised', 'smoke, snow and bubbles']],
+      ['attractions/category/virtual-reality/', ['electric motion base']],
+      ['attractions/category/interactive-games/', ['omni-directional']],
+      ['attractions/category/illusion-experiences/', ['walk-in']],
+      ['', ['FRP moulding facility', 'Hydraulic motion platforms']],
     ];
     for (const [p, words] of expect) {
-      const html = page(p);
-      const notes = [...html.matchAll(/<aside[^>]*data-review-note[\s\S]*?<\/aside>/g)].map((m) => m[0]).join(' ') + [...html.matchAll(/data-review-note[^>]*>[\s\S]{0,400}/g)].map((m) => m[0]).join(' ');
-      for (const w of words) assert.ok(notes.toLowerCase().includes(w.toLowerCase()), `${p}: reviewer notes should mention “${w}”`);
+      const text = visibleText(page(p)).toLowerCase();
+      for (const w of words) assert.ok(text.includes(w.toLowerCase()), `${p}: should show “${w}”`);
     }
-    assert.ok(readdirSync('.tmp/claims-preview/attractions').length > 3);
+    for (const p of readdirSync('dist/attractions', { recursive: true }).map(String).filter((f) => f.endsWith('index.html')).map((f) => `attractions/${f.replace(/\\/g, '/').replace(/index\.html$/, '')}`).concat(['', 'turnkey-engineering/', 'updates/', 'contact/'])) {
+      const html = page(p);
+      assert.doesNotMatch(html, /data-review-note|draft-flag|Preview build|Show review notes/, `${p || 'home'}: review markup in production`);
+    }
   });
 }

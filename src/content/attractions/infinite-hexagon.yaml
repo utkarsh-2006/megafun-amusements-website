@@ -8,11 +8,13 @@ primaryCategory: illusion-experiences
 secondaryCategories: []
 summary:
   text: "A six-sided mirrored chamber that multiplies guests into endless rings."
+  verified: true
   visitor: "A six-sided mirror illusion that repeats into endless rings."
   claims:
     - { phrase: "mirrored chamber", question: "Q-IH1" }
 experience:
   - text: "Six mirrored faces reflect each other so guests see themselves repeated in rings that recede into the distance."
+    verified: true
     visitor: "Six mirrored faces reflect each other, repeating the view in rings that recede into the distance."
     claims:
       - { phrase: "guests see themselves", question: "Q-IH1" }

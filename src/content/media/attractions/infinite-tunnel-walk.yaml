@@ -1,21 +1,26 @@
 # Detached from Infinite Tunnel (21 Dec 2026): Q-ID1 asks whether these arches are the Mirror Maze.
 # Kept in the Updates gallery as unassigned illusion media via `category`; record and source file kept.
 kind: video
-rights: pending
+rights: approved
+rightsConfirmedBy: "Owner (website approval, 21 Dec 2026)"
+rightsConfirmedOn: 2026-12-21
 file: "video/infinite-tunnel-walk.mp4"
 poster: infinite-tunnel-walk-poster
 alt:
   text: "Walking through the Infinite Tunnel"
+  verified: true
   visitor: "Walking through mirrored arches"
   claims:
     - { phrase: "through the infinite tunnel", question: "Q-ID1" }
 caption:
   text: "Walking through the Infinite Tunnel"
+  verified: true
   visitor: "Walking through mirrored arches"
   claims:
     - { phrase: "through the infinite tunnel", question: "Q-ID1" }
 textAlternative:
   text: "Walking into the Infinite Tunnel as its lighting changes between red and blue."
+  verified: true
   visitor: "Walking into a corridor of mirrored arches as its lighting changes between red and blue."
   claims:
     - { phrase: "into the Infinite Tunnel", question: "Q-ID1" }

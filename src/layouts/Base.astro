@@ -3,7 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { company } from '../config/company.ts';
-import { siteUrl, previewMode, usingFixtures, contentRoot } from '../config/build.ts';
+import { siteUrl, previewMode } from '../config/build.ts';
 import { analytics, analyticsEnabled } from '../config/analytics.ts';
 
 interface Props {
@@ -77,7 +77,7 @@ const ld = [org, ...(jsonLd ? [jsonLd].flat() : [])];
       })(document.documentElement);
     </script>
     {
-      /* Preview builds only: reviewer mode. Review notes (DraftFlag, withheld claims, drawing
+      /* Preview builds only, never production: reviewer mode, with no visible control (owner, 21 Dec 2026). Review notes (DraftFlag, withheld claims, drawing
          conditions) are in the markup but hidden, so a preview reads as the visitor will see it.
          ?review=1 shows them (remembered on this device), ?review=0 hides them again. */
       previewMode && (
@@ -89,10 +89,6 @@ const ld = [org, ...(jsonLd ? [jsonLd].flat() : [])];
               if (q === '0') localStorage.removeItem('mf-review');
               if (localStorage.getItem('mf-review') === '1') {
                 d.setAttribute('data-reviewer', '');
-                document.addEventListener('DOMContentLoaded', function () {
-                  var a = document.querySelector('.reviewer-toggle');
-                  if (a) a.setAttribute('href', '?review=0');
-                });
               }
             } catch (e) {}
           })(document.documentElement);
@@ -109,15 +105,6 @@ const ld = [org, ...(jsonLd ? [jsonLd].flat() : [])];
     <a href="#main" class="sr-only z-[100] rounded-full bg-white px-5 py-3 font-semibold text-text shadow-lift focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
       Skip to content
     </a>
-    {
-      previewMode && (
-        <div class="relative z-[60] bg-amber-300 px-5 py-2 text-center text-[0.8rem] font-semibold text-amber-950" role="note">
-          Preview build — includes draft content and placeholder media awaiting company approval. Not for publication.
-          {usingFixtures && <span> · Fixture library: {contentRoot}</span>}
-          <a class="reviewer-toggle ml-2 underline underline-offset-2" href="?review=1">Show review notes</a>
-        </div>
-      )
-    }
     <Header />
     <main id="main" tabindex="-1" class="outline-none">
       <slot />

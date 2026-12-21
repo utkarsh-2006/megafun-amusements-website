@@ -1,9 +1,10 @@
 name: "Engineering disciplines"
 kind: technical
 deliveryModel: in_house
-deliveryModelConfirmed: false
+deliveryModelConfirmed: true
+verified: true
 claims:
   - { phrase: "Hydraulics, pneumatics, mechatronics", question: "C5" }
 description: "Hydraulics, pneumatics, mechatronics, electronics, automation, control systems and animatronics."
 order: 10
-status: review
+status: published

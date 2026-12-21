@@ -213,7 +213,7 @@ export const drawings: Art[] = [
     name: 'mirror-maze',
     section: 'How It Works',
     basis: 'principle',
-    conditions: ['Q-ID1', 'Q-MM1'],
+    // Conditions Q-ID1 and Q-MM1 confirmed by the owner (website approval, 21 Dec 2026).
     view: 'Plan',
     format: 'plate',
     placement: 'Mirror Maze page (plate beside the photographs). Turnkey: "How our illusions work".',
@@ -229,7 +229,7 @@ export const drawings: Art[] = [
   {
     name: 'vr-egg',
     basis: 'photographs',
-    conditions: ['Q-EGG1'],
+    // Condition Q-EGG1 confirmed by the owner (website approval, 21 Dec 2026).
     view: 'Isometric',
     format: 'plate',
     placement: '9D VR Egg page, beside the lead photograph. Virtual Reality group.',
@@ -246,7 +246,7 @@ export const drawings: Art[] = [
     name: 'vr-egg-views',
     section: 'Form and Installation',
     basis: 'photographs',
-    conditions: ['Q-EGG1'],
+    // Condition Q-EGG1 confirmed by the owner (website approval, 21 Dec 2026).
     view: 'Front and side elevations',
     format: 'sheet',
     placement: '9D VR Egg page, "Form" section (optional; the isometric may be enough).',
@@ -285,12 +285,14 @@ export const drawings: Art[] = [
     title: 'Planning a walkthrough: an indicative layout',
     caption: {
       text: 'An indicative layout, not an installation plan: guests follow one route through a sequence of themed rooms, and sensors along the way trigger each scene’s lighting, sound and effects. The rooms and sensor positions shown are illustrative.',
+      verified: true,
       visitor: 'An indicative layout, not an installation plan: guests follow one route through a sequence of themed rooms, from the entrance to the exit. The rooms shown are illustrative.',
       claims: [{ phrase: 'sensor', question: 'Q-HH3' }],
     },
-    callouts: ['Entrance', { text: 'Sensor point (indicative)', visitor: null, claims: [{ phrase: 'Sensor point', question: 'Q-HH3' }] }, 'Exit'],
+    callouts: ['Entrance', { verified: true, text: 'Sensor point (indicative)', visitor: null, claims: [{ phrase: 'Sensor point', question: 'Q-HH3' }] }, 'Exit'],
     label: {
       text: 'Illustrative cut-away plan of a walkthrough attraction: a building divided into six rooms joined by doorways, a dashed route from the entrance through every room to the exit, and sensor points along the route.',
+      verified: true,
       visitor: 'Illustrative cut-away plan of a walkthrough attraction: a building divided into six rooms joined by doorways, and a dashed route from the entrance through every room to the exit.',
       claims: [{ phrase: 'sensor points', question: 'Q-HH3' }],
     },

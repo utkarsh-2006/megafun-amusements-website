@@ -1,12 +1,13 @@
 name: "Kaleidoscope Illusion"
 slug: kaleidoscope-illusion
 operationalStatus: active
-status: review
+status: published
 presentation: entry
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary:
   text: "A walk-in kaleidoscope of mirrored surfaces that repeats guests into patterns."
+  verified: true
   visitor: "A kaleidoscope of mirrored surfaces that repeats guests into patterns."
   claims:
     - { phrase: "walk-in kaleidoscope", question: "Q-KA1" }

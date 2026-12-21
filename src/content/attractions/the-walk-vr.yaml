@@ -1,19 +1,20 @@
 name: "The Walk VR"
 slug: the-walk-vr
 operationalStatus: active
-status: review
+status: published
 presentation: entry
 primaryCategory: virtual-reality
 secondaryCategories: []
 summary: "A virtual-reality challenge: walk a narrow plank high above a city skyline."
 experience:
   - text: "Wearing a VR headset, a guest steps onto a plank that appears to hang 400 metres above a city and tries to walk its length."
+    verified: true
     visitor: "Wearing a VR headset, a guest steps onto a plank that appears to hang high above a city and tries to walk its length."
     claims:
       - { phrase: "400 metres", question: "Q-WV1" }
 features:
   - "VR headset experience"
-  - { text: "Single-guest walk-through format", visitor: null, claims: [{ phrase: "Single-guest", question: "Q-WV2" }] }
+  - { verified: true, text: "Single-guest walk-through format", visitor: null, claims: [{ phrase: "Single-guest", question: "Q-WV2" }] }
 variants: []
 suitableVenues: []
 media:

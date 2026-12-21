@@ -3,6 +3,7 @@ slug: themed-walkthroughs
 summary: "Story-led indoor attractions guests walk through."
 description:
   text: "Indoor themed attractions that guests walk through, with scenery, figures and triggered effects that tell a story along the route."
+  verified: true
   visitor: "Indoor themed attractions that guests walk through, with scenery and figures that tell a story along the route."
   claims:
     - { phrase: "triggered effects", question: "Q-HH3" }

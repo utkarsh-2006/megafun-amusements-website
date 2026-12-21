@@ -1,5 +1,7 @@
 kind: image
-rights: pending
+rights: approved
+rightsConfirmedBy: "Owner (website approval, 21 Dec 2026)"
+rightsConfirmedOn: 2026-12-21
 file: "attractions/clone-room/repeated-guest.jpg"
 alt: "One guest repeated several times around a table in a mirrored room with a hexagonal ceiling light"
 caption: "Clone Room, one guest repeated in the mirrors"

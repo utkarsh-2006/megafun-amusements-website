@@ -12,6 +12,7 @@ export const pageCopy = {
     /** /attractions/ introduction (owner, 21 Dec 2026: manufacturing location and installation await confirmation). */
     lead: {
       text: 'Motion theatres, themed walkthroughs, illusion attractions, virtual reality equipment and shooting simulators, manufactured in Chennai and installed at the venue.',
+      verified: true,
       visitor: 'Motion theatres, themed walkthroughs, illusion attractions, virtual reality equipment and shooting simulators.',
       claims: [
         { phrase: 'manufactured in Chennai', question: 'Q-MFG1' },
@@ -20,6 +21,7 @@ export const pageCopy = {
     } as ClaimText,
     seoDescription: {
       text: 'The attractions Mega Fun Amusements manufactures and supplies, grouped by format, with details for each attraction.',
+      verified: true,
       visitor: 'The attractions Mega Fun Amusements supplies, grouped by format, with details for each attraction.',
       claims: [{ phrase: 'manufactures and supplies', question: 'C1' }],
     } as ClaimText,
@@ -28,6 +30,7 @@ export const pageCopy = {
     /** Gallery introduction: some photographs come from venues not yet confirmed as Mega Fun installations (Q-ID2b). */
     galleryLead: {
       text: 'Installed Mega Fun attractions, grouped by type. Every photograph is shown whole; select one to view it larger.',
+      verified: true,
       visitor: 'Photographs and film of our attractions, grouped by type. Every photograph is shown whole; select one to view it larger.',
       claims: [{ phrase: 'Installed Mega Fun attractions', question: 'Q-ID2b' }],
     } as ClaimText,
@@ -46,12 +49,14 @@ export const pageCopy = {
     /** H1 (21 Dec 2026). The earlier H1 claimed one partner for every stage (C2). */
     title: {
       text: 'One partner from first idea to opening day',
+      verified: true,
       visitor: 'Planning and developing attraction projects',
       claims: [{ phrase: 'One partner from first idea to opening day', question: 'C2' }],
     } as ClaimText,
     lead: 'We help venue owners and developers plan attraction projects: which attractions suit the space and its visitors, how they fit together, and how a project moves from the first idea to opening day.',
     seoDescription: {
       text: 'How Mega Fun Amusements delivers attraction projects, from concept and attraction selection to manufacturing, installation and commissioning.',
+      verified: true,
       visitor: 'How Mega Fun Amusements helps plan attraction projects: choosing attractions, laying out the venue, and the stages from concept to opening.',
       claims: [{ phrase: 'delivers attraction projects', question: 'C2' }],
     } as ClaimText,
@@ -67,12 +72,14 @@ export const pageCopy = {
     /** How We Work lead. The earlier lead implied Mega Fun can take on any stage (C2). */
     stagesLead: {
       text: 'Six stages, in order. A project can join at any of them; the earlier we are involved, the more of the venue we can plan around the attractions.',
+      verified: true,
       visitor: 'Every attraction project moves through these six stages, from the first idea to opening day. Tell us where yours stands.',
       claims: [{ phrase: 'A project can join at any of them', question: 'C2' }],
     } as ClaimText,
     /** Engineering & Manufacturing lead: in-house disciplines (C5) and FRP facility (C6) await confirmation. */
     engineeringLead: {
       text: 'In-house engineering across hydraulics, pneumatics, mechatronics, electronics, automation, control systems and animatronics, with an FRP moulding facility for attraction components.',
+      verified: true,
       visitor: 'Engineering is easiest to judge in a finished attraction. This film was recorded inside several Mega Fun attractions.',
       claims: [
         { phrase: 'In-house engineering', question: 'C5' },

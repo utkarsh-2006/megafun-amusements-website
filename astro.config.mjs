@@ -42,27 +42,37 @@ function cloudflareRedirects() {
 }
 
 /**
- * Self-hosted clips live in public/media/video/, which Astro copies wholesale. After the build,
- * remove every clip that no built page references, so a clip whose media record is not approved
- * (or whose attraction is not published) is never deployed to production.
+ * Production media safeguard. Astro copies every self-hosted clip (public/media/video/) and emits every
+ * image the content loader imports (src/assets/media/**), whether or not a page uses it. After the
+ * build, remove every clip and image that no built page, stylesheet, script or manifest references,
+ * so unused, unassigned or unapproved media is never deployed.
  */
 /** @returns {import("astro").AstroIntegration} */
-function pruneUnusedClips() {
+function pruneUnusedMedia() {
   return {
-    name: 'prune-unused-clips',
+    name: 'prune-unused-media',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
-        const videoDir = new URL('media/video/', dir);
-        const clips = await readdir(videoDir).catch(() => []);
-        if (!clips.length) return;
-        /** @param {URL} d @returns {Promise<string[]>} */
-        const htmlFiles = async (d) =>
-          (await readdir(d, { withFileTypes: true })).flatMap((e) => (e.isDirectory() ? [] : e.name.endsWith('.html') ? [new URL(e.name, d).href] : []))
-            .concat(...(await Promise.all((await readdir(d, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => htmlFiles(new URL(`${e.name}/`, d))))));
-        const html = (await Promise.all((await htmlFiles(dir)).map((f) => readFile(new URL(f), 'utf8')))).join('\n');
+        /** @param {URL} d @returns {Promise<URL[]>} */
+        const walk = async (d) => {
+          const entries = await readdir(d, { withFileTypes: true }).catch(() => []);
+          const nested = await Promise.all(entries.filter((e) => e.isDirectory()).map((e) => walk(new URL(`${e.name}/`, d))));
+          return entries.filter((e) => !e.isDirectory()).map((e) => new URL(e.name, d)).concat(...nested);
+        };
+        const files = await walk(dir);
+        const text = (await Promise.all(files.filter((u) => /\.(html|css|js|json|xml|txt|webmanifest)$/.test(u.pathname)).map((u) => readFile(u, 'utf8')))).join('\n');
+        const isMedia = (/** @type {URL} */ u) => /\/(_astro|media\/video)\/[^/]+\.(jpe?g|png|webp|avif|gif|mp4|webm)$/i.test(u.pathname);
+        let kept = 0;
         let removed = 0;
-        for (const c of clips) if (!html.includes(`/media/video/${c}`)) { await rm(new URL(c, videoDir)); removed++; }
-        logger.info(`clips: ${clips.length - removed} referenced, ${removed} unreferenced removed from the build`);
+        for (const u of files.filter(isMedia)) {
+          const name = decodeURIComponent(u.pathname.split('/').pop() ?? '');
+          if (text.includes(name)) kept++;
+          else {
+            await rm(u);
+            removed++;
+          }
+        }
+        logger.info(`media: ${kept} referenced files kept, ${removed} unreferenced removed from the build`);
       },
     },
   };
@@ -73,6 +83,6 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [cloudflareRedirects(), pruneUnusedClips()],
+  integrations: [cloudflareRedirects(), pruneUnusedMedia()],
   vite: { plugins: [tailwindcss()] },
 });

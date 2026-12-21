@@ -1,5 +1,7 @@
 kind: image
-rights: pending
+rights: approved
+rightsConfirmedBy: "Owner (website approval, 21 Dec 2026)"
+rightsConfirmedOn: 2026-12-21
 file: "attractions/jungle-safari/crocodile-green.jpg"
 alt: "A crocodile figure lit green in the dark"
 caption: "Crocodile under green light"

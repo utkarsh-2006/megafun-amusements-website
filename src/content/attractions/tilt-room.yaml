@@ -1,7 +1,7 @@
 name: "Tilt Room"
 slug: tilt-room
 operationalStatus: active
-status: review
+status: published
 presentation: entry
 illustrations: [tilt-room]
 primaryCategory: illusion-experiences
@@ -9,6 +9,7 @@ secondaryCategories: []
 summary: "A room built on a slant that makes balance and gravity feel wrong."
 experience:
   - text: "The room is built at an angle while its contents appear level, so guests seem to lean impossibly and objects appear to roll uphill."
+    verified: true
     visitor: "The room is built at an angle while its contents appear level, so guests seem to lean impossibly."
     claims:
       - { phrase: "roll uphill", question: "Q-TR2" }

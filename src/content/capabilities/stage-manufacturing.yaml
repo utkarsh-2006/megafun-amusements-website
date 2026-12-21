@@ -1,7 +1,8 @@
 name: "Manufacturing"
 kind: delivery_stage
 deliveryModel: in_house
-deliveryModelConfirmed: false
+deliveryModelConfirmed: true
+verified: true
 description: "Producing the attraction systems, structures and themed elements."
 order: 4
-status: review
+status: published
