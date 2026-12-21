@@ -1,0 +1,122 @@
+---
+/**
+ * A group of photographs (and clips) arranged in equal-height rows, every item at its natural
+ * proportions. Each row spans the full width of its container, so both outer edges sit on the
+ * grid while each photograph keeps its whole composition. The last row may be shorter: it keeps
+ * the same height and aligns left.
+ *
+ * Cells can carry a link (catalogue tiles), a title + meta line, or a caption, and can open the
+ * shared Lightbox (`lightbox` = group name). Below 640px a row stays side by side only when its
+ * photographs are narrow enough to stay legible (two portraits); otherwise it stacks.
+ */
+import Photo from './Photo.astro';
+import DraftFlag from './DraftFlag.astro';
+import { ratioOf, chunkRows } from '../lib/media-layout.ts';
+import type { Media } from '../lib/resolve.ts';
+
+export interface Cell {
+  media?: Media;
+  href?: string;
+  title?: string;
+  meta?: string;
+  caption?: string;
+  draft?: boolean;
+}
+interface Props {
+  cells: Cell[];
+  /** Explicit rows (indexes into cells) for a composed group; otherwise rows are built from `target`. */
+  rows?: number[][];
+  /** Sum of aspect ratios that fills one row (default 3). Higher = more, smaller photos per row. */
+  target?: number;
+  /** Desktop width of the container in px (for responsive `sizes`): 1264 = full .wrap at 1440. */
+  basis?: number;
+  lightbox?: string;
+  /** Heading level for cell titles. */
+  titleLevel?: 2 | 3 | 4;
+  dark?: boolean;
+  class?: string;
+  eagerFirst?: boolean;
+  /**
+   * Narrowest cell, as an aspect ratio. A narrower photograph keeps its whole frame at the row's
+   * height and sits at the start of a wider cell, so its title stays legible (catalogue tiles).
+   */
+  minRatio?: number;
+}
+const { cells, rows: explicit, target = 3, basis = 1264, lightbox, titleLevel = 3, dark = false, class: cls = '', eagerFirst = false, minRatio = 0 } = Astro.props;
+const natural = await Promise.all(cells.map((c) => ratioOf(c.media)));
+const ratios = natural.map((r) => Math.max(r, minRatio));
+const built = explicit
+  ? explicit.map((idx) => {
+      const sum = idx.reduce((n, i) => n + ratios[i], 0);
+      return { items: idx, sum, full: true };
+    })
+  : chunkRows(
+      cells.map((_, i) => i),
+      ratios,
+      target,
+    );
+const H = `h${titleLevel}` as 'h2' | 'h3' | 'h4';
+const textCells = cells.some((c) => c.title || c.caption);
+---
+
+<div class:list={['flex flex-col', textCells ? 'gap-y-10 lg:gap-y-14' : 'gap-y-4 lg:gap-y-6', cls]}>
+  {
+    built.map((row) => {
+      // A short last row keeps the full-row height: its width is its share of a full row.
+      const width = row.full ? 100 : Math.min(100, (row.sum / target) * 100);
+      const keepSideBySide = row.sum <= 1.6 && row.items.length <= 2;
+      return (
+        <div
+          class:list={['flex gap-4 lg:gap-6', keepSideBySide ? 'photo-row-keep flex-row' : 'flex-col sm:flex-row']}
+          style={row.full ? undefined : `width:${width.toFixed(3)}%`}
+          data-photo-row
+        >
+          {row.items.map((i) => {
+            const c = cells[i];
+            const share = ratios[i] / (row.full ? row.sum : target);
+            const sizes = `(min-width:1024px) ${Math.round(share * basis)}px, (min-width:640px) ${Math.round(share * 100)}vw, 100vw`;
+            const narrow = natural[i] < ratios[i];
+            const body = narrow ? (
+              <div class="relative" style={`aspect-ratio:${ratios[i].toFixed(4)}`}>
+                <Photo media={c.media} sizes={sizes} fit="height" class="absolute inset-0" tone={dark ? 'dark' : 'light'} />
+              </div>
+            ) : (
+              <Photo media={c.media} sizes={sizes} eager={eagerFirst && i === 0} tone={dark ? 'dark' : 'light'} />
+            );
+            return (
+              <figure class:list={['photo-cell group relative min-w-0', c.href && 'cursor-pointer']} style={`--r:${ratios[i].toFixed(4)}`}>
+                {lightbox && c.media?.kind === 'image' && !c.media.placeholder ? (
+                  <div data-lightbox-item data-gallery={lightbox} data-caption={c.caption ?? c.title ?? c.media.caption ?? c.media.alt}>
+                    {body}
+                  </div>
+                ) : c.href ? (
+                  <div class="overflow-hidden rounded-[var(--radius-photo)] transition-opacity duration-300 group-hover:opacity-90">{body}</div>
+                ) : (
+                  body
+                )}
+                {(c.title || c.caption || c.meta) && (
+                  <figcaption class="mt-4">
+                    {c.title && (
+                      <H class="text-[1.125rem] leading-snug font-semibold tracking-[-0.01em] lg:text-[1.25rem]">
+                        {c.href ? (
+                          <a href={c.href} class="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">
+                            {c.title}
+                          </a>
+                        ) : (
+                          c.title
+                        )}
+                      </H>
+                    )}
+                    {c.meta && <p class:list={['meta', c.title && 'mt-1']}>{c.meta}</p>}
+                    {c.caption && !c.title && <p class:list={['text-[0.9rem]', dark ? 'text-on-dark-muted' : 'text-muted']}>{c.caption}</p>}
+                    {c.draft && <DraftFlag when class="mt-2" />}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          })}
+        </div>
+      );
+    })
+  }
+</div>

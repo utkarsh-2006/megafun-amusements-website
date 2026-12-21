@@ -1,0 +1,70 @@
+---
+/**
+ * DESIGN LAB ONLY. A drawing presented as a sheet: the drawing on a white panel with a hairline
+ * frame, a key of what its colours mean, and a caption that states the figure number, title,
+ * authenticity class and (for lab drafts) that it is a draft. No invented title-block data.
+ * `blocked` renders an honest empty sheet for a drawing that awaits company information.
+ */
+import LabArt from './LabArt.astro';
+
+export type KeyItem = { color: 'magenta' | 'blue' | 'violet' | 'grey'; dashed?: boolean; label: string };
+interface Props {
+  fig: string;
+  title: string;
+  cls: 'Drawn from photographs' | 'Principle diagram' | 'Brand artwork';
+  name?: string;
+  source?: 'lab' | 'site';
+  label?: string;
+  draft?: boolean;
+  dark?: boolean;
+  keyItems?: KeyItem[];
+  note?: string;
+  /** Review-only note, hidden in visitor view. */
+  reviewNote?: string;
+  /** e.g. 'Awaiting Q-MT2 (which three movements)' */
+  blocked?: string;
+  /** Fix the drawing panel's ratio (to pair sheets at equal height). */
+  ratio?: number;
+  pad?: string;
+  class?: string;
+}
+const { reviewNote, fig, title, cls, name, source = 'lab', label = title, draft = false, dark = false, keyItems = [], note, blocked, ratio, pad = 'p-[5%]', class: klass = '' } = Astro.props;
+const hue = { magenta: 'text-brand-magenta', blue: 'text-brand-blue', violet: 'text-brand-violet', grey: 'text-muted' };
+const hueDark = { magenta: 'text-magenta-300', blue: 'text-blue-300', violet: 'text-[#c79bff]', grey: 'text-on-dark-muted' };
+---
+
+<figure class:list={[dark && 'on-dark', klass]} data-review={blocked ? '' : undefined}>
+  <div class="relative">
+    <span class="lab-tag" data-kind={draft ? 'draft' : undefined}>{blocked ? 'Awaiting information' : draft ? 'Draft drawing' : cls}</span>
+    <div
+      class:list={['lab-sheet flex items-center justify-center', pad]}
+      style={ratio ? `aspect-ratio:${ratio}` : undefined}
+      data-blocked={blocked ? '' : undefined}
+    >
+      {
+        blocked ? (
+          <p class="lab-caption max-w-[30ch] py-10 text-center">{blocked}</p>
+        ) : (
+          name && <LabArt name={name} source={source} label={label} dark={dark} class={ratio ? 'h-full w-full' : 'w-full'} />
+        )
+      }
+    </div>
+  </div>
+  <figcaption class="mt-3 grid gap-2">
+    <p class="lab-caption"><b>{fig}</b> · {title} · {cls}{draft && <span data-review> · draft for review, not a verified drawing</span>}</p>
+    {
+      keyItems.length > 0 && (
+        <ul class="lab-key lab-caption" aria-label="Key">
+          {keyItems.map((k) => (
+            <li class={(dark ? hueDark : hue)[k.color]}>
+              <i data-dash={k.dashed || undefined} />
+              <span class={dark ? 'text-on-dark-muted' : 'text-muted'}>{k.label}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {note && <p class="lab-caption">{note}</p>}
+    {reviewNote && <p class="lab-caption" data-review>{reviewNote}</p>}
+  </figcaption>
+</figure>

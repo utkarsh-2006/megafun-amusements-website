@@ -137,6 +137,6 @@ No existing skill was overwritten (the command checks first; none existed). `.cl
 **Verification:**
 - All seven appear in this session's skill list, so Claude Code discovers them.
 - The kernel's example drawing rendered correctly (`node assets/example.mjs --mode flat` wrote a 25.9 KB SVG to `.tmp/design-direction/iso-example.svg`).
-- The test step, `node --test test/`, reported **failed** with no further detail in the output shown (only the last four lines were kept). The likely cause is that Node 24 treats a bare directory argument as a file to run rather than a folder of tests, but this is **not verified**; running `node --test test/isometric.test.mjs` would settle it and needs a separate approval.
+- Kernel tests: `node --test test/isometric.test.mjs` passes **21 of 21** (run 19 Dec 2026). The earlier "failed" result came from `node --test test/`: Node 24 treats a bare folder argument as a file to run. The kernel itself is sound.
 
 Still recommendations for the implementation phase, each needing your go-ahead because they add configuration, dependencies or downloaded executables: Chrome DevTools MCP, the Impeccable engine CLI, Playwright Test, axe-core and SVGO.

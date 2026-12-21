@@ -1,50 +1,244 @@
 ---
-/** Category page — only when ≥3 active publishable attractions have it as primary category. */
+/**
+ * Category page (owner, 21 Dec 2026): every product without its own page is explained here, and
+ * catalogue entries lead to their block (`#slug`). One order, every category:
+ *
+ *   1 Introduction   category name and what it includes (the filter row keeps groups one click away).
+ *   2 The attractions one block per product: its drawing or principle diagram (or the company's
+ *                    promotional artwork when no drawing exists) beside what it is and what guests
+ *                    experience. A product with neither is a clean text block. No photographs here.
+ *                    Products with their own page (Themed, Immersive) link to it.
+ *   3 Further         only verified explanations that add something (Illusion: generic mirror
+ *                    principles, never attached to a product; "also suited" products).
+ *   4 Photographs & Videos  every real photograph and clip of the products explained here, plus
+ *                    category-level media (identity unconfirmed for a product), in one gallery.
+ *   5 Enquiry        one category-level enquiry, then the footer.
+ *
+ * Copy is visitor text only (claim gate); reviewer mode lists what was withheld and why.
+ */
 import Base from '../../../layouts/Base.astro';
-import PageHeader from '../../../components/PageHeader.astro';
-import AttractionCard from '../../../components/AttractionCard.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import CategoryFilter from '../../../components/CategoryFilter.astro';
+import ProductExplainer from '../../../components/category/ProductExplainer.astro';
+import Drawing from '../../../components/Drawing.astro';
+import Photo from '../../../components/Photo.astro';
+import PhotoRows, { type Cell } from '../../../components/PhotoRows.astro';
+import AttractionRow from '../../../components/AttractionRow.astro';
 import EnquiryClose from '../../../components/EnquiryClose.astro';
 import DraftFlag from '../../../components/DraftFlag.astro';
+import ReviewNotes from '../../../components/ReviewNotes.astro';
+import Lightbox from '../../../components/Lightbox.astro';
 import { site } from '../../../lib/content.ts';
-import type { Category } from '../../../lib/resolve.ts';
+import { ratioOf } from '../../../lib/media-layout.ts';
+import { artworkByName, drawingWithheld, type Art } from '../../../config/artwork.ts';
+import type { Attraction, Category, Media } from '../../../lib/resolve.ts';
 
 export async function getStaticPaths() {
   return (await site()).categories.filter((c) => c.hasPage).map((c) => ({ params: { slug: c.slug }, props: { id: c.id } }));
 }
 const r = await site();
 const c = r.categoryById.get(Astro.props.id) as Category;
-const others = r.categories.filter((x) => x.id !== c.id);
+const filter = r.categories.filter((x) => x.attractions.length > 0);
+const offered = c.attractions.filter((a) => a.presentation !== 'held');
+const held = r.preview ? c.attractions.filter((a) => a.presentation === 'held') : [];
+
+/* ── 2 The attractions ───────────────────────────────────────────────────────────────────── */
+const artsOf = (a: Attraction) => a.drawings.map((n) => artworkByName(n)).filter((x): x is Art => !!x);
+type Block = { a: Attraction; arts: Art[]; promo?: Media };
+const blocks: Block[] = [...offered, ...held]
+  .map((a) => ({ a, arts: artsOf(a), promo: a.promotional[0] }))
+  .sort((x, y) => Number(y.a.hasPage) - Number(x.a.hasPage) || Number(y.arts.length > 0) - Number(x.arts.length > 0) || Number(!!y.promo) - Number(!!x.promo) || x.a.name.localeCompare(y.a.name));
+const visual = blocks.filter((b) => b.arts.length > 0 || b.promo);
+const textOnly = blocks.filter((b) => b.arts.length === 0 && !b.promo);
+// Held products (preview only) sit in a reviewer-only block, so visitors never see an empty list.
+const textShown = textOnly.filter((b) => b.a.presentation !== 'held');
+const textHeld = textOnly.filter((b) => b.a.presentation === 'held');
+let n = 0;
+const fig = () => `Fig. ${++n}`;
+const figs = new Map(visual.flatMap((b) => b.arts.map((x) => [`${b.a.id}:${x.name}`, fig()] as const)));
+
+/* ── 3 Further information (verified, only where it adds something) ──────────────────────── */
+// Generic mirror principles: approved as principle diagrams, never attached to one product.
+const principles = c.id === 'illusion-experiences' ? ['mirror-square', 'mirror-hexagon', 'mirror-triangle'].map((x) => artworkByName(x)).filter((x): x is Art => !!x) : [];
+
+/* ── 4 Photographs & Videos ──────────────────────────────────────────────────────────────── */
+// Products with their own page keep their media there. Category-level media: records tied to
+// this category but to no product (identity unconfirmed), named neutrally in their captions.
+const attached = new Set(r.attractions.flatMap((a) => [...a.stills, ...a.videos].map((m) => m.id)));
+const own = offered.filter((a) => !a.hasPage);
+const loose = [...r.media.values()].filter((m) => m.category === c.id && !attached.has(m.id) && !m.placeholder);
+const photos = [...own.flatMap((a) => a.photos), ...loose.filter((m) => m.kind === 'image' && m.nature !== 'promotional')];
+const films = [...own.flatMap((a) => a.videos.filter((m) => !m.placeholder)), ...loose.filter((m) => m.kind === 'video')];
+const photoCells: Cell[] = photos.map((m) => ({ media: m, caption: m.caption }));
+// Films (YouTube and short clips) share one row of equal height, each at its own proportions.
+const filmCells: Cell[] = films.map((m) => ({ media: m, caption: m.caption }));
+const filmTarget = filmCells.length ? Math.max(2.1, Math.min(3.6, (await Promise.all(films.map((m) => ratioOf(m)))).reduce((x, y) => x + y, 0))) : 3;
+// Small originals (some illusion photographs are 500 px) are kept near their natural size.
+const photoTarget = photos.length > 4 ? 4.2 : 3.2;
+
+const review = [
+  ...c.withheld.map((w) => ({ ...w, where: c.name })),
+  ...blocks.flatMap((b) => [...b.a.withheld.map((w) => ({ ...w, where: b.a.name })), ...b.arts.flatMap((x) => drawingWithheld(x))]),
+  ...principles.flatMap((x) => drawingWithheld(x)),
+  ...[...photos, ...films].flatMap((m) => m.withheld),
+];
+const count = offered.length;
 ---
 
-<Base title={c.seo.title ?? c.name} description={c.seo.description ?? c.description} pageType="category">
-  <PageHeader crumbs={[{ label: 'Attractions', href: '/attractions/' }, { label: c.name }]} eyebrow={`${c.attractions.length} attractions`} title={c.name} lead={c.description}>
-    <DraftFlag when={c.draft} class="mt-4" />
-  </PageHeader>
-
-  <section class="wrap py-20 lg:py-28" aria-label={`${c.name} attractions`}>
-    <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">{c.attractions.map((a) => <AttractionCard attraction={a} headingLevel={2} />)}</div>
-    {
-      c.secondary.length > 0 && (
-        <div class="mt-20 border-t border-line pt-12">
-          <h2 class="t-h3">Also suited to this group</h2>
-          <div class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">{c.secondary.map((a) => <AttractionCard attraction={a} showCategory />)}</div>
+<Base title={c.seo.title ?? c.name} description={c.seo.description ?? (c.description || c.summary)} pageType="category">
+  <!-- 1 Introduction -->
+  <section class="border-b border-line" aria-labelledby="h-category">
+    <div class="wrap pt-8 pb-12 lg:pt-10 lg:pb-16">
+      <Breadcrumbs items={[{ label: 'Attractions', href: '/attractions/' }, { label: c.name }]} />
+      <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-end">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <p class="meta">{count} {count === 1 ? 'attraction' : 'attractions'}</p>
+          <h1 id="h-category" class="t-display mt-4">{c.name}</h1>
         </div>
-      )
-    }
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pb-2">
+          <p class="t-statement">{c.summary}</p>
+          {c.description && c.description !== c.summary && <p class="mt-5 max-w-[56ch] text-muted">{c.description}</p>}
+          <DraftFlag when={c.draft} class="mt-4" />
+        </div>
+      </div>
+      <div class="mt-12 lg:mt-16"><CategoryFilter categories={filter} current={c.id} /></div>
+    </div>
   </section>
 
+  <!-- 2 The attractions -->
+  <section aria-labelledby="h-attractions">
+    <div class="wrap section">
+      <h2 id="h-attractions" class="sr-only">The attractions</h2>
+      <div class="grid gap-y-20 lg:gap-y-28">
+        {
+          visual.map((b, i) => {
+            const lead = b.arts[0];
+            const wide = lead?.format === 'sheet';
+            const flip = i % 2 === 1 && !wide;
+            return (
+              <article id={b.a.slug} class="cat-block scroll-mt-28" aria-labelledby={`h-${b.a.slug}`} data-reveal data-review-note={b.a.presentation === 'held' ? '' : undefined}>
+                <div class="grid-12 gap-y-10 lg:items-start">
+                  <div class:list={['col-span-4 sm:col-span-8', wide ? 'lg:col-span-12' : 'lg:col-span-5', flip && 'lg:col-start-8 lg:row-start-1']}>
+                    <ProductExplainer a={b.a} />
+                  </div>
+                  <div class:list={['col-span-4 sm:col-span-8', wide ? 'lg:col-span-12' : flip ? 'lg:col-span-6 lg:col-start-1 lg:row-start-1' : 'lg:col-span-6 lg:col-start-7']}>
+                    {lead ? (
+                      <Drawing name={lead.name} variant="plate" fig={figs.get(`${b.a.id}:${lead.name}`)} />
+                    ) : (
+                      b.promo && (
+                        <figure>
+                          <Photo media={b.promo} sizes="(min-width:1024px) 620px, 100vw" maxHeight="72svh" />
+                          <figcaption class="figcap mt-3">{b.promo.caption}</figcaption>
+                        </figure>
+                      )
+                    )}
+                  </div>
+                  {b.arts.slice(1).map((x) => (
+                    <div class="col-span-4 sm:col-span-8 lg:col-span-12">
+                      <Drawing name={x.name} variant="plate" fig={figs.get(`${b.a.id}:${x.name}`)} />
+                    </div>
+                  ))}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      {
+        textShown.length > 0 && (
+          <div class:list={['grid-12', visual.length > 0 && 'mt-20 lg:mt-28']}>
+            <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+              {visual.length > 0 && <p class="meta lg:sticky lg:top-28">Also in this group</p>}
+            </div>
+            <div class="col-span-4 grid gap-x-10 border-t border-text sm:col-span-8 md:grid-cols-2 lg:col-span-9 lg:col-start-4">
+              {textShown.map((b) => (
+                <article id={b.a.slug} class="scroll-mt-28 border-b border-line py-7" aria-labelledby={`h-${b.a.slug}`}>
+                  <ProductExplainer a={b.a} compact />
+                </article>
+              ))}
+            </div>
+          </div>
+        )
+      }
+      {
+        textHeld.length > 0 && (
+          <div class="grid-12 mt-14" data-review-note>
+            <div class="col-span-4 grid gap-x-10 border-t border-dashed border-line-strong sm:col-span-8 md:grid-cols-2 lg:col-span-9 lg:col-start-4">
+              {textHeld.map((b) => (
+                <article id={b.a.slug} class="scroll-mt-28 py-7" aria-labelledby={`h-${b.a.slug}`}>
+                  <ProductExplainer a={b.a} compact />
+                </article>
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- 3 Further information -->
   {
-    others.length > 0 && (
-      <nav aria-label="Other attraction groups" class="border-t border-line bg-white">
-        <div class="wrap flex flex-wrap items-center gap-3 py-10">
-          <span class="mr-2 text-[0.8rem] font-semibold tracking-[0.12em] text-muted uppercase">Other groups</span>
-          {others.map((o) => (
-            <a href={o.hasPage ? `/attractions/category/${o.slug}/` : `/attractions/#${o.slug}`} class="rounded-full border border-line-strong px-4 py-2 text-[0.95rem] hover:border-text">{o.name}</a>
-          ))}
+    principles.length > 0 && (
+      <section class="border-t border-line bg-white" aria-labelledby="h-principles">
+        <div class="wrap section">
+          <div class="grid-12 gap-y-6">
+            <h2 id="h-principles" class="t-h2 col-span-4 sm:col-span-8 lg:col-span-5" data-reveal>How mirrors multiply a room</h2>
+            <p class="t-lead col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-2" data-reveal>
+              Several of these attractions rely on plane mirrors facing one another. These diagrams show the general principle, not the construction of any one attraction.
+            </p>
+          </div>
+          <div class="after-head grid gap-x-6 gap-y-12 md:grid-cols-3" data-reveal>
+            {principles.map((x) => <Drawing name={x.name} variant="plate" fig={fig()} callouts={false} />)}
+          </div>
         </div>
-      </nav>
+      </section>
+    )
+  }
+  {
+    c.secondary.length > 0 && (
+      <section class="border-t border-line" aria-labelledby="h-secondary">
+        <div class="wrap section-tight grid-12 gap-y-6">
+          <h2 id="h-secondary" class="t-h3 col-span-4 sm:col-span-8 lg:col-span-3" data-reveal>Also suited to this group</h2>
+          <ul class="col-span-4 border-t border-text sm:col-span-8 lg:col-span-9 lg:col-start-4" data-reveal>{c.secondary.map((a) => <AttractionRow a={a} />)}</ul>
+        </div>
+      </section>
     )
   }
 
-  <div class="pt-3"><EnquiryClose source="category" item={c.slug} /></div>
+  <!-- 4 Photographs & Videos -->
+  {
+    (photos.length > 0 || films.length > 0) && (
+      <section class="border-t border-line" aria-labelledby="h-media">
+        <div class="wrap section">
+          <div class="grid-12 gap-y-6">
+            <div class="col-span-4 sm:col-span-8 lg:col-span-5" data-reveal>
+              <p class="meta">{c.name}</p>
+              <h2 id="h-media" class="t-h2 mt-4">Photographs &amp; Videos</h2>
+            </div>
+            <p class="t-lead col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]" data-reveal>
+              The attractions as built. Every photograph is shown whole; select one to view it larger.
+            </p>
+          </div>
+          <div class="after-head grid gap-y-14 lg:gap-y-20">
+            {photoCells.length > 0 && <div data-reveal><PhotoRows cells={photoCells} target={photoTarget} lightbox={`category-${c.slug}`} /></div>}
+            {filmCells.length > 0 && <div data-reveal><PhotoRows cells={filmCells} target={filmTarget} /></div>}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <ReviewNotes items={review} />
+
+  <!-- 5 Enquiry -->
+  <div class="pt-3">
+    <EnquiryClose source="category" item={c.slug} title={`Planning with ${c.name}?`} lead="Tell us about the venue, the space and the audience. We will prepare a draft email you can review and send." />
+  </div>
+  <Lightbox />
 </Base>
+
+<style>
+  .figcap { font-size: 0.8125rem; line-height: 1.55; color: var(--color-muted); }
+  .figcap :global(b) { font-weight: 600; color: var(--color-text); }
+</style>

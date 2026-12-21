@@ -2,14 +2,22 @@ name: "9D VR Simulator — 6 Seats"
 slug: 9d-vr-6-seater
 operationalStatus: active
 status: review
+presentation: held
 primaryCategory: virtual-reality
 secondaryCategories: []
-summary: "A six-seat virtual-reality motion simulator on an electric motion base."
+summary:
+  text: "A six-seat virtual-reality motion simulator on an electric motion base."
+  visitor: "A six-seat virtual-reality motion simulator."
+  claims:
+    - { phrase: "electric motion base", question: "Q-6S" }
 experience:
-  - "Up to six guests ride together, each wearing a VR headset, while an electric motion base moves the seats in sync with the virtual ride."
+  - text: "Up to six guests ride together, each wearing a VR headset, while an electric motion base moves the seats in sync with the virtual ride."
+    visitor: "Up to six guests ride together, each wearing a VR headset, while the seats move in sync with the virtual ride."
+    claims:
+      - { phrase: "electric motion base", question: "Q-6S" }
 features:
   - "Six seats"
-  - "Electric motion base"
+  - { text: "Electric motion base", visitor: null, claims: [{ phrase: "Electric motion base", question: "Q-6S" }] }
   - "VR headset per rider"
 variants: []
 suitableVenues: []

@@ -5,7 +5,7 @@ Media records are canonical (brief §5.2). A product photo belongs to one record
 ## Adding a supplied asset
 
 1. **Image**: put the optimised original (JPEG/PNG/WebP, long edge ≤ 3000 px) at `src/assets/media/<area>/<file>`. Astro generates responsive WebP sizes at build time.
-2. **Video**: upload it to the approved external host (YouTube or Vimeo). Never commit video files; the build rejects a video with `file`.
+2. **Video**: long footage goes to the approved external host (YouTube or Vimeo). A short muted clip (≤ about 16 s, no audio, H.264, a few MB) may be committed to `public/media/video/<name>.mp4` with `file: video/<name>.mp4`, a poster and a text alternative; the build rejects any other video file. Make clips with `scripts/media/derive-originals.mjs`.
 3. **Document** (PDF): put it in `public/documents/<file>.pdf`.
 4. Edit the existing media record (e.g. `src/content/media/attractions/mirror-maze-still-1.yaml`) or create one:
 

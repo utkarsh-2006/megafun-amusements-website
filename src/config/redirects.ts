@@ -18,7 +18,30 @@ export interface Redirect {
   note?: string;
 }
 
-const product = (slug: string) => [`/attractions/${slug}/`, '/attractions/'];
+/**
+ * Owner, 21 Dec 2026: only Haunted House, Jungle Safari and the Motion Theatre have their own
+ * page; every other product is explained on its category page. Mirror of each product's
+ * `primaryCategory` (tests/routes.test.ts checks it against the records).
+ */
+export const consolidated: Record<string, string> = {
+  '9d-vr-egg-2-seater': 'virtual-reality',
+  '9d-vr-6-seater': 'virtual-reality',
+  'the-walk-vr': 'virtual-reality',
+  'hunter-shooting-simulator': 'interactive-games',
+  'mirror-maze': 'illusion-experiences',
+  'infinite-tunnel': 'illusion-experiences',
+  'ames-room': 'illusion-experiences',
+  'beuchet-chair': 'illusion-experiences',
+  'head-on-a-platter': 'illusion-experiences',
+  'tilt-room': 'illusion-experiences',
+  'clone-room': 'illusion-experiences',
+  'face-swap-illusion': 'illusion-experiences',
+  'kaleidoscope-illusion': 'illusion-experiences',
+  'infinite-hexagon': 'illusion-experiences',
+  'infinite-room': 'illusion-experiences',
+};
+/** Candidate destinations for a product: its page, else its category block, else the catalogue. */
+const product = (slug: string) => [`/attractions/${slug}/`, ...(consolidated[slug] ? [`/attractions/category/${consolidated[slug]}/#${slug}`] : []), `/attractions/#${slug}`, '/attractions/'];
 
 export const redirects: Redirect[] = [
   // Product pages (old IDs are path segments; both the linked and sitemap spellings are listed)
@@ -46,6 +69,10 @@ export const redirects: Redirect[] = [
   { from: '/latest-update/face-swapping-illusi/54', to: product('face-swap-illusion') },
   { from: '/latest-update/ames-room-the-ames/53', to: product('ames-room') },
   { from: '/latest-update/beuchet-chair-effect/52', to: product('beuchet-chair') },
+
+  // Product pages consolidated into their category pages (owner, 21 Dec 2026). The 9D VR Egg and
+  // Mirror Maze had preview-only pages; every consolidated product URL leads to its category block.
+  ...Object.entries(consolidated).map(([slug, cat]) => ({ from: `/attractions/${slug}/`, to: [`/attractions/category/${cat}/#${slug}`, `/attractions/#${slug}`, '/attractions/'] })),
 
   // Former Company namespace (removed 17 Nov 2026: company content now lives on Home, news is /updates/)
   { from: '/company/', to: ['/#company'] },

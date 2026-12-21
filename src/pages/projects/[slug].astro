@@ -38,7 +38,7 @@ const og = hero && !hero.placeholder ? imageFor(hero)?.src : undefined;
     <Breadcrumbs items={[{ label: 'Projects', href: '/projects/' }, { label: p.title }]} />
     <div class="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-12 lg:items-end">
       <div class="lg:col-span-8">
-        <p class="eyebrow text-blue-700" data-hero-line>Case study</p>
+        <p class="meta" data-hero-line>Case study</p>
         <h1 class="t-display mt-5" data-hero-line>{p.title}</h1>
         <p class="t-lead mt-6 max-w-[56ch] text-muted" data-hero-line>{p.summary}</p>
         <DraftFlag when={p.draft} class="mt-4" />

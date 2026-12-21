@@ -1,0 +1,250 @@
+---
+/**
+ * The attraction catalogue (Attractions index and category pages) — Phase 1 of
+ * docs/REMAINING_DESIGN_IMPLEMENTATION_PLAN.md, composed after the approved design lab.
+ *
+ * - Filter row: "All" plus each group. Real links (category page, or this page's anchor), so it
+ *   works without JavaScript; with JavaScript the index filters in place, updates the URL
+ *   (?group=slug) and announces the count in an aria-live region.
+ * - Each group: name, count and description on columns 1–3; entries on columns 4–12.
+ *   Visual entries (photographs whole, drawings on 4:3 plates) share equal-height rows whose
+ *   widths follow each image's ratio; a short last row keeps the same height. A lone visual sits
+ *   beside the group's text entries (or its own description) instead of shrinking to a sliver.
+ * - Text entries: an index list (Attraction · Format · Enquire), never a link to a missing page.
+ * Every product appears exactly once.
+ */
+import { ArrowRight } from '@lucide/astro';
+import CatalogueEntry, { type EntryKind } from './CatalogueEntry.astro';
+import DraftFlag from './DraftFlag.astro';
+import TextList from './CatalogueTextList.astro';
+import { ratioOf } from '../lib/media-layout.ts';
+import type { Attraction, Category } from '../lib/resolve.ts';
+
+interface Props {
+  categories: Category[];
+  /** Filter-row entries (defaults to `categories`). On a category page, pass every category. */
+  filter?: Category[];
+  /** The category this page is about (filter row marks it). */
+  current?: string;
+  preview: boolean;
+}
+const { categories, filter = categories, current, preview } = Astro.props;
+
+const ROW = 3; // ratio sum that fills a full row: one row height across the catalogue
+const BASIS = 942; // px width of columns 4–12 at the 1360 px frame
+const formats = (a: Attraction) => (a.variants.length ? a.variants.map((v) => v.name).join(' · ') : undefined);
+
+// Photo-led catalogue (owner, 21 Dec 2026): a product's own photograph, else the company's
+// promotional artwork for it; otherwise a clean text entry. Drawings never appear here: they
+// explain products on the pages the entries lead to.
+const imageOf = (a: Attraction) => a.photos[0] ?? a.promotional[0];
+function kindOf(a: Attraction): EntryKind | undefined {
+  if (a.presentation === 'held') return undefined;
+  return imageOf(a) ? 'photo' : undefined;
+}
+
+const groups = await Promise.all(
+  categories.map(async (c) => {
+    const members = c.attractions;
+    const visuals = (
+      await Promise.all(
+        members.map(async (a) => {
+          const kind = kindOf(a);
+          if (!kind) return undefined;
+          const ratio = await ratioOf(imageOf(a)!);
+          return { a, kind, ratio };
+        }),
+      )
+    )
+      .filter((x) => !!x)
+      .sort((x, y) => Number(y.a.hasPage) - Number(x.a.hasPage) || Number(y.a.photos.length > 0) - Number(x.a.photos.length > 0) || x.a.name.localeCompare(y.a.name));
+    const texts = members.filter((a) => !kindOf(a) && a.presentation !== 'held');
+    const held = members.filter((a) => a.presentation === 'held');
+
+    // Pack visuals into rows (greedy, keeping each row near ROW).
+    const rows: (typeof visuals)[] = [];
+    let row: typeof visuals = [];
+    let sum = 0;
+    for (const v of visuals) {
+      if (row.length && sum + v.ratio > ROW * 1.2) {
+        rows.push(row);
+        row = [];
+        sum = 0;
+      }
+      row.push(v);
+      sum += v.ratio;
+    }
+    if (row.length) rows.push(row);
+    const lone = visuals.length === 1 ? visuals[0] : undefined;
+    return { c, rows, texts, held, lone, count: members.length - held.length, draft: c.draft || members.some((a) => a.draft) };
+  }),
+);
+const total = groups.reduce((n, g) => n + g.count, 0);
+const filterHref = (c: Category) => (c.hasPage ? `/attractions/category/${c.slug}/` : `/attractions/#${c.slug}`);
+const countOf = (c: Category) => c.attractions.filter((a) => a.presentation !== 'held').length;
+const rowWidth = (r: { ratio: number }[]) => {
+  const s = r.reduce((n, x) => n + x.ratio, 0);
+  return s >= ROW * 0.9 ? undefined : `width:${((s / ROW) * 100).toFixed(3)}%`;
+};
+const sizesFor = (ratio: number, rowSum: number) => {
+  const share = ratio / Math.max(rowSum, ROW);
+  return `(min-width:1024px) ${Math.round(share * BASIS)}px, (min-width:640px) ${Math.round(share * 100)}vw, 100vw`;
+};
+---
+
+<div class="wrap pb-20 lg:pb-32" data-catalogue data-index={current ? undefined : ''}>
+  <nav class="border-t border-text pt-4" aria-label="Filter attractions by group">
+    <ul class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+      <li class="shrink-0">
+        <a href="/attractions/" class="cat-filter" data-filter="" aria-current={current ? undefined : 'true'}>All <span>{filter.reduce((n, c) => n + countOf(c), 0)}</span></a>
+      </li>
+      {
+        filter.map((c) => (
+          <li class="shrink-0">
+            <a href={filterHref(c)} class="cat-filter" data-filter={c.slug} aria-current={current === c.id ? 'page' : undefined}>
+              {c.name} <span>{countOf(c)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+  <div class="mt-4">
+    {
+      groups.map(({ c, rows, texts, held, lone, count, draft }) => (
+        <section id={c.slug} class="scroll-mt-28 border-t border-line first:border-t-0" aria-labelledby={`h-${c.slug}`} data-group={c.slug} data-count={count}>
+          <div class="grid-12 gap-y-8 py-14 lg:py-20">
+            <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+              <div class="lg:sticky lg:top-28">
+                <h2 id={`h-${c.slug}`} class="t-h3">{c.name}</h2>
+                <p class="meta mt-2">
+                  {count} {count === 1 ? 'attraction' : 'attractions'}
+                </p>
+                <p class="mt-4 max-w-[34ch] text-[0.95rem] text-muted">{c.summary}</p>
+                {c.hasPage && !current && (
+                  <a href={`/attractions/category/${c.slug}/`} class="link mt-4 inline-flex items-center gap-2 text-[0.9375rem]">
+                    {c.name} overview <ArrowRight class="size-4" aria-hidden="true" />
+                  </a>
+                )}
+                <DraftFlag when={draft} label="Awaiting approval" class="mt-4 block w-fit" />
+              </div>
+            </div>
+
+            <div class="col-span-4 sm:col-span-8 lg:col-span-9 lg:col-start-4">
+              {lone ? (
+                <div class:list={['grid gap-y-10 sm:items-start sm:gap-x-5 lg:gap-x-6', lone.ratio < 1 ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]' : 'sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]']}>
+                  <div class:list={[lone.ratio < 1 && 'max-w-[18rem] sm:max-w-none']}>
+                    <CatalogueEntry a={lone.a} kind={lone.kind} ratio={lone.ratio} formats={formats(lone.a)} bare={texts.length === 0} sizes={lone.ratio < 1 ? '(min-width:1024px) 300px, (min-width:640px) 33vw, 18rem' : '(min-width:1024px) 620px, (min-width:640px) 66vw, 100vw'} />
+                  </div>
+                  <div>
+                    {texts.length === 0 && (
+                      <div class="border-t border-text pt-5">
+                        <p class="text-[1.0625rem] leading-relaxed">{lone.a.summary}</p>
+                        {lone.a.experience[0] && <p class="mt-4 text-[0.9375rem] leading-relaxed text-muted">{lone.a.experience[0]}</p>}
+                      </div>
+                    )}
+                    {texts.length > 0 && <TextList items={texts} held={held} preview={preview} />}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {rows.length > 0 && (
+                    <div class="grid gap-y-12 lg:gap-y-16">
+                      {rows.map((r) => {
+                        const s = r.reduce((n, x) => n + x.ratio, 0);
+                        return (
+                          <div class="cat-row" style={rowWidth(r)}>
+                            {r.map((v) => (
+                              <CatalogueEntry a={v.a} kind={v.kind} ratio={v.ratio} formats={formats(v.a)} sizes={sizesFor(v.ratio, s)} />
+                            ))}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {(texts.length > 0 || (held.length > 0 && preview)) && (
+                    <div class:list={[rows.length > 0 && 'mt-14 lg:mt-20']}>
+                      <TextList items={texts} held={held} preview={preview} />
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+  {total === 0 && <p class="py-14 text-muted">No attractions in this group yet.</p>}
+</div>
+
+<style>
+  .cat-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    white-space: nowrap;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    padding: 0 1rem;
+    font-size: 0.9375rem;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+  .cat-filter span { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .cat-filter:hover { border-color: var(--color-text); }
+  .cat-filter:focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 2px; }
+  .cat-filter[aria-current] { background: var(--color-text); border-color: var(--color-text); color: white; font-weight: 600; }
+  .cat-filter[aria-current] span { color: rgb(255 255 255 / 0.7); }
+
+  /* Equal-height rows: width ∝ ratio (flex-grow = ratio, basis 0); photographs are never cropped. */
+  .cat-row { display: flex; gap: 1rem; align-items: flex-start; }
+  .cat-row > :global(.cat-entry) { flex: var(--r) 1 0%; }
+  @media (min-width: 1024px) { .cat-row { gap: 1.5rem; } }
+  @media (max-width: 639.98px) {
+    .cat-row { flex-direction: column; gap: 2.5rem; width: 100% !important; }
+    .cat-row > :global(.cat-entry) { flex: none; width: 100%; }
+  }
+</style>
+
+<script>
+  // In-place filtering on the index (category pages are their own filtered view). Without JS the
+  // filter links go to the category page or to the group's anchor, so nothing depends on this.
+  const root = document.querySelector<HTMLElement>('[data-catalogue][data-index]');
+  if (root) {
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-filter]')];
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-group]')];
+    const status = root.querySelector<HTMLElement>('[data-filter-status]');
+    const apply = (slug: string, announce: boolean) => {
+      const known = !slug || groups.some((g) => g.dataset.group === slug);
+      const want = known ? slug : '';
+      let n = 0;
+      for (const g of groups) {
+        const show = !want || g.dataset.group === want;
+        g.hidden = !show;
+        if (show) n += Number(g.dataset.count || 0);
+      }
+      for (const l of links) l.toggleAttribute('aria-current', l.dataset.filter === want);
+      links.find((l) => l.dataset.filter === want)?.setAttribute('aria-current', 'true');
+      const url = new URL(location.href);
+      if (want) url.searchParams.set('group', want);
+      else url.searchParams.delete('group');
+      url.hash = '';
+      history.replaceState(null, '', url);
+      if (announce && status) {
+        const name = want ? links.find((l) => l.dataset.filter === want)?.firstChild?.textContent?.trim() : 'all groups';
+        status.textContent = `Showing ${n} ${n === 1 ? 'attraction' : 'attractions'} in ${name}.`;
+      }
+    };
+    for (const l of links)
+      l.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        apply(l.dataset.filter ?? '', true);
+      });
+    const initial = new URL(location.href).searchParams.get('group');
+    if (initial) apply(initial, false);
+  }
+</script>

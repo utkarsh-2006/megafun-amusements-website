@@ -1,0 +1,32 @@
+---
+/**
+ * Catalogue list row for an attraction without a photograph yet: name, one-line summary and an
+ * arrow, on a hairline. The whole row is one link. In preview it notes the awaited photographs.
+ */
+import { ArrowRight } from '@lucide/astro';
+import { attractionHref, type Attraction } from '../lib/resolve.ts';
+import { previewMode } from '../config/build.ts';
+
+interface Props {
+  a: Attraction;
+  /** Narrow column: summary under the name instead of beside it. */
+  compact?: boolean;
+}
+const { a, compact = false } = Astro.props;
+const awaiting = previewMode && !a.stills.some((m) => !m.placeholder);
+---
+
+<li class="group relative border-b border-line">
+  <div class="flex items-start gap-6 py-5">
+    <div class:list={['min-w-0 flex-1', !compact && 'sm:grid sm:grid-cols-2 sm:gap-6']}>
+      <h3 class="text-[1.125rem] leading-snug font-semibold tracking-[-0.01em] lg:text-[1.25rem]">
+        <a href={attractionHref(a)} class="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">{a.name}</a>
+      </h3>
+      <p class:list={['mt-1 text-[0.95rem] text-muted', !compact && 'sm:mt-0.5']}>
+        {a.summary}
+        {awaiting && <span class="mt-1 block text-[0.8rem] text-amber-800" data-review-note>Photographs awaiting supply</span>}
+      </p>
+    </div>
+    <ArrowRight class="mt-1 size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-text" aria-hidden="true" />
+  </div>
+</li>

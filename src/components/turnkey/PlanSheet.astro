@@ -1,0 +1,122 @@
+---
+/**
+ * Turnkey & Engineering · Spatial Planning: one registered drawing presented as an architectural
+ * sheet. The drawing field (numbered zone markers from the generator's anchors) sits above a title
+ * block ruled into cells, as on a drawing sheet: figure and title | zone key | the note that says
+ * what the drawing is (a concept, not a real project). On small screens the cells stack.
+ *
+ * The drawing, its label, callouts and caption come from src/config/artwork.ts (claim-gated).
+ */
+import { artworkByName, shownCallouts } from '../../config/artwork.ts';
+import { shown } from '../../lib/claims.ts';
+import manifest from '../../assets/artwork/manifest.json';
+
+const files = import.meta.glob<string>('../../assets/artwork/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: string;
+  fig: string;
+}
+const { name, fig } = Astro.props;
+const art = artworkByName(name);
+if (!art) throw new Error(`PlanSheet: "${name}" is not registered`);
+const raw = files[`../../assets/artwork/${name}.svg`];
+if (!raw) throw new Error(`PlanSheet: file missing for "${name}"`);
+const vb = (raw.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 4 3').split(/\s+/).map(Number);
+const own = vb[2] / vb[3];
+const label = (shown(art.label) ?? art.title).replace(/"/g, '&quot;');
+const svg = raw.replace(/<svg\b[^>]*>/, (tag) =>
+  tag.replace(/ (width|height|data-surface|data-basis)="[^"]*"/g, '').replace('<svg', `<svg role="img" aria-label="${label}" focusable="false" preserveAspectRatio="xMidYMid meet"`),
+);
+const anchorsOf = (manifest as unknown as Record<string, { callouts?: Record<string, [number, number]> }>)[name]?.callouts ?? {};
+const key = shownCallouts(art).filter((k) => anchorsOf[String(k.anchor)]);
+const note = shown(art.caption) ?? art.note;
+---
+
+<figure class="ps" data-art={name} data-basis={art.basis}>
+  <div class="ps-field">
+    <div class="ps-box" style={`aspect-ratio:${own.toFixed(4)};--own:${own.toFixed(4)}`}>
+      <div class="ps-svg"><Fragment set:html={svg} /></div>
+      {
+        key.map((k) => {
+          const [x, y] = anchorsOf[String(k.anchor)];
+          return (
+            <span class="ps-mark" style={`left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`} aria-hidden="true">
+              {k.n}
+            </span>
+          );
+        })
+      }
+    </div>
+  </div>
+  <figcaption class="ps-block">
+    <div class="ps-cell ps-title">
+      <span class="ps-fig">{fig}</span>
+      <span class="ps-name">{art.title}</span>
+    </div>
+    <div class="ps-cell ps-keycell">
+      <span class="ps-label">Zones</span>
+      <ol class="ps-key">
+        {
+          key.map((k) => (
+            <li>
+              <span class="ps-n" aria-hidden="true">{k.n}</span>
+              <span>{k.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    {
+      note && (
+        <div class="ps-cell ps-note">
+          <span class="ps-label">Note</span>
+          <p>{note}</p>
+        </div>
+      )
+    }
+  </figcaption>
+</figure>
+
+<style>
+  .ps { margin: 0; background: #fff; border: 1px solid var(--color-line-strong); }
+  .ps-field { padding: clamp(1rem, 4%, 3.5rem) clamp(0.5rem, 3%, 2.5rem) clamp(0.75rem, 2.5%, 2rem); }
+  /* The drawing stays within about three quarters of the screen's height. */
+  .ps-box { position: relative; margin-inline: auto; width: min(100%, calc(74svh * var(--own))); }
+  .ps-svg, .ps-svg :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ps-mark, .ps-n {
+    display: inline-grid; place-items: center; border-radius: 999px;
+    font: 600 0.75rem/1 var(--font-sans); font-variant-numeric: tabular-nums;
+    background: var(--color-ink-900); color: #fff;
+  }
+  .ps-mark { position: absolute; transform: translate(-50%, -50%); width: 1.5rem; height: 1.5rem; box-shadow: 0 0 0 3px #fff; }
+  .ps-n { width: 1.375rem; height: 1.375rem; flex: none; }
+
+  /* Title block: cells ruled like a drawing sheet's. */
+  .ps-block { display: grid; border-top: 1px solid var(--color-line-strong); font-size: 0.875rem; line-height: 1.5; color: var(--color-muted); }
+  .ps-cell { padding: 1rem clamp(1rem, 3%, 1.5rem) 1.125rem; }
+  .ps-cell + .ps-cell { border-top: 1px solid var(--color-line); }
+  .ps-label { display: block; margin-bottom: 0.625rem; font-size: 0.75rem; font-weight: 560; color: var(--color-muted); }
+  .ps-title { display: grid; align-content: start; gap: 0.375rem; }
+  .ps-fig { font-size: 0.75rem; font-weight: 560; font-variant-numeric: tabular-nums; }
+  .ps-name { font-family: var(--font-display); font-size: 1.1875rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; color: var(--color-text); }
+  .ps-key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.625rem 1rem; color: var(--color-text); }
+  .ps-key li { display: flex; align-items: center; gap: 0.625rem; }
+  .ps-note p { max-width: 36ch; }
+
+  @media (max-width: 40rem) {
+    .ps-mark { width: 1.25rem; height: 1.25rem; font-size: 0.6875rem; box-shadow: 0 0 0 2px #fff; }
+  }
+  /* 768–1279px: title | key, the note on its own row below. From 1280px: title | key | note. */
+  @media (min-width: 48rem) {
+    .ps-block { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    .ps-keycell { border-top: 0 !important; border-left: 1px solid var(--color-line); }
+    .ps-note { grid-column: 1 / -1; }
+    .ps-note p { max-width: 68ch; }
+  }
+  @media (min-width: 80rem) {
+    .ps-block { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr); }
+    .ps-note { grid-column: auto; border-top: 0 !important; border-left: 1px solid var(--color-line); }
+    .ps-note p { max-width: 36ch; }
+  }
+</style>

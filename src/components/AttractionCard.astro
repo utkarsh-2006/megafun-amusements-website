@@ -2,7 +2,7 @@
 import { ArrowUpRight } from '@lucide/astro';
 import MediaFrame from './MediaFrame.astro';
 import DraftFlag from './DraftFlag.astro';
-import type { Attraction } from '../lib/resolve.ts';
+import { attractionHref, type Attraction } from '../lib/resolve.ts';
 import { site } from '../lib/content.ts';
 
 interface Props {
@@ -23,7 +23,7 @@ const H = `h${headingLevel}` as 'h2' | 'h3';
     <div>
       {category && <p class="mb-2 text-[0.8rem] font-semibold tracking-[0.1em] text-muted uppercase">{category.name}</p>}
       <H class="t-h3">
-        <a href={`/attractions/${a.slug}/`} class="after:absolute after:inset-0 after:content-['']">{a.name}</a>
+        <a href={attractionHref(a)} class="after:absolute after:inset-0 after:content-['']">{a.name}</a>
       </H>
       <p class="mt-2 text-muted">{a.summary}</p>
       <DraftFlag when={a.draft} class="mt-3" />

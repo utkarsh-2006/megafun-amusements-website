@@ -1,0 +1,140 @@
+---
+/**
+ * One catalogue entry (docs/REMAINING_DESIGN_IMPLEMENTATION_PLAN.md, Phase 1). Variants:
+ *  - `photo`:   a photograph (or, with no photograph, the company's promotional artwork) at its
+ *               natural proportions, never cropped. The entry links to the product's destination
+ *               (owner, 21 Dec 2026): its own page, or its block on the category page.
+ *               The catalogue itself never shows drawings (photo-led, owner 21 Dec 2026);
+ *               the `drawing` and `pending` variants are kept for the design lab.
+ *  - `drawing`: a registered drawing as a compact explanatory visual: no card, frame or badge,
+ *               the drawing on the page's own paper in a box of one fixed ratio (set in Catalogue.astro;
+ *               fixed ratios are allowed for drawings only). Its class is kept in the registry and
+ *               `data-basis` (owner, 21 Dec 2026: no classification badges in the interface).
+ *  - `pending`: preview only — a labelled plate for a drawing that is still in preparation.
+ * Text entries (no visual) are rendered by Catalogue.astro as index rows.
+ * Equal-height rows: the parent sets `--r` (ratio) on each entry; widths follow the ratios.
+ */
+import { ArrowRight } from '@lucide/astro';
+import Photo from './Photo.astro';
+import Drawing from './Drawing.astro';
+import DraftFlag from './DraftFlag.astro';
+import { artworkByName } from '../config/artwork.ts';
+import { contactHref } from '../lib/enquiry.ts';
+import type { Attraction, Media } from '../lib/resolve.ts';
+
+export type EntryKind = 'photo' | 'drawing' | 'pending';
+interface Props {
+  a: Attraction;
+  kind: EntryKind;
+  ratio: number;
+  /** The image shown (`photo` kind): a photograph, or promotional artwork. */
+  media?: Media;
+  /** CSS `sizes` for the photograph. */
+  sizes: string;
+  /** Formats line (variants), if any. */
+  formats?: string;
+  headingLevel?: 3 | 4;
+  /** Hide the summary under the tile (it is shown beside it instead). */
+  bare?: boolean;
+}
+const { a, kind, ratio, sizes, formats, headingLevel = 3, bare = false, media = a.photos[0] ?? a.promotional[0] } = Astro.props;
+const H = `h${headingLevel}` as 'h3' | 'h4';
+const art = kind === 'drawing' ? artworkByName(a.drawing) : undefined;
+const enquire = contactHref({ intent: 'specification', source: 'attractions', item: a.slug });
+const page = a.destination !== 'catalogue' ? a.href : undefined;
+---
+
+<figure
+  class:list={['cat-entry group relative min-w-0', page && 'is-link']}
+  style={`--r:${ratio.toFixed(4)}`}
+  id={a.slug}
+  data-entry={kind}
+>
+  <div class="relative">
+    {
+      kind === 'photo' ? (
+        <Photo media={media} sizes={sizes} />
+      ) : kind === 'drawing' && art ? (
+        <div class="cat-drawing" data-basis={art.basis}>
+          <Drawing name={art.name} variant="integrated" ratio={ratio} ground="none" />
+        </div>
+      ) : (
+        <div class="cat-plate cat-plate--pending" style={`aspect-ratio:${ratio.toFixed(4)}`}>
+          <span class="cat-tag cat-tag--draft" data-review-note>Drawing in preparation</span>
+          <p class="max-w-[24ch] text-center text-[0.8125rem] text-muted">A drawing of how the {a.name} works is being prepared. Preview only.</p>
+        </div>
+      )
+    }
+  </div>
+  <figcaption class="mt-3.5">
+    <H class="text-[1.125rem] leading-snug font-semibold tracking-[-0.01em] lg:text-[1.25rem]">
+      {page ? (
+        <a href={page} class="cat-title after:absolute after:inset-0 after:z-[1] after:content-['']">{a.name}</a>
+      ) : (
+        a.name
+      )}
+    </H>
+    {formats && <p class="meta mt-1">{formats}</p>}
+    {!bare && <p class="mt-1.5 max-w-[48ch] text-[0.9375rem] leading-snug text-muted">{a.summary}</p>}
+    {kind === 'pending' && <p class="mt-1.5 text-[0.8125rem] text-muted" data-review-note>Drawing in preparation.</p>}
+    {
+      page ? (
+        <p class="cat-more mt-2.5 text-[0.9375rem] font-semibold" aria-hidden="true">
+          View attraction <ArrowRight class="inline size-4 align-[-0.15em]" aria-hidden="true" />
+        </p>
+      ) : (
+        <p class="mt-2.5 text-[0.9375rem]">
+          <a href={enquire} class="link relative z-[2]" data-track="specification_cta_click" data-track-source="attractions">
+            Enquire about {a.name}<ArrowRight class="ml-1.5 inline size-4 align-[-0.15em]" aria-hidden="true" />
+          </a>
+        </p>
+      )
+    }
+    <DraftFlag when={a.draft} class="mt-2.5 block w-fit" />
+  </figcaption>
+  {page && <span class="cat-rule" aria-hidden="true" />}
+</figure>
+
+<style>
+  .cat-plate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5%;
+    background: white;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-photo);
+  }
+  /* A drawing entry: no frame; a hairline base line ties it to the photographs' bottom edge. */
+  .cat-drawing { position: relative; border-bottom: 1px solid var(--color-line-strong); }
+  .cat-plate--pending { background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgb(127 110 170 / 0.08) 14px 15px); }
+  .cat-tag {
+    position: absolute;
+    top: 0.625rem;
+    left: 0.625rem;
+    border-radius: 0.1875rem;
+    background: white;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    box-shadow: 0 0 0 1px rgb(22 15 43 / 0.1);
+  }
+  .cat-tag--draft { background: rgb(255 251 235); color: rgb(120 53 15); box-shadow: 0 0 0 1px rgb(180 83 9 / 0.35); }
+
+  /* Profile tiles: no image scaling (it would crop); the title underlines, a label and a rule appear. */
+  .cat-title { text-decoration-line: underline; text-decoration-color: transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color 0.25s; }
+  .is-link { cursor: pointer; }
+  .is-link:hover .cat-title, .is-link:focus-within .cat-title { text-decoration-color: currentColor; }
+  .cat-title:focus-visible { outline: none; }
+  .is-link:focus-within { outline: 2px solid var(--color-brand-deep); outline-offset: 6px; border-radius: 4px; }
+  .cat-rule { position: absolute; left: 0; right: 0; bottom: -0.75rem; height: 1px; background: var(--color-text); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease-out-quint, ease-out); }
+  .is-link:hover .cat-rule, .is-link:focus-within .cat-rule { transform: scaleX(1); }
+  /* Always visible (touch and pointer alike); it takes the brand colour on hover and focus. */
+  .cat-more { color: var(--color-muted); transition: color 0.25s; }
+  .is-link:hover .cat-more, .is-link:focus-within .cat-more { color: var(--color-brand-deep); }
+  @media (prefers-reduced-motion: reduce) {
+    .cat-rule, .cat-more, .cat-title { transition: none; }
+  }
+</style>

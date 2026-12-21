@@ -1,0 +1,108 @@
+---
+/**
+ * DESIGN LAB — profile built on one or two photographs plus a product drawing (9D VR Egg).
+ * The record's current experience sentence ("two guests sit in an egg-shaped capsule") is
+ * contradicted by the photographs (two one-seat capsules): the lab shows a corrected DRAFT,
+ * marked as such, and leaves the record unchanged (ATTRACTION_CONTENT_BRIEF.md V3).
+ */
+import LabLayout from '../LabLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import EnquiryClose from '../../components/EnquiryClose.astro';
+import FigureRow from '../components/FigureRow.astro';
+import Sheet from '../components/Sheet.astro';
+import Record from '../components/Record.astro';
+import Photo from '../../components/Photo.astro';
+import { site } from '../../lib/content.ts';
+
+const r = await site();
+const a = r.attractionById.get('9d-vr-egg-2-seater')!;
+const m = (id: string) => r.media.get(id);
+---
+
+<LabLayout title={a.name} current="attractions/9d-vr-egg">
+  <section class="border-b border-line" aria-labelledby="h-product">
+    <div class="wrap pt-8 pb-14 lg:pt-10 lg:pb-20">
+      <Breadcrumbs items={[{ label: 'Design lab', href: '/design-lab/' }, { label: 'Attractions', href: '/design-lab/attractions/' }, { label: a.name }]} />
+      <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-end">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <p class="meta">Virtual Reality Attractions</p>
+          <h1 id="h-product" class="t-display mt-4 max-w-[14ch]">{a.name.replace(' — ', '\u00a0— ')}</h1>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pb-2">
+          <p class="lab-statement">Two single-seat egg capsules on one shared motion base, each guest in a VR headset.</p>
+          <p class="mt-4 flex flex-wrap gap-1.5">
+            <span class="lab-pending">Draft wording · from the photographs</span>
+            <span class="lab-pending">Still offered? · Q-EGG1</span>
+          </p>
+        </div>
+      </div>
+      <div class="mt-14 lg:mt-20">
+        <FigureRow
+          keep
+          cells={[
+            { kind: 'photo', media: m('9d-vr-egg-pair'), tag: 'Photograph' },
+            { kind: 'drawing', name: 'vr-egg', label: 'Draft front and side elevations of the 9D VR Egg: two egg capsules with ring lights on one plinth.', ratio: 1.68, tag: 'Draft drawing', draft: true },
+          ]}
+        />
+        <div class="mt-3 grid gap-2">
+          <p class="lab-caption"><b>Fig. 1</b> · The two capsules on their base · Photograph. <b>Fig. 2</b> · Front and side elevations · Drawn from photographs · not to scale<span data-review> · draft for review, not a verified drawing; no dimensions or internals</span>.</p>
+          <ul class="lab-key lab-caption" aria-label="Key"><li class="text-brand-violet"><i /><span class="text-muted">Ring and side lights</span></li><li class="text-muted"><i data-dash /><span>Seat, hidden by the shell</span></li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="h-about-product">
+    <div class="grid-12 gap-y-12">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+        <h2 id="h-about-product" class="sr-only">About the {a.name}</h2>
+        <Record
+          rows={[
+            { label: 'Family', value: 'Virtual Reality Attractions' },
+            { label: 'Seats', value: 'Two: one per capsule', source: 'From the photographs; the company website’s “six seats” text is copied from the 6-seat model' },
+            { label: 'Motion', value: 'Electric motion base', source: 'Source: company website; how it moves is unconfirmed', pending: ['Q-EGG2'] },
+            { label: 'Riders', value: 'One VR headset per seat', source: 'From the photographs' },
+            { label: 'Availability', value: 'Awaiting confirmation', source: 'Company website shows “Availability: False”', pending: ['Q-EGG1'], review: true },
+          ]}
+        />
+      </div>
+      <div class="col-span-4 sm:col-span-8 lg:col-span-8 lg:col-start-5">
+        <p class="meta">What guests experience</p>
+        <div class="mt-5 max-w-[60ch] space-y-5 text-[1.125rem] leading-[1.7]">
+          <p>Two guests each take a seat in their own egg-shaped capsule and put on a VR headset. The capsules sit side by side on one base, which moves with the ride.</p>
+        </div>
+        <p class="mt-4" data-review><span class="lab-pending">Draft wording · corrects the current record text (brief V3)</span></p>
+        <p class="lab-caption mt-6 max-w-[60ch]" data-review>Review note: answers to Q-EGG2–4 (how the base moves, footprint and power, the role of the kiosk) would complete this profile. Until then, nothing else is stated.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-white" aria-labelledby="h-installed">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-10 lg:items-end">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <h2 id="h-installed" class="t-h2">Installation</h2>
+          <p class="mt-5 max-w-[42ch] text-muted">The pair installed in a themed booth, with a free-standing kiosk beside it.<span class="lab-pending ml-1.5">Kiosk part of the product? · Q-EGG4</span></p>
+          <div class="mt-10 hidden lg:block">
+            <Sheet
+              fig="Fig. 4"
+              title="Motion base movements"
+              cls="Principle diagram"
+              ratio={1.7}
+              blocked="Awaiting how the base moves (Q-EGG2)."
+            />
+          </div>
+        </div>
+        <figure class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7">
+          <span class="relative block"><span class="lab-tag" data-review>Photograph</span><Photo media={m('9d-vr-egg-booth')} sizes="(min-width:1024px) 620px, 100vw" /></span>
+          <figcaption class="lab-caption mt-3"><b>Fig. 3</b> · Installed in a themed booth · Photograph.</figcaption>
+        </figure>
+        <div class="col-span-4 sm:col-span-8 lg:hidden">
+          <Sheet fig="Fig. 4" title="Motion base movements" cls="Principle diagram" ratio={1.7} blocked="Awaiting how the base moves (Q-EGG2)." />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pt-3"><EnquiryClose source="attraction" item={a.slug} title={`Interested in the ${a.name}?`} /></div>
+</LabLayout>

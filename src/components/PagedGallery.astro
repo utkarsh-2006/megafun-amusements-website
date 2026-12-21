@@ -1,0 +1,228 @@
+---
+/**
+ * The Updates gallery (owner, 21 Dec 2026): one finite, horizontal, paginated portfolio.
+ * Replaces the grouped vertical gallery (GroupedGallery.astro, kept but unused) so that adding
+ * photographs adds pages, never height.
+ *
+ * - A fixed viewport shows a page of identical 4:3 mats: 1 per page below 640px, 2 to 1023px,
+ *   3 from 1024px. Each photograph sits whole inside its mat at its own proportions
+ *   (object-fit: contain): never cropped, never distorted.
+ * - Order is unchanged from the grouped gallery: category order, then `galleryOrder`, then the
+ *   short clips last. Each caption keeps the attraction name; the group name sits above it.
+ * - Previous / Next move one page (disabled at either end; no looping); touch and trackpad swipe
+ *   natively (scroll-snap). "3 of 16" shows the position. Smooth, short scroll; instant under
+ *   prefers-reduced-motion. Arrow keys work while the gallery has focus.
+ * - Photographs open the shared Lightbox (group "gallery"), which steps through every photograph.
+ * - Without JavaScript the strip still scrolls horizontally and every photograph stays visible;
+ *   the controls appear only when the script runs.
+ *
+ * `extra` (QA only): repeat the photographs to simulate a larger collection.
+ */
+import { Image } from 'astro:assets';
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import { site, imageFor } from '../lib/content.ts';
+import { previewMode } from '../config/build.ts';
+import type { Media } from '../lib/resolve.ts';
+
+interface Props {
+  extra?: number;
+}
+const { extra = 0 } = Astro.props;
+const r = await site();
+const owner = new Map<string, { name: string; category: string }>();
+for (const a of r.attractions) for (const m of [...a.stills, ...a.videos]) owner.set(m.id, { name: a.name, category: a.primaryCategory });
+const images = r.gallery.filter((m) => !m.placeholder);
+const waiting = r.gallery.filter((m) => m.placeholder).length;
+const clips = [...r.media.values()].filter((m) => m.kind === 'video' && m.gallery && !m.placeholder && m.file);
+// Caption: the photograph's own caption, prefixed with the attraction name when it does not already say it.
+const captionOf = (m: { id: string; caption?: string }) => {
+  const name = owner.get(m.id)?.name;
+  const cap = m.caption ?? '';
+  return name && !cap.toLowerCase().includes(name.split(/[ —–-]/)[0].toLowerCase()) ? `${name}: ${cap.charAt(0).toLowerCase()}${cap.slice(1)}` : cap;
+};
+const groupOf = (m: Media) => r.categoryById.get(owner.get(m.id)?.category ?? m.category ?? '')?.name;
+// Same order as before: categories in their order, then the gallery order within each.
+const ordered = r.categories.flatMap((c) => images.filter((m) => (owner.get(m.id)?.category ?? m.category) === c.id));
+const photos = [...ordered, ...Array.from({ length: extra }, () => ordered).flat()];
+type Slide = { media: Media; kind: 'image' | 'video'; caption: string; group?: string };
+const slides: Slide[] = [
+  ...photos.map((m) => ({ media: m, kind: 'image' as const, caption: captionOf(m), group: groupOf(m) })),
+  ...clips.map((m) => ({ media: m, kind: 'video' as const, caption: `${captionOf(m)}, without sound`, group: 'Film' })),
+];
+const posterOf = async (m: Media) => {
+  const p = m.poster ? r.media.get(m.poster) : undefined;
+  return p && !p.placeholder ? imageFor(p) : undefined;
+};
+const posters = await Promise.all(slides.map((s) => (s.kind === 'video' ? posterOf(s.media) : undefined)));
+---
+
+<div class="pg" data-paged-gallery>
+  <div class="pg-viewport" data-pg-viewport tabindex="0" role="region" aria-roledescription="carousel" aria-label="Gallery photographs">
+    <ul class="pg-track">
+      {
+        slides.map((s, i) => {
+          const img = s.kind === 'image' ? imageFor(s.media) : undefined;
+          return (
+            <li class="pg-slide" aria-label={`${i + 1} of ${slides.length}`}>
+              <figure>
+                <div class="pg-mat">
+                  {img ? (
+                    <div class="pg-hold" data-lightbox-item data-gallery="gallery" data-caption={s.caption}>
+                      <Image
+                        src={img}
+                        alt={s.media.alt}
+                        widths={[480, 800, 1200].filter((w) => w <= img.width).concat(img.width < 480 ? [img.width] : [])}
+                        sizes="(min-width:1024px) 30vw, (min-width:640px) 46vw, 92vw"
+                        loading={i < 3 ? 'eager' : 'lazy'}
+                        class="pg-img block h-auto max-h-[78svh] w-full object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <div class="pg-hold">
+                      <video class="pg-img" controls muted playsinline preload="none" poster={posters[i]?.src} aria-label={s.media.alt || s.caption}>
+                        <source src={`/media/${s.media.file}`} type="video/mp4" />
+                      </video>
+                    </div>
+                  )}
+                </div>
+                <figcaption class="pg-cap">
+                  {s.group && <span class="meta block">{s.group}</span>}
+                  <span class="block">{s.caption}</span>
+                </figcaption>
+                {s.kind === 'video' && s.media.textAlternative && <p class="sr-only">{s.media.textAlternative}</p>}
+              </figure>
+            </li>
+          );
+        })
+      }
+      <li class="pg-pad" aria-hidden="true" data-pg-pad></li>
+    </ul>
+  </div>
+
+  <div class="pg-bar" data-pg-bar hidden>
+    <p class="pg-count" aria-live="polite" data-pg-count></p>
+    <div class="flex gap-2">
+      <button type="button" class="pg-btn" data-pg-prev aria-label="Previous photographs"><ArrowLeft class="size-5" aria-hidden="true" /></button>
+      <button type="button" class="pg-btn" data-pg-next aria-label="Next photographs"><ArrowRight class="size-5" aria-hidden="true" /></button>
+    </div>
+  </div>
+
+  {
+    previewMode && waiting > 0 && (
+      <p class="meta mt-8 border-t border-dashed border-amber-600/60 pt-4 text-amber-900" data-review-note>
+        Preview note: {waiting} further gallery photographs from the existing website are awaiting files and rights confirmation.
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .pg { --per: 1; --gap: 1rem; }
+  @media (min-width: 40rem) { .pg { --per: 2; --gap: 1.25rem; } }
+  @media (min-width: 64rem) { .pg { --per: 3; --gap: 1.5rem; } }
+
+  .pg-viewport {
+    position: relative; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    outline-offset: 6px;
+  }
+  .pg-viewport::-webkit-scrollbar { display: none; }
+  .pg-track { display: flex; gap: var(--gap); }
+  .pg-slide, .pg-pad { position: relative; flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); min-width: 0; }
+  .pg-pad { flex-basis: calc(var(--pad, 0) * (100% - (var(--per) - 1) * var(--gap)) / var(--per) + (var(--pad, 0) - 1) * var(--gap)); }
+  .pg-pad:not([style*='--pad']) { display: none; }
+  /* A page starts at every --per-th slide; swipes settle on page boundaries. */
+  .pg-slide { scroll-snap-align: start; }
+  @media (min-width: 40rem) { .pg-slide { scroll-snap-align: none; } .pg-slide:nth-child(2n + 1) { scroll-snap-align: start; } }
+  @media (min-width: 64rem) { .pg-slide:nth-child(2n + 1) { scroll-snap-align: none; } .pg-slide:nth-child(3n + 1) { scroll-snap-align: start; } }
+
+  /* The mat: identical 4:3 frames; each photograph whole inside, at its own proportions. */
+  .pg-mat { position: relative; aspect-ratio: 4 / 3; background: var(--color-paper); border-radius: var(--radius-photo); overflow: hidden; }
+  .pg-hold { position: absolute; inset: clamp(0.75rem, 5%, 1.5rem); display: flex; align-items: center; justify-content: center; }
+  /* Sized in the mat only: the Lightbox copies the image out of it and shows it full width. */
+  .pg-hold > .pg-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+  .pg-hold > video.pg-img { width: 100%; height: 100%; background: transparent; }
+  .pg-cap { margin-top: 0.875rem; display: grid; gap: 0.25rem; font-size: 0.9375rem; line-height: 1.5; color: var(--color-text); max-width: 46ch; }
+
+  .pg-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+  .pg-bar[hidden] { display: none; }
+  .pg-count { font-size: 0.9375rem; font-weight: 560; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+  .pg-btn {
+    display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 999px;
+    border: 1px solid var(--color-line-strong); color: var(--color-text); background: #fff;
+    transition: border-color 0.2s, background-color 0.2s, opacity 0.2s;
+  }
+  .pg-btn:hover:not(:disabled) { border-color: var(--color-text); }
+  .pg-btn:disabled { opacity: 0.35; cursor: default; }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-paged-gallery]').forEach((root) => {
+    const vp = root.querySelector<HTMLElement>('[data-pg-viewport]')!;
+    const pad = root.querySelector<HTMLElement>('[data-pg-pad]')!;
+    const bar = root.querySelector<HTMLElement>('[data-pg-bar]')!;
+    const count = root.querySelector<HTMLElement>('[data-pg-count]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-pg-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-pg-next]')!;
+    const slides = [...root.querySelectorAll<HTMLElement>('.pg-slide')];
+    let per = 1;
+    let pages = 1;
+
+    const step = () => {
+      const a = slides[0].getBoundingClientRect();
+      const b = slides[per]?.getBoundingClientRect();
+      return b ? b.left - a.left : vp.clientWidth;
+    };
+    // `cur` is the page shown (or being moved to). Buttons and keys move it at once, so quick
+    // repeated presses never read a half-finished scroll; a swipe sets it when scrolling settles.
+    let cur = 0;
+    const page = () => Math.min(pages - 1, Math.max(0, Math.round(vp.scrollLeft / step())));
+    const update = () => {
+      count.textContent = `${cur + 1} of ${pages}`;
+      prev.disabled = cur <= 0;
+      next.disabled = cur >= pages - 1;
+    };
+    const layout = () => {
+      per = Number(getComputedStyle(root).getPropertyValue('--per')) || 1;
+      pages = Math.max(1, Math.ceil(slides.length / per));
+      // Fill the last page with empty space so it starts on a page boundary, like the others.
+      const missing = pages * per - slides.length;
+      if (missing > 0) pad.style.setProperty('--pad', String(missing));
+      else pad.style.removeProperty('--pad');
+      bar.hidden = pages < 2;
+      cur = Math.min(cur, pages - 1);
+      update();
+    };
+    const go = (p: number) => {
+      cur = Math.max(0, Math.min(pages - 1, p));
+      update();
+      vp.scrollTo({ left: cur * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+
+    prev.addEventListener('click', () => go(cur - 1));
+    next.addEventListener('click', () => go(cur + 1));
+    vp.addEventListener('keydown', (e) => {
+      if (e.target !== vp) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+    });
+    const sync = () => { cur = page(); update(); };
+    if ('onscrollend' in window) vp.addEventListener('scrollend', sync);
+    else {
+      let settle = 0;
+      vp.addEventListener('scroll', () => { clearTimeout(settle); settle = window.setTimeout(sync, 160); }, { passive: true });
+    }
+    let width = 0;
+    new ResizeObserver(() => {
+      if (vp.clientWidth === width) return;
+      width = vp.clientWidth;
+      // Keep the first photograph of the current page in view across breakpoints.
+      const first = cur * per;
+      layout();
+      cur = Math.min(pages - 1, Math.floor(first / per));
+      update();
+      vp.scrollTo({ left: cur * step() });
+    }).observe(vp);
+    layout();
+  });
+</script>

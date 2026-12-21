@@ -2,6 +2,7 @@ name: "Face Swap Illusion"
 slug: face-swap-illusion
 operationalStatus: active
 status: review
+presentation: entry
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "An illusion installation that appears to swap two guests’ faces."
@@ -11,8 +12,7 @@ features: []
 variants: []
 suitableVenues: []
 media:
-  - "face-swap-illusion-still-1"
-  - "face-swap-illusion-still-2"
+  - "face-swap-illusion-photo"
 specifications: []
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17). Published as an \"update\" on the existing site; confirm it is an active product. Confirm how it works."

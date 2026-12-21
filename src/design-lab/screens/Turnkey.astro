@@ -1,0 +1,171 @@
+---
+/**
+ * DESIGN LAB — Turnkey & Engineering. No videos (Phase 4 direction); the page explains delivery
+ * with the six stages, a spatial-planning sheet, a geometry row of principle drawings and an
+ * honest "where it's made" section (the FRP drawing awaits company information, D8).
+ */
+import LabLayout from '../LabLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Artwork from '../../components/Artwork.astro';
+import ProcessTrack from '../../components/ProcessTrack.astro';
+import ModelTag from '../../components/ModelTag.astro';
+import DraftFlag from '../../components/DraftFlag.astro';
+import EnquiryClose from '../../components/EnquiryClose.astro';
+import Sheet from '../components/Sheet.astro';
+import { site } from '../../lib/content.ts';
+import { artwork } from '../../config/artwork.ts';
+
+const r = await site();
+const stages = r.capabilities.filter((c) => c.kind === 'delivery_stage');
+const technical = r.capabilities.filter((c) => c.kind === 'technical' || c.kind === 'service');
+const facilities = r.capabilities.filter((c) => c.kind === 'facility');
+---
+
+<LabLayout title="Turnkey & Engineering" current="turnkey">
+  <PageHeader
+    crumbs={[{ label: 'Design lab', href: '/design-lab/' }, { label: 'Turnkey & Engineering' }]}
+    eyebrow="Turnkey & Engineering"
+    title="Design to Installation"
+    lead="We take attraction projects from the first concept and the choice of attractions through design, engineering and manufacturing to installation, testing and commissioning at the venue."
+  >
+    <figure slot="art">
+      <Artwork name={artwork.ribbonConstruction.name} label={artwork.ribbonConstruction.label} draw="once" />
+      <figcaption class="lab-caption mt-3" data-review>Brand artwork (the track ribbon), decorative.</figcaption>
+    </figure>
+  </PageHeader>
+
+  <section class="wrap section" aria-labelledby="h-stages">
+    <div class="grid-12 gap-y-5">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+        <p class="meta">Delivery stages</p>
+        <h2 id="h-stages" class="t-h2 mt-4">How We Work</h2>
+      </div>
+      <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">Each project moves through six stages, from the first concept to commissioning on site.</p>
+    </div>
+    <div class="after-head"><ProcessTrack stages={stages} /></div>
+  </section>
+
+  <!-- Spatial planning: a two-sheet set, equal heights, on columns 1–6 and 7–12. -->
+  <section class="border-t border-line bg-white" aria-labelledby="h-space">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-5">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta">Planning</p>
+          <h2 id="h-space" class="t-h2 mt-4">Spatial Planning</h2>
+        </div>
+        <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">We plan each attraction around the space available: seating, sightlines, guest circulation and the room each element needs. The drawings below are based on theatres we have installed.</p>
+      </div>
+      <div class="after-head grid-12 gap-y-12">
+        <Sheet
+          class="col-span-4 sm:col-span-8 lg:col-span-6"
+          fig="Fig. 1"
+          title="Seating plan"
+          cls="Drawn from photographs"
+          name="theatre-seating-plan"
+          label="Draft plan of a motion theatre: two blocks of seats either side of a central stair, facing a screen, with sightlines from a rear seat."
+          draft
+          ratio={1.42}
+          keyItems={[{ color: 'blue', label: 'Screen' }, { color: 'blue', dashed: true, label: 'Sightlines' }]}
+          note="Seat count as drawn; it varies by installation. Not to scale."
+        />
+        <Sheet
+          class="col-span-4 sm:col-span-8 lg:col-span-6"
+          fig="Fig. 2"
+          title="Outer form, tiered seating"
+          cls="Drawn from photographs"
+          name="motion-theatre"
+          source="site"
+          label={artwork.motionTheatre.label}
+          ratio={1.42}
+          pad="p-[4%]"
+          note="Seat count, rows and room size vary by installation. Not to scale."
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Geometry row: three principle drawings, one caption line each. -->
+  <section class="wrap section" aria-labelledby="h-geometry">
+    <div class="grid-12 gap-y-5">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+        <p class="meta">Illusion attractions</p>
+        <h2 id="h-geometry" class="t-h2 mt-4">How Our Illusions Work</h2>
+      </div>
+      <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">Our illusion attractions depend on precise mirror angles, perspective and viewing position. These diagrams show the principle behind three of them.</p>
+    </div>
+    <div class="after-head grid-12 gap-y-12">
+      <Sheet
+        class="col-span-4 sm:col-span-8 lg:col-span-4"
+        fig="Fig. 3"
+        title="Facing mirrors"
+        cls="Principle diagram"
+        name="facing-mirrors"
+        source="site"
+        label={artwork.facingMirrors.label}
+        ratio={1.3}
+        keyItems={[{ color: 'violet', label: 'Light path' }]}
+      />
+      <Sheet
+        class="col-span-4 sm:col-span-8 lg:col-span-4"
+        fig="Fig. 4"
+        title="Mirror maze, typical arrangement"
+        cls="Principle diagram"
+        name="mirror-maze-typical"
+        label="Draft plan of a typical mirror maze on a triangular grid: mirror panels, arch frames at the grid points, the guest's route and reflected phantom corridors."
+        draft
+        ratio={1.3}
+        keyItems={[{ color: 'magenta', label: 'Guest route' }, { color: 'grey', dashed: true, label: 'Reflected corridors' }]}
+        note="A typical arrangement; layouts vary by installation."
+        reviewNote="The company's grid type is to confirm (Q-MM1)."
+      />
+      <Sheet
+        class="col-span-4 sm:col-span-8 lg:col-span-4"
+        fig="Fig. 5"
+        title="Ames Room"
+        cls="Principle diagram"
+        name="ames-room"
+        label="Draft principle diagram of an Ames Room: plan with the viewpoint and two guests, and the view from the viewpoint."
+        draft
+        ratio={1.3}
+        keyItems={[{ color: 'magenta', label: 'Guests and sightlines' }]}
+        note="Shows the principle; not a specific installation."
+      />
+    </div>
+  </section>
+
+  <!-- Engineering disciplines and facility, from the capability records; the FRP drawing awaits information (review only). -->
+  <section class="border-t border-line" aria-labelledby="h-made">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-5">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta">In-house</p>
+          <h2 id="h-made" class="t-h2 mt-4">Engineering &amp; Manufacturing</h2>
+        </div>
+        <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">The disciplines and facilities behind our attractions.</p>
+      </div>
+      <dl class="after-head grid-12 gap-y-0 border-t border-text">
+        {
+          [...technical, ...facilities].map((c) => (
+            <div class="col-span-4 border-b border-line py-6 sm:col-span-8 lg:col-span-4 lg:border-b-0 lg:pr-6">
+              <dt class="text-[1.125rem] font-semibold">{c.name}</dt>
+              <dd class="mt-2 max-w-[40ch] text-muted">{c.description}</dd>
+              <dd class="mt-3 flex flex-wrap gap-2"><ModelTag model={c.deliveryModel} /><DraftFlag when={c.draft} /></dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="grid-12 mt-16" data-review>
+        <Sheet
+          class="col-span-4 sm:col-span-8 lg:col-span-5"
+          fig="Fig. 6"
+          title="FRP moulding, pattern to part (planned)"
+          cls="Drawn from photographs"
+          ratio={1.6}
+          blocked="Not drawn. Awaiting the company's confirmation of its moulding process and one photograph of the facility (decision D8)."
+        />
+      </div>
+    </div>
+  </section>
+
+  <div class="pt-3"><EnquiryClose source="turnkey" /></div>
+</LabLayout>

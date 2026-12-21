@@ -1,0 +1,44 @@
+---
+/**
+ * A lead photograph beside a stack of two, all uncropped, every outer edge meeting (the approved
+ * design lab's LeadStack). The stack's width is solved so that its two heights plus the gap equal
+ * the lead's height: with lead ratio rL, stack ratios r1, r2, gap g and width W,
+ *   S = (W − g·(1 + rL)) / (rL·(1/r1 + 1/r2) + 1).
+ * `mirror` puts the lead on the right (alternate it down a page). Photographs open in the lightbox.
+ */
+import Photo from '../Photo.astro';
+import { ratioOf } from '../../lib/media-layout.ts';
+import type { Media } from '../../lib/resolve.ts';
+
+interface Props {
+  lead: Media;
+  stack: [Media, Media];
+  mirror?: boolean;
+  gallery?: string;
+  class?: string;
+}
+const { lead, stack, mirror = false, gallery = 'attraction', class: cls = '' } = Astro.props;
+const rL = await ratioOf(lead);
+const [r1, r2] = await Promise.all(stack.map((m) => ratioOf(m)));
+const k = 1 / r1 + 1 / r2;
+const sw = `calc((100% - var(--ls-g) * ${(1 + rL).toFixed(4)}) / ${(rL * k + 1).toFixed(4)})`;
+const leadShare = 1 - 1 / (rL * k + 1);
+const item = (m: Media) => ({ 'data-lightbox-item': '', 'data-gallery': gallery, 'data-caption': m.caption ?? '' });
+---
+
+<div class:list={['ls', cls]} data-mirror={mirror || undefined} style={`--sw:${sw}`}>
+  <figure class="ls-lead"><div {...item(lead)}><Photo media={lead} sizes={`(min-width:1024px) ${Math.round(leadShare * 1264)}px, 100vw`} /></div></figure>
+  <div class="ls-stack">
+    {stack.map((m) => <figure><div {...item(m)}><Photo media={m} sizes={`(min-width:1024px) ${Math.round((1 - leadShare) * 1264)}px, 100vw`} /></div></figure>)}
+  </div>
+</div>
+
+<style>
+  .ls { --ls-g: 1rem; display: flex; gap: var(--ls-g); align-items: flex-start; }
+  .ls figure { margin: 0; }
+  @media (min-width: 1024px) { .ls { --ls-g: 1.5rem; } }
+  .ls[data-mirror] { flex-direction: row-reverse; }
+  .ls-stack { display: flex; flex-direction: column; gap: var(--ls-g); width: var(--sw); flex: none; }
+  .ls-lead { flex: 1 1 0%; min-width: 0; }
+  @media (max-width: 639.98px) { .ls, .ls[data-mirror] { flex-direction: column; } .ls-stack { width: 100%; } }
+</style>

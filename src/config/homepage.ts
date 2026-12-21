@@ -3,6 +3,11 @@
  * copy. This is the ONLY place the company overview lives; other pages must not repeat these
  * paragraphs (Attractions lists products, Turnkey & Engineering lists stages/capabilities).
  *
+ * Claim-aware (src/lib/claims.ts, owner 21 Dec 2026): a sentence whose claim awaits confirmation
+ * is an object with the original `text`, a verified-only `visitor` rewrite (or null) and its open
+ * `claims`; the homepage renders `shown()` text only. A portfolio group whose text is withheld is
+ * not shown at all.
+ *
  * Edit the text here. `approved` flips the preview "Awaiting owner verification" flags off; the
  * copy renders in production either way because the owner supplied it. Factual claims inside it
  * are tracked in docs/CONTENT_REVIEW.md §Claims.
@@ -37,12 +42,20 @@ export const homepage = {
     groups: [
       {
         title: 'Immersive Theatre Systems',
-        text: '3D, 5D and 7D theatres, simulation theatres and immersive cinema experiences designed to bring audiovisual entertainment and motion-based effects together.',
+        text: {
+          text: "3D, 5D and 7D theatres, simulation theatres and immersive cinema experiences designed to bring audiovisual entertainment and motion-based effects together.",
+          visitor: "3D motion theatres and immersive cinema experiences that bring film, motion seating and in-theatre effects together.",
+          claims: [{ phrase: "5D and 7D", question: "Q-MT1" }, { phrase: "simulation theatres", question: "C4" }],
+        },
         categories: ['immersive-theatres'],
       },
       {
         title: 'Motion-Based Attractions',
-        text: 'Hydraulic motion platforms, flying theatres and advanced motion simulation systems that create engaging, dynamic experiences.',
+        text: {
+          text: "Hydraulic motion platforms, flying theatres and advanced motion simulation systems that create engaging, dynamic experiences.",
+          visitor: null,
+          claims: [{ phrase: "Hydraulic motion platforms", question: "C4" }, { phrase: "flying theatres", question: "C4" }, { phrase: "motion simulation systems", question: "C4" }],
+        },
         categories: [],
       },
       {
@@ -58,12 +71,20 @@ export const homepage = {
       },
       {
         title: 'Virtual Reality Attractions',
-        text: 'The Walk VR, 9D VR equipment, VR simulators and interactive virtual reality experiences.',
+        text: {
+          text: "The Walk VR, 9D VR equipment, VR simulators and interactive virtual reality experiences.",
+          visitor: "The Walk VR and other headset-based virtual reality experiences.",
+          claims: [{ phrase: "9D VR equipment", question: "Q-EGG1 / Q-6S" }, { phrase: "VR simulators", question: "C4" }],
+        },
         categories: ['virtual-reality'],
       },
       {
         title: 'Interactive Entertainment Machines',
-        text: 'Hunter shooting games and specialised amusement and arcade attractions that bring interactive entertainment into leisure environments.',
+        text: {
+          text: "Hunter shooting games and specialised amusement and arcade attractions that bring interactive entertainment into leisure environments.",
+          visitor: "Hunter shooting games and other interactive amusement equipment for leisure environments.",
+          claims: [{ phrase: "arcade attractions", question: "C4" }],
+        },
         categories: ['interactive-games'],
       },
     ],
@@ -72,9 +93,21 @@ export const homepage = {
   engineering: {
     heading: 'Engineering Expertise & Innovation',
     body: [
-      'Engineering and product development are central to our approach to amusement attraction manufacturing. Our in-house technical capabilities encompass hydraulics, pneumatics, mechatronics, electronics, automation, control systems and animatronics.',
-      'Bringing these disciplines together allows us to develop attractions that integrate mechanical movement, electronic control systems, audiovisual effects and interactive elements.',
-      'Our in-house FRP moulding facility further supports the development and manufacture of customised attraction components, themed structures and decorative elements, providing flexibility throughout the product development process.',
+      {
+        text: "Engineering and product development are central to our approach to amusement attraction manufacturing. Our in-house technical capabilities encompass hydraulics, pneumatics, mechatronics, electronics, automation, control systems and animatronics.",
+        visitor: "Engineering and product development are central to how we approach amusement attractions, which bring together movement, audiovisual effects and interactive elements.",
+        claims: [{ phrase: "in-house technical capabilities", question: "C5" }, { phrase: "hydraulics, pneumatics, mechatronics", question: "C5" }, { phrase: "attraction manufacturing", question: "C1" }],
+      },
+      {
+        text: "Bringing these disciplines together allows us to develop attractions that integrate mechanical movement, electronic control systems, audiovisual effects and interactive elements.",
+        visitor: null,
+        claims: [{ phrase: "these disciplines", question: "C5" }, { phrase: "electronic control systems", question: "C5 / Q-HH3" }],
+      },
+      {
+        text: "Our in-house FRP moulding facility further supports the development and manufacture of customised attraction components, themed structures and decorative elements, providing flexibility throughout the product development process.",
+        visitor: null,
+        claims: [{ phrase: "FRP moulding facility", question: "C6" }],
+      },
     ],
   },
 
@@ -93,4 +126,4 @@ export const homepage = {
       'By combining attraction development, technical expertise and turnkey project capabilities, Mega Fun Amusements aims to help operators, developers and investors create distinctive entertainment spaces and memorable visitor experiences.',
     ],
   },
-} as const;
+};

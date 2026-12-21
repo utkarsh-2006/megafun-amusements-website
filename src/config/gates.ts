@@ -5,10 +5,18 @@
  * docs/COMPANY_FACTS_TO_CONFIRM.md → "Structural decisions").
  */
 export const gates = {
-  /** Attraction detail page: ≥2 approved stills, OR ≥1 approved video plus ≥1 poster/still. */
-  attraction: { minStills: 2, minVideos: 1, minStillsWithVideo: 1 },
-  /** Category page: ≥3 active, publishable attractions with this as primary category. */
-  category: { minAttractions: 3 },
+  /**
+   * Attraction detail page (presentation `profile` only): ≥2 approved photographs, OR ≥1 plus a
+   * registered product illustration, OR ≥1 approved video plus ≥1 poster/photograph.
+   * Placeholders never count. Owner approval of the visual direction: 20 Dec 2026.
+   */
+  attraction: { minStills: 2, minStillsWithDrawing: 1, minVideos: 1, minStillsWithVideo: 1 },
+  /**
+   * Category page: ≥1 active, publishable, offered attraction with this as primary category.
+   * Owner, 21 Dec 2026: every product without its own page is explained on its category page,
+   * so a category needs a page as soon as it offers one product (was ≥3, brief §6).
+   */
+  category: { minAttractions: 1 },
   /** Solution page: ≥3 suitable attractions across ≥2 primary categories, AND ≥1 related project OR ≥3 verified planning points. */
   solution: { minAttractions: 3, minPrimaryCategories: 2, minRelatedProjects: 1, minPlanningPoints: 3 },
   /** Solutions index + nav: ≥2 venue pages pass independently. */

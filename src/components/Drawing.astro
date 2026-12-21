@@ -1,0 +1,148 @@
+---
+/**
+ * One registered engineering drawing (src/config/artwork.ts), in one of three presentations:
+ *
+ *   integrated  part of a product composition: fills the box it is given (e.g. a cell of a
+ *               FigureRow beside photographs, at the same height), on a quiet tone, no frame.
+ *               The row's own caption names it.
+ *   plate       a large engineering plate: the drawing on a sheet with a hairline border and a
+ *               title strip (figure number and title), callout badges and key.
+ *   compact     a small explanatory visual (catalogue entries): no frame, a class line under it.
+ *
+ * The authenticity class lives in the registry and in `data-basis` on the figure, not on screen
+ * (owner, 21 Dec 2026: no classification badges in the interface); where a drawing is conceptual
+ * or illustrative, its caption says so in plain words. A drawing with open conditions only
+ * reaches a page in preview builds (the resolver drops it from production); its review note
+ * shows in reviewer mode only.
+ */
+import { artworkByName, shownCallouts } from '../config/artwork.ts';
+import { shown } from '../lib/claims.ts';
+import manifest from '../assets/artwork/manifest.json';
+import DraftFlag from './DraftFlag.astro';
+import { previewMode } from '../config/build.ts';
+
+const files = import.meta.glob<string>('../assets/artwork/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: string;
+  variant?: 'integrated' | 'plate' | 'compact';
+  dark?: boolean;
+  /** Figure number for plates, e.g. "Fig. 9". */
+  fig?: string;
+  /** Show numbered callouts (plates only, by default). */
+  callouts?: boolean;
+  /** Integrated: draw inside a box of this ratio (the row's arithmetic), centred. */
+  ratio?: number;
+  /** Integrated: the ground it sits on. `white` beside photographs (a print in the row); `none` on the page's paper (catalogue). */
+  ground?: 'white' | 'paper' | 'none';
+  /** Plate: use the sheet's full width (a landscape drawing that is the section's main visual). */
+  fill?: boolean;
+  class?: string;
+}
+const { name, variant = 'plate', dark = false, fig, ratio, ground = 'white', fill = false, class: cls = '' } = Astro.props;
+const art = artworkByName(name);
+if (!art) throw new Error(`Drawing: "${name}" is not registered in src/config/artwork.ts`);
+const raw = (dark && files[`../assets/artwork/${name}-dark.svg`]) || files[`../assets/artwork/${name}.svg`];
+if (!raw) throw new Error(`Drawing: file missing for "${name}"`);
+const vb = (raw.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 4 3').split(/\s+/).map(Number);
+const own = vb[2] / vb[3];
+const svg = raw.replace(/<svg\b[^>]*>/, (tag) =>
+  tag
+    .replace(/ (width|height|data-surface|data-basis)="[^"]*"/g, '')
+    .replace('<svg', `<svg role="img" aria-label="${(shown(art.label) ?? art.title).replace(/"/g, '&quot;')}" focusable="false" preserveAspectRatio="xMidYMid meet"`),
+);
+const mf = (manifest as unknown as Record<string, { callouts?: Record<string, [number, number]> }>)[name];
+const keyItems = (Astro.props.callouts ?? variant === 'plate') ? shownCallouts(art) : [];
+const anchors = keyItems.map((k) => [String(k.n), mf?.callouts?.[String(k.anchor)]] as const).filter((x): x is readonly [string, [number, number]] => !!x[1]);
+const pending = previewMode ? (art.conditions ?? []) : [];
+const caption = shown(art.caption) ?? art.note;
+---
+
+{
+  variant === 'integrated' ? (
+    <div class:list={['dw dw-integrated', { 'dw-dark': dark, 'dw-bare': ground === 'none', 'dw-paper': ground === 'paper' }, cls]} style={ratio ? `aspect-ratio:${ratio.toFixed(4)}` : `aspect-ratio:${own.toFixed(4)}`} data-art={name} data-basis={art.basis}>
+      <div class="dw-svg"><Fragment set:html={svg} /></div>
+      {pending.length > 0 && <DraftFlag when label={`Conditional · ${pending.join(', ')}`} class="dw-flag" />}
+    </div>
+  ) : variant === 'compact' ? (
+    <figure class:list={['dw dw-compact', { 'dw-dark': dark }, cls]} data-art={name} data-basis={art.basis}>
+      <div class="dw-box" style={`aspect-ratio:${(ratio ?? own).toFixed(4)}`}>
+        <div class="dw-svg"><Fragment set:html={svg} /></div>
+      </div>
+    </figure>
+  ) : (
+    <figure class:list={['dw dw-plate', { 'dw-dark': dark, 'dw-fill': fill }, cls]} data-art={name} data-basis={art.basis}>
+      <div class="dw-sheet">
+        <div class="dw-box" style={`aspect-ratio:${own.toFixed(4)};--own:${own.toFixed(4)}`}>
+          <div class="dw-svg"><Fragment set:html={svg} /></div>
+          {anchors.map(([n, [x, y]]) => (
+            <span class="dw-badge" style={`left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`} aria-hidden="true">{n}</span>
+          ))}
+        </div>
+        <div class="dw-strip">
+          {fig && <span class="dw-fig">{fig}</span>}
+          <span class="dw-title">{art.title}</span>
+        </div>
+      </div>
+      <figcaption class="dw-cap">
+        {caption && <p>{caption}</p>}
+        {anchors.length > 0 && (
+          <ol class="dw-key" aria-label="Key">
+            {keyItems.map((c) => <li><span class="dw-n" aria-hidden="true">{c.n}</span>{c.text}</li>)}
+          </ol>
+        )}
+        {pending.length > 0 && <DraftFlag when label={`Conditional · ${pending.join(', ')}`} />}
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .dw { margin: 0; }
+  .dw-svg, .dw-svg :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .dw-box { position: relative; width: 100%; }
+
+  /* Integrated: a quiet tone that reads as drawing paper next to photographs; no border. */
+  .dw-integrated { position: relative; width: 100%; background: #fff; border-radius: var(--radius-photo); }
+  .dw-integrated.dw-paper { background: var(--color-paper); }
+  .dw-integrated.dw-bare { background: transparent; border-radius: 0; }
+  .dw-integrated .dw-svg { inset: 5%; width: 90%; height: 90%; }
+  .dw-integrated.dw-dark { background: var(--color-ink-950); }
+  .dw-integrated :global(.dw-flag) { position: absolute; left: 0.75rem; top: 0.75rem; }
+
+  /* Plate: an engineering sheet with a title strip. */
+  .dw-plate { display: grid; gap: 1rem; }
+  .dw-sheet { background: #fff; border: 1px solid var(--color-line-strong); }
+  /* The drawing never grows taller than about two thirds of the screen: a wide sheet keeps its
+     full-width frame and title strip, and the drawing centres inside it. */
+  .dw-plate .dw-box { margin: clamp(0.75rem, 3%, 2rem) auto 0; width: min(calc(100% - 2 * clamp(0.75rem, 3%, 2rem)), calc(68svh * var(--own))); }
+  .dw-fill .dw-box { width: calc(100% - 2 * clamp(0.75rem, 3%, 2rem)); }
+  .dw-strip {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem;
+    margin-top: clamp(0.75rem, 2%, 1.25rem); padding: 0.625rem clamp(0.75rem, 3%, 2rem);
+    border-top: 1px solid var(--color-line-strong);
+    font-size: 0.8125rem; line-height: 1.4; color: var(--color-muted);
+  }
+  .dw-fig { font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .dw-title { font-weight: 600; color: var(--color-text); }
+  .dw-cap { display: grid; gap: 0.75rem; max-width: 68ch; font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted); }
+  .dw-key { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; font-size: 0.8125rem; color: var(--color-text); }
+  .dw-key li { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .dw-n, .dw-badge {
+    display: inline-grid; place-items: center; border-radius: 999px;
+    font: 600 0.6875rem/1 var(--font-sans); font-variant-numeric: tabular-nums;
+    background: var(--color-ink-900); color: #fff;
+  }
+  .dw-n { width: 1.125rem; height: 1.125rem; }
+  .dw-badge { position: absolute; transform: translate(-50%, -50%); width: 1.375rem; height: 1.375rem; font-size: 0.75rem; }
+  .dw-dark .dw-sheet { background: var(--color-ink-950); border-color: rgb(255 255 255 / 0.16); }
+  .dw-dark .dw-strip { border-color: rgb(255 255 255 / 0.16); color: var(--color-on-dark-muted); }
+  .dw-dark .dw-fig, .dw-dark .dw-title { color: var(--color-on-dark); }
+  .dw-dark .dw-cap { color: var(--color-on-dark-muted); }
+  .dw-dark .dw-key { color: var(--color-on-dark); }
+  .dw-dark .dw-n, .dw-dark .dw-badge { background: var(--color-on-dark); color: var(--color-ink-900); }
+  @media (max-width: 40rem) { .dw-badge { width: 1.25rem; height: 1.25rem; font-size: 0.6875rem; } }
+
+  /* Compact: no frame; the drawing sits on the page. */
+  .dw-compact { display: grid; }
+</style>

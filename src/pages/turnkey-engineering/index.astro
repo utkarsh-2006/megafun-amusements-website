@@ -1,88 +1,216 @@
 ---
 /**
- * Turnkey & Engineering — brief §4.5. Always present (top-level navigation). Built only from
- * canonical capability and credential records; nothing about capabilities is authored here.
- * Credentials live here (#credentials) once ≥2 are current — there is no separate page.
+ * Turnkey & Engineering (21 Dec 2026; plan: docs/TURNKEY_PAGE_PLAN.md). Brief §4.5.
+ * Always present (top-level navigation). One 12-column grid; each section composes it differently:
+ *
+ *   A Introduction          H1 (columns 1–7) and the page's one-sentence description (8–12),
+ *                           then a ruled contents row (one cell per section shown).
+ *   B Spatial Planning      ≥1280px: text column 1–3 beside the drawing sheet on 4–12
+ *                           (PlanSheet: drawing, numbered zones, ruled title block).
+ *   C How We Work           heading 1–5, lead 7–12, then the stage diagram across 1–12 (StageRibbon).
+ *   D Engineering & Manufacturing  ≥1280px: the company film on 1–8, text and "Seen in the film"
+ *                           on 9–12. Capability records reach visitors only once confirmed
+ *                           (reviewers see the unconfirmed ones). Omitted when nothing can be shown.
+ *   Credentials and case studies when they exist, then the enquiry.
+ *
+ * Copy: src/config/page-copy.ts (claim-gated); stages and capabilities: capability records.
  */
-import { ArrowRight, Download, FileText } from '@lucide/astro';
+import { ArrowDown, ArrowRight, Download, FileText } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import ProcessTrack from '../../components/ProcessTrack.astro';
-import CapabilityList from '../../components/CapabilityList.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ModelTag from '../../components/ModelTag.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import EnquiryClose from '../../components/EnquiryClose.astro';
-import Lightbox from '../../components/Lightbox.astro';
-import Ribbon from '../../components/Ribbon.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
+import PlanSheet from '../../components/turnkey/PlanSheet.astro';
+import StageRibbon from '../../components/turnkey/StageRibbon.astro';
 import DraftFlag from '../../components/DraftFlag.astro';
-import { site, formatDate } from '../../lib/content.ts';
+import ReviewNotes from '../../components/ReviewNotes.astro';
+import { site, formatDate, imageFor } from '../../lib/content.ts';
+import { artwork, drawingWithheld } from '../../config/artwork.ts';
+import { pageCopy } from '../../config/page-copy.ts';
+import { shown, withheldOf } from '../../lib/claims.ts';
 
 const r = await site();
+const copy = pageCopy.turnkey;
 const stages = r.capabilities.filter((c) => c.kind === 'delivery_stage');
-const technical = r.capabilities.filter((c) => c.kind === 'technical' || c.kind === 'service');
-const facilities = r.capabilities.filter((c) => c.kind === 'facility');
 const caseStudies = r.projects.filter((p) => p.hasPage).slice(0, 3);
-const models = new Set(r.capabilities.map((c) => c.deliveryModel));
+const models = new Set(r.capabilities.filter((c) => c.deliveryModelConfirmed).map((c) => c.deliveryModel));
+// Claim gate (src/lib/claims.ts): a capability awaiting confirmation is shown to reviewers only.
+const open = (c: { verified?: boolean; claims?: unknown[] }) => !!c.claims?.length && c.verified !== true;
+const capabilities = r.capabilities.filter((c) => c.kind === 'technical' || c.kind === 'service' || c.kind === 'facility');
+const confirmed = capabilities.filter((c) => !open(c));
+const pending = capabilities.filter(open);
+
+// The company film (YouTube, click to load), with its poster; only when the record may be shown.
+const filmRecord = r.media.get(copy.film.id);
+const film = filmRecord && !filmRecord.placeholder && filmRecord.external ? filmRecord : undefined;
+const posterRecord = film?.poster ? r.media.get(film.poster) : undefined;
+const poster = posterRecord && !posterRecord.placeholder ? imageFor(posterRecord) : undefined;
+// "Seen in the film": only names whose page exists in this build.
+const seen = copy.film.seen
+  .map((x) => {
+    if (x.kind === 'category') {
+      const c = r.categoryById.get(x.id);
+      return c?.hasPage ? { name: c.name, href: `/attractions/category/${c.slug}/`, note: x.note } : undefined;
+    }
+    const a = r.attractions.find((y) => y.id === x.id);
+    return a && a.destination !== 'catalogue' ? { name: a.name, href: a.href, note: x.note } : undefined;
+  })
+  .filter((x): x is { name: string; href: string; note: string } => !!x);
+const showEngineering = !!film || confirmed.length > 0;
+const plan = artwork.venueConceptZoned;
+
+const contents = [
+  { id: 'spatial-planning', label: 'Spatial Planning' },
+  ...(stages.length ? [{ id: 'how-we-work', label: 'How We Work' }] : []),
+  ...(showEngineering ? [{ id: 'engineering', label: 'Engineering & Manufacturing' }] : []),
+];
+
+const review = [
+  ...withheldOf('Heading', copy.title),
+  ...withheldOf('Search description', copy.seoDescription),
+  ...withheldOf('How We Work · introduction', copy.stagesLead),
+  ...withheldOf('Engineering & Manufacturing · introduction', copy.engineeringLead),
+  ...drawingWithheld(plan),
+  ...pending.map((c) => ({ field: `Capability · ${c.name}`, original: c.description, claims: c.claims! })),
+  ...stages.filter((s) => !s.deliveryModelConfirmed).slice(0, 1).map(() => ({ field: 'Stages · who delivers each', original: 'Delivery model tags (in-house / partner) on every stage', claims: [{ phrase: 'in-house', question: 'C2' }] })),
+];
 ---
 
-<Base
-  title="Turnkey & Engineering"
-  description="How Mega Fun Amusements delivers attraction projects, from concept and attraction selection to manufacturing, installation and commissioning."
-  pageType="turnkey"
->
-  <PageHeader
-    crumbs={[{ label: 'Turnkey & Engineering' }]}
-    eyebrow="Turnkey & Engineering"
-    title="A project partner from first idea to opening day"
-    lead="For venue owners and developers who want one accountable partner for their attractions. Below is each stage and capability we deliver, labelled by who delivers it."
-  >
-    {
-      r.capabilityProfile && (
-        <a href={`/documents/${r.capabilityProfile.file}`} class="btn btn-outline mt-8" download data-track="capability_profile_download" data-track-source="turnkey">
-          <Download aria-hidden="true" /> Download capability profile
-        </a>
-      )
-    }
-    <Fragment slot="aside">
-      <div class="relative hidden aspect-[4/3] overflow-hidden rounded-[var(--radius-stage)] bg-ink-900 text-white lg:block" aria-hidden="true">
-        <Ribbon class="absolute inset-0 m-auto w-[130%] max-w-none -translate-x-[8%]" draw="load" id="tk-ribbon" />
+<Base title="Turnkey & Engineering" description={shown(copy.seoDescription)!} pageType="turnkey">
+  <!-- A Introduction -->
+  <section aria-labelledby="h-turnkey">
+    <div class="wrap pt-8 lg:pt-10">
+      <Breadcrumbs items={[{ label: 'Turnkey & Engineering' }]} />
+      <div class="grid-12 mt-14 gap-y-8 lg:mt-24 lg:items-end">
+        <h1 id="h-turnkey" class="t-display col-span-4 max-w-[14ch] sm:col-span-8 lg:col-span-7" data-hero-line>{shown(copy.title)}</h1>
+        <div class="col-span-4 sm:col-span-6 lg:col-span-5 lg:col-start-8 lg:pb-1.5" data-hero-line>
+          <p class="t-statement">{copy.lead}</p>
+          {
+            r.capabilityProfile && (
+              <a href={`/documents/${r.capabilityProfile.file}`} class="btn btn-outline mt-8" download data-track="capability_profile_download" data-track-source="turnkey">
+                <Download aria-hidden="true" /> Download capability profile
+              </a>
+            )
+          }
+        </div>
       </div>
-    </Fragment>
-  </PageHeader>
+      {
+        contents.length > 1 ? (
+          <nav class="grid-12 mt-16 border-t border-line-strong lg:mt-24" aria-label="On this page" data-hero-line>
+            {contents.map((c) => (
+              <a href={`#${c.id}`} class="group col-span-4 flex items-center justify-between gap-4 border-b border-line py-5 text-[1rem] font-semibold sm:col-span-8 lg:col-span-4 lg:border-b-0">
+                {c.label}
+                <ArrowDown class="size-4 text-muted transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
+        ) : (
+          <div class="mt-16 border-t border-line-strong lg:mt-24" />
+        )
+      }
+    </div>
+  </section>
 
+  <!-- B Spatial Planning -->
+  <section id="spatial-planning" class="scroll-mt-24" aria-labelledby="h-planning">
+    <div class="wrap pt-16 pb-20 lg:pt-24 lg:pb-32">
+      <div class="grid-12 gap-y-12">
+        <div class="col-span-4 sm:col-span-8 xl:col-span-3" data-reveal>
+          <div class="xl:sticky xl:top-28">
+            <h2 id="h-planning" class="t-h2">Spatial Planning</h2>
+            <p class="mt-6 max-w-[56ch] text-[1.0625rem] leading-[1.65] text-muted">{copy.planning.body}</p>
+            <dl class="mt-10 grid gap-x-5 gap-y-6 sm:grid-cols-2 xl:grid-cols-1">
+              {
+                copy.planning.considerations.map((x) => (
+                  <div class="border-t border-line pt-4">
+                    <dt class="text-[1rem] font-semibold">{x.name}</dt>
+                    <dd class="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">{x.text}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+        </div>
+        <div class="col-span-4 sm:col-span-8 xl:col-span-9 xl:col-start-4" data-reveal>
+          <PlanSheet name={plan.name} fig="Fig. 1" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C How We Work -->
   {
     stages.length > 0 && (
-      <section class="wrap py-20 lg:py-28" aria-labelledby="h-stages">
-        <div class="max-w-2xl" data-reveal>
-          <p class="eyebrow text-blue-700">Delivery stages</p>
-          <h2 id="h-stages" class="t-h2 mt-5">How a project runs</h2>
-        </div>
-        <div class="mt-16"><ProcessTrack stages={stages} /></div>
-      </section>
-    )
-  }
-
-  {
-    technical.length > 0 && (
-      <section class="border-t border-line bg-white" aria-labelledby="h-tech">
-        <div class="wrap grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
-          <div class="lg:col-span-4" data-reveal>
-            <p class="eyebrow text-blue-700">Engineering</p>
-            <h2 id="h-tech" class="t-h2 mt-5">Technical capabilities</h2>
+      <section id="how-we-work" class="scroll-mt-24 border-y border-line bg-white" aria-labelledby="h-stages">
+        <div class="wrap section">
+          <div class="grid-12 gap-y-5" data-reveal>
+            <h2 id="h-stages" class="t-h2 col-span-4 sm:col-span-8 lg:col-span-5">How We Work</h2>
+            <p class="t-lead col-span-4 max-w-[46ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-2">{shown(copy.stagesLead)}</p>
           </div>
-          <div class="lg:col-span-8"><CapabilityList items={technical} showEvidence /></div>
+          <div class="mt-14 lg:mt-20" style="--sr-ground:#fff" data-reveal>
+            <StageRibbon stages={stages} />
+          </div>
+          <div class="mt-6 flex flex-wrap gap-2" data-review-note>
+            {stages.map((st) => <ModelTag model={st.deliveryModel} confirmed={st.deliveryModelConfirmed} />)}
+            <DraftFlag when={stages.some((s) => s.draft)} />
+          </div>
         </div>
       </section>
     )
   }
 
+  <!-- D Engineering & Manufacturing -->
   {
-    facilities.length > 0 && (
-      <section class="wrap grid gap-12 py-20 lg:grid-cols-12 lg:py-28" aria-labelledby="h-fac">
-        <div class="lg:col-span-4" data-reveal>
-          <p class="eyebrow text-blue-700">Facilities</p>
-          <h2 id="h-fac" class="t-h2 mt-5">Where it’s made</h2>
+    (showEngineering || pending.length > 0) && (
+      <section id="engineering" class="scroll-mt-24" aria-labelledby="h-engineering" data-review-note={showEngineering ? undefined : ''}>
+        <div class="wrap section">
+          <div class="grid-12 gap-y-10 xl:grid-rows-[auto_1fr]">
+            <div class="col-span-4 sm:col-span-8 xl:col-span-4 xl:col-start-9 xl:row-start-1" data-reveal>
+              <h2 id="h-engineering" class="t-h2 max-w-[12ch]">Engineering &amp; Manufacturing</h2>
+              {shown(copy.engineeringLead) && <p class="mt-6 max-w-[44ch] text-[1.0625rem] leading-[1.65] text-muted">{shown(copy.engineeringLead)}</p>}
+            </div>
+            {seen.length > 0 && film && (
+                <div class="col-span-4 sm:col-span-8 xl:col-span-4 xl:col-start-9 xl:row-start-2 xl:self-end" data-reveal>
+                  <p class="meta">Seen in the film</p>
+                  <ul class="mt-3 border-b border-line">
+                    {seen.map((x) => (
+                      <li class="border-t border-line">
+                        <a href={x.href} class="group flex items-center justify-between gap-4 py-3.5">
+                          <span>
+                            <span class="block font-semibold">{x.name}</span>
+                            <span class="block text-[0.875rem] text-muted">{x.note}</span>
+                          </span>
+                          <ArrowRight class="size-4 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+            )}
+            {film && (
+              <figure class="col-span-4 row-start-2 sm:col-span-8 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-1" data-reveal>
+                <div class="relative aspect-video overflow-hidden rounded-[var(--radius-photo)] bg-ink-950">
+                  <VideoEmbed media={film} poster={poster} posterAlt={posterRecord?.alt} variant="feature" />
+                </div>
+                <figcaption class="mt-3 text-[0.875rem] text-muted">{film.textAlternative}</figcaption>
+                <DraftFlag when={film.draft} class="mt-2" />
+              </figure>
+            )}
+          </div>
+          {capabilities.length > 0 && (
+            <dl class="grid-12 mt-16 gap-y-8 lg:mt-20" data-reveal>
+              {capabilities.map((c) => (
+                <div class="col-span-4 border-t border-line-strong pt-5 sm:col-span-4 lg:col-span-4" data-review-note={open(c) ? '' : undefined}>
+                  <dt class="text-[1.125rem] font-semibold">{c.name}</dt>
+                  <dd class="mt-2 max-w-[40ch] text-[0.9375rem] leading-relaxed text-muted">{c.description}</dd>
+                  <dd class="mt-3 flex flex-wrap gap-2"><ModelTag model={c.deliveryModel} confirmed={c.deliveryModelConfirmed} /><DraftFlag when={c.draft} /></dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
-        <div class="lg:col-span-8"><CapabilityList items={facilities} showEvidence /></div>
       </section>
     )
   }
@@ -99,22 +227,10 @@ const models = new Set(r.capabilities.map((c) => c.deliveryModel));
   }
 
   {
-    !r.turnkeyLive && (
-      <section class="wrap py-20 lg:py-28" aria-labelledby="h-pending">
-        <div class="max-w-2xl rounded-[var(--radius-stage)] border border-line bg-white p-8 lg:p-12" data-reveal>
-          <h2 id="h-pending" class="t-h3">Delivery details are being confirmed</h2>
-          <p class="mt-3 text-muted">The stages and capabilities we deliver in-house and with partners will be listed here once confirmed. To discuss a project now, get in touch.</p>
-          <a href="/contact/?intent=project&source=turnkey#enquiry" class="btn btn-outline mt-8" data-track="project_cta_click" data-track-source="turnkey">Discuss a Project <ArrowRight class="arrow" aria-hidden="true" /></a>
-        </div>
-      </section>
-    )
-  }
-
-  {
     r.credentialsLive && (
       <section id="credentials" class="scroll-mt-24 border-t border-line bg-white" aria-labelledby="h-cred">
         <div class="wrap py-20 lg:py-28">
-          <p class="eyebrow text-blue-700">Credentials</p>
+          <p class="meta">Credentials</p>
           <h2 id="h-cred" class="t-h2 mt-5">Current credentials</h2>
           <ul class="mt-12 grid gap-6 md:grid-cols-2">
             {r.credentials.map((c) => {
@@ -153,5 +269,5 @@ const models = new Set(r.capabilities.map((c) => c.deliveryModel));
   }
 
   <div class="pt-3"><EnquiryClose source="turnkey" /></div>
-  <Lightbox />
+  <ReviewNotes items={review} />
 </Base>

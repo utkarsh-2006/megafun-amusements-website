@@ -2,7 +2,7 @@
 import MediaFrame from './MediaFrame.astro';
 import DraftFlag from './DraftFlag.astro';
 import type { Article } from '../lib/resolve.ts';
-import { formatDate } from '../lib/content.ts';
+import { published } from '../lib/content.ts';
 
 interface Props {
   article: Article;
@@ -15,7 +15,7 @@ const { article: a, large = false } = Astro.props;
   <MediaFrame media={a.coverItem} aspect="16 / 10" sizes={large ? '(min-width:768px) 50vw, 100vw' : '(min-width:1024px) 30vw, 100vw'} class="rounded-[var(--radius-card)]" imgClass="transition-transform duration-700 group-hover:scale-[1.03]" />
   <div>
     <p class="flex flex-wrap gap-x-3 text-[0.85rem] text-muted">
-      <time datetime={a.date.toISOString().slice(0, 10)}>{formatDate(a.date)}</time>
+      <time datetime={published(a).iso}>{published(a).label}</time>
       {a.type && <span class="font-semibold text-blue-700">{a.type}</span>}
     </p>
     <h3 class:list={[large ? 't-h2' : 't-h3', 'mt-3']}>

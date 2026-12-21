@@ -1,0 +1,165 @@
+---
+/**
+ * DESIGN LAB — photo-rich product profile (5D–9D Motion Theatre).
+ * Order: page header → lead pair (photograph + drawing, equal height) → record beside the
+ * description → two lead-and-stack figure groups (mirrored) → drawing sheets → film → related.
+ * Every fact comes from the record or the company website (S1); open questions are marked.
+ */
+import LabLayout from '../LabLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Photo from '../../components/Photo.astro';
+import EnquiryClose from '../../components/EnquiryClose.astro';
+import FigureRow from '../components/FigureRow.astro';
+import LeadStack from '../components/LeadStack.astro';
+import Sheet from '../components/Sheet.astro';
+import Record from '../components/Record.astro';
+import { site } from '../../lib/content.ts';
+import { artwork } from '../../config/artwork.ts';
+import { lab } from '../data.ts';
+
+const r = await site();
+const a = r.attractionById.get('motion-theatre')!;
+const m = (id: string) => r.media.get(id);
+const trials = m('motion-bases-trials');
+const S1 = 'Source: company website';
+const related = ['9d-vr-egg-2-seater', 'haunted-house', 'mirror-maze'].map((s) => r.attractionById.get(s)).filter((x) => !!x);
+---
+
+<LabLayout title="5D–9D Motion Theatre" current="attractions/motion-theatre">
+  <section class="border-b border-line" aria-labelledby="h-product">
+    <div class="wrap pt-8 pb-14 lg:pt-10 lg:pb-20">
+      <Breadcrumbs items={[{ label: 'Design lab', href: '/design-lab/' }, { label: 'Attractions', href: '/design-lab/attractions/' }, { label: a.name }]} />
+      <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-end">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <p class="meta">Immersive Theatre Systems</p>
+          <h1 id="h-product" class="t-display mt-4 max-w-[14ch]">{a.name}</h1>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pb-2">
+          <p class="lab-statement">{a.summary}</p>
+          <p class="mt-4 flex flex-wrap gap-1.5">{lab[a.slug].pending.map((q) => <span class="lab-pending">Formats pending · {q}</span>)}</p>
+        </div>
+      </div>
+      <div class="mt-14 lg:mt-20">
+        <FigureRow
+          cells={[
+            { kind: 'photo', media: m('motion-theatre-auditorium'), tag: 'Photograph' },
+            { kind: 'drawing', name: 'motion-theatre', source: 'site', label: artwork.motionTheatre.label, ratio: 1.5, tag: 'Drawing' },
+          ]}
+        />
+        <p class="lab-caption mt-3"><b>Fig. 1</b> · An installed theatre from the screen end · Photograph. <b>Fig. 2</b> · Outer form · Drawn from photographs; seat count and room size vary by installation; not to scale.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Record (left) beside the description (right): one reading unit, not a separate band. -->
+  <section class="wrap section" aria-labelledby="h-about-product">
+    <div class="grid-12 gap-y-12">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+        <h2 id="h-about-product" class="sr-only">About the {a.name}</h2>
+        <Record
+          rows={[
+            { label: 'Family', value: 'Immersive Theatre Systems' },
+            { label: 'Formats', value: '5D, 6D, 7D, 9D', source: 'Company website lists one 5D page and one multi-format page', pending: ['Q-MT1'] },
+            { label: 'Motion base', value: 'Three degrees of freedom', source: `${S1} (“3DOF”); which movements is unconfirmed`, pending: ['Q-MT2'] },
+            { label: 'Projection', value: 'Polarised 3D', source: S1 },
+            { label: 'In-theatre effects', value: 'Smoke, snow and bubbles', source: `${S1} also lists thunder, storm, wind and rainfall`, pending: ['Q-MT4'] },
+          ]}
+        />
+      </div>
+      <div class="col-span-4 sm:col-span-8 lg:col-span-8 lg:col-start-5">
+        <p class="meta">What guests experience</p>
+        <div class="mt-5 max-w-[60ch] space-y-5 text-[1.125rem] leading-[1.7]">{a.experience.map((p) => <p>{p}</p>)}</div>
+        <p class="lab-caption mt-6 max-w-[60ch]" data-review>Review note: the company is asked what distinguishes each format and typical capacities (Q-MT1, Q-MT3). Those answers would complete this description.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Installations: two lead-and-stack groups, the lead alternating sides. -->
+  <section class="wrap pb-20 lg:pb-32" aria-labelledby="h-installed">
+    <div class="grid-12 mb-10 gap-y-4 lg:mb-14">
+      <h2 id="h-installed" class="t-h2 col-span-4 sm:col-span-8 lg:col-span-5">Installed theatres</h2>
+      <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-2">Theatres we have built and installed, from compact rooms to tiered auditoriums.<span class="lab-pending ml-1.5">Formats per photo · Q-MT6</span></p>
+    </div>
+    <LeadStack
+      lead={m('motion-theatre-tiered')}
+      stack={[m('motion-theatre-to-screen'), m('motion-theatre-raised-platform')]}
+      caption="<b>Fig. 3–5</b> · A tiered theatre before opening, seats still wrapped; looking over the seats to the screen; two seat blocks on a raised platform · Photographs."
+    />
+    <LeadStack
+      class="mt-12 lg:mt-16"
+      mirror
+      lead={m('motion-theatre-5d-entrance')}
+      stack={[m('motion-theatre-compact'), m('motion-theatre-seat-row')]}
+      caption="<b>Fig. 6–8</b> · Entrance to an installed 5D theatre; a compact theatre; a row of motion seats · Photographs."
+    />
+  </section>
+
+  <!-- Seating and layout: explanation left, the plan right; the motion-base sheet awaits information (review only). -->
+  <section class="border-t border-line bg-white" aria-labelledby="h-sheets">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-12 lg:items-start">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta">Layout</p>
+          <h2 id="h-sheets" class="t-h2 mt-4">Seating and Room Layout</h2>
+          <p class="mt-6 max-w-[46ch] text-muted">Seats are arranged in blocks either side of a central stair, often tiered so that each row looks over the one in front to the screen. The number of seats and rows, and the size of the room, are planned for each installation.</p>
+        </div>
+        <Sheet
+          class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7"
+          fig="Fig. 9"
+          title="Seating plan"
+          cls="Drawn from photographs"
+          name="theatre-seating-plan"
+          label="Draft plan of a motion theatre: two blocks of seats either side of a central stair, facing a screen, with sightlines from a rear seat."
+          draft
+          ratio={1.42}
+          keyItems={[{ color: 'blue', label: 'Screen' }, { color: 'blue', dashed: true, label: 'Sightlines from a rear seat' }]}
+          note="Seat count as drawn; it varies by installation. Not to scale."
+          reviewNote="Traced from installation photographs."
+        />
+      </div>
+      <div class="grid-12 mt-16" data-review>
+        <Sheet
+          class="col-span-4 sm:col-span-8 lg:col-span-5"
+          fig="Fig. 10"
+          title="Motion base movements"
+          cls="Principle diagram"
+          ratio={1.6}
+          blocked="Not drawn yet. The company states three degrees of freedom; which three movements is awaiting confirmation (Q-MT2)."
+        />
+      </div>
+    </div>
+  </section>
+
+  {
+    trials && !trials.placeholder && (
+      <section class="wrap section" aria-labelledby="h-film">
+        <div class="grid-12 gap-y-8">
+          <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+            <h2 id="h-film" class="t-h2">Motion Seats Under Test</h2>
+            <p class="mt-5 max-w-[42ch] text-muted">{trials.textAlternative}</p>
+          </div>
+          <figure class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7">
+            <Photo media={trials} />
+            <figcaption class="lab-caption mt-3"><b>Film</b> · {trials.caption}, without sound<span data-review> · kept here per E7; the original file is preserved</span>.</figcaption>
+          </figure>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="border-t border-line" aria-labelledby="h-related">
+    <div class="wrap section-tight">
+      <h2 id="h-related" class="t-h3">Related attractions</h2>
+      <ul class="mt-6 border-t border-text">
+        {related.map((x) => (
+          <li class="grid-12 border-b border-line py-4">
+            <span class="col-span-4 font-semibold sm:col-span-3 lg:col-span-3">{x.name}</span>
+            <span class="col-span-4 text-muted sm:col-span-5 lg:col-span-6 lg:col-start-4">{x.summary}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="pt-3"><EnquiryClose source="attraction" item={a.slug} title={`Planning a ${a.name}?`} /></div>
+</LabLayout>

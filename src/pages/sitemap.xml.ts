@@ -15,7 +15,7 @@ export const GET: APIRoute = async () => {
         '/',
         '/attractions/',
         ...r.categories.filter((c) => c.hasPage).map((c) => `/attractions/category/${c.slug}/`),
-        ...r.attractions.map((a) => `/attractions/${a.slug}/`),
+        ...r.attractions.filter((a) => a.hasPage).map((a) => `/attractions/${a.slug}/`),
         ...(r.solutionsLive ? ['/solutions/', ...r.venues.filter((v) => v.hasPage).map((v) => `/solutions/${v.slug}/`)] : []),
         '/turnkey-engineering/',
         ...(r.projectsLive ? ['/projects/', ...r.projects.filter((p) => p.hasPage).map((p) => `/projects/${p.slug}/`)] : []),

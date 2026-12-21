@@ -1,0 +1,45 @@
+---
+/**
+ * DESIGN LAB ONLY. A lead photograph beside a stack of two, all uncropped, with every outer edge
+ * meeting: the stack's width is solved so that its two heights plus the gap equal the lead's
+ * height. With lead ratio rL, stack ratios r1, r2, gap g and container width W:
+ *   S = (W − g·(1 + rL)) / (rL·(1/r1 + 1/r2) + 1)
+ * `mirror` puts the lead on the right (alternate it down a page).
+ */
+import Photo from '../../components/Photo.astro';
+import { ratioOf } from '../../lib/media-layout.ts';
+import type { Media } from '../../lib/resolve.ts';
+
+interface Props {
+  lead: Media | undefined;
+  stack: [Media | undefined, Media | undefined];
+  mirror?: boolean;
+  /** One caption for the whole group (per-figure captions would break the height arithmetic). */
+  caption?: string;
+  class?: string;
+}
+const { lead, stack, mirror = false, caption, class: cls = '' } = Astro.props;
+const rL = await ratioOf(lead);
+const [r1, r2] = await Promise.all(stack.map((m) => ratioOf(m)));
+const k = 1 / r1 + 1 / r2;
+const sw = `calc((100% - var(--lab-g) * ${(1 + rL).toFixed(4)}) / ${(rL * k + 1).toFixed(4)})`;
+const leadShare = 1 - 1 / (rL * k + 1);
+---
+
+<div class={cls}>
+<div class="lab-leadstack" data-mirror={mirror || undefined} style={`--sw:${sw}`}>
+  <figure class="lab-lead">
+    <Photo media={lead} sizes={`(min-width:1024px) ${Math.round(leadShare * 1264)}px, 100vw`} />
+  </figure>
+  <div class="lab-stack">
+    {
+      stack.map((m) => (
+        <figure>
+          <Photo media={m} sizes={`(min-width:1024px) ${Math.round((1 - leadShare) * 1264)}px, 100vw`} />
+        </figure>
+      ))
+    }
+  </div>
+</div>
+{caption && <p class="lab-caption mt-3" set:html={caption} />}
+</div>

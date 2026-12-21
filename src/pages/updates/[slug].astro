@@ -10,7 +10,7 @@ import NewsCard from '../../components/NewsCard.astro';
 import EnquiryClose from '../../components/EnquiryClose.astro';
 import DraftFlag from '../../components/DraftFlag.astro';
 import Lightbox from '../../components/Lightbox.astro';
-import { site, getEntry, render, formatDate, imageFor } from '../../lib/content.ts';
+import { site, getEntry, render, published, imageFor } from '../../lib/content.ts';
 import type { Article } from '../../lib/resolve.ts';
 import { siteUrl } from '../../config/build.ts';
 
@@ -31,7 +31,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
   headline: a.title,
-  datePublished: a.date.toISOString(),
+  datePublished: a.publishedAt.toISOString(),
   description: a.summary,
   url: new URL(`/updates/${a.id}/`, siteUrl).href,
   publisher: { '@type': 'Organization', name: 'Mega Fun Amusements' },
@@ -45,7 +45,7 @@ const jsonLd = {
       <Breadcrumbs items={[{ label: 'Updates', href: '/updates/' }, { label: a.title }]} />
       <div class="mx-auto mt-12 max-w-3xl lg:mt-16">
         <p class="flex flex-wrap gap-x-4 text-[0.95rem] text-muted" data-hero-line>
-          <time datetime={a.date.toISOString().slice(0, 10)}>{formatDate(a.date)}</time>
+          <time datetime={published(a).iso}>{published(a).label}</time>
           {a.type && <span class="font-semibold text-blue-700">{a.type}</span>}
         </p>
         <h1 class="t-display mt-5" data-hero-line>{a.title}</h1>

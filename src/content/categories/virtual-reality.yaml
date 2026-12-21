@@ -1,6 +1,10 @@
 name: "Virtual Reality Attractions"
 slug: virtual-reality
-summary: "Headset-based experiences, many on electric motion bases."
+summary:
+  text: "Headset-based experiences, many on electric motion bases."
+  visitor: "Headset-based virtual-reality experiences."
+  claims:
+    - { phrase: "electric motion bases", question: "Q-EGG2" }
 description: "Virtual-reality attractions in which guests wear a headset, from seated motion simulators to walk-through experiences."
-order: 2
+order: 3
 status: published

@@ -1,0 +1,115 @@
+---
+/**
+ * One engineering drawing as a card (docs/ILLUSTRATION_CONCEPT_EXPANSION.md §9).
+ *   plate      drawing-dominant, caption and callout key below (profiles, Turnkey)
+ *   sheet      a wide plan/section sheet; the key sits beside it on wide screens
+ *   explainer  drawing above a short heading and 2–3 lines, in rows of 2 or 3
+ *   index      a small drawing with the product name, its line and an Enquire action (catalogue)
+ *
+ * The caption always starts with the drawing's authenticity class and, unless it is a technical
+ * drawing, "Not to scale". Callout numbers are HTML badges placed from the manifest, so they stay
+ * 12 px and readable at every size; the numbered key in the caption is their accessible text.
+ *
+ * Phase 2: reads the review batch only (src/config/artwork-review.ts); used by the design lab only.
+ * Styles are scoped (no Tailwind utilities), so nothing reaches the site's CSS until a page uses it.
+ */
+
+import { basisLabel, drawings } from '../config/artwork.ts';
+import { shown } from '../lib/claims.ts';
+import manifest from '../assets/artwork/manifest.json';
+
+const files = import.meta.glob<string>('../assets/artwork/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: string;
+  format?: 'plate' | 'sheet' | 'explainer' | 'index';
+  dark?: boolean;
+  /** Index cards: the product's name and line replace the drawing's title and caption. */
+  product?: { name: string; line: string; href: string };
+  /** Hide the callout badges and key (e.g. an index card too small for them). */
+  bare?: boolean;
+  class?: string;
+}
+const { name, format = 'plate', dark = false, product, bare = format === 'index', class: cls = '' } = Astro.props;
+const d = drawings.find((x) => x.name === name);
+if (!d) throw new Error(`IllustrationCard: no review drawing "${name}"`);
+const raw = files[`../assets/artwork/${name}${dark ? '-dark' : ''}.svg`];
+if (!raw) throw new Error(`IllustrationCard: file missing for "${name}"`);
+const svg = raw.replace('<svg ', `<svg role="img" aria-label="${(shown(d.label) ?? d.title).replace(/"/g, '&quot;')}" focusable="false" `).replace(/ data-surface="[^"]*"/, '');
+const m = (manifest as unknown as Record<string, { ratio: number; callouts?: Record<string, [number, number]> }>)[name];
+const anchors = bare ? [] : Object.entries(m.callouts ?? {});
+const tags = [basisLabel[d.basis], d.notToScale ? 'Not to scale' : null].filter(Boolean);
+---
+
+<figure class:list={['ic', `ic-${format}`, { 'ic-dark': dark }, cls]} data-basis={d.basis}>
+  <div class="ic-mount">
+    <div class="ic-frame" style={`aspect-ratio: ${m.ratio}`}>
+      <Fragment set:html={svg} />
+      {anchors.map(([n, [x, y]]) => <span class="ic-badge" style={`left:${(x * 100).toFixed(2)}%;top:${(y * 100).toFixed(2)}%`} aria-hidden="true">{n}</span>)}
+    </div>
+  </div>
+  <figcaption class="ic-cap">
+    <p class="ic-tags">{tags.map((t) => <span>{t}</span>)}</p>
+    {product ? (
+      <>
+        <p class="ic-title">{product.name}</p>
+        <p class="ic-text">{product.line}</p>
+        <a class="ic-action" href={product.href} data-track="specification_cta_click" data-track-source="attractions">Enquire about {product.name}<span aria-hidden="true"> →</span></a>
+      </>
+    ) : (
+      <>
+        {format !== 'plate' && format !== 'sheet' && <p class="ic-title">{d.title}</p>}
+        <p class="ic-text">{shown(d.caption)}</p>
+        {anchors.length > 0 && (
+          <ol class="ic-key">
+            {(d.callouts ?? []).map((c, i) => <li><span class="ic-n" aria-hidden="true">{i + 1}</span>{typeof c === 'string' ? c : c.text}</li>)}
+          </ol>
+        )}
+      </>
+    )}
+  </figcaption>
+</figure>
+
+<style>
+  .ic { margin: 0; display: grid; gap: 0.875rem; align-content: start; }
+  .ic-mount { background: #fff; border: 1px solid var(--color-line); border-radius: 2px; padding: clamp(0.5rem, 2.2%, 1.25rem); }
+  .ic-dark .ic-mount { background: var(--color-ink-900); border-color: #342a57; }
+  .ic-frame { position: relative; width: 100%; }
+  .ic-frame :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ic-badge {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 1.375rem; height: 1.375rem; border-radius: 999px;
+    display: grid; place-items: center;
+    font: 600 0.75rem/1 var(--font-sans); font-variant-numeric: tabular-nums;
+    background: var(--color-ink-900); color: #fff;
+  }
+  .ic-dark .ic-badge { background: var(--color-on-dark); color: var(--color-ink-900); }
+  .ic-cap { display: grid; gap: 0.375rem; max-width: 62ch; }
+  .ic-tags { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font: 500 0.75rem/1.4 var(--font-sans); letter-spacing: 0.01em; color: var(--color-muted); }
+  .ic-tags span:first-child { color: var(--color-blue-700); }
+  .ic-dark .ic-tags { color: var(--color-on-dark-muted); }
+  .ic-dark .ic-tags span:first-child { color: var(--color-blue-300); }
+  .ic-title { font: 600 1.0625rem/1.3 var(--font-display); color: var(--color-text); }
+  .ic-text { font-size: 0.9375rem; line-height: 1.55; color: var(--color-muted); }
+  .ic-dark .ic-title { color: var(--color-on-dark); }
+  .ic-dark .ic-text { color: var(--color-on-dark-muted); }
+  .ic-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.25rem; font-size: 0.8125rem; color: var(--color-text); }
+  .ic-dark .ic-key { color: var(--color-on-dark); }
+  .ic-key li { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .ic-n { display: inline-grid; place-items: center; width: 1.125rem; height: 1.125rem; border-radius: 999px; font: 600 0.6875rem/1 var(--font-sans); background: var(--color-ink-900); color: #fff; }
+  .ic-dark .ic-n { background: var(--color-on-dark); color: var(--color-ink-900); }
+  .ic-action { justify-self: start; margin-top: 0.25rem; font-weight: 600; font-size: 0.875rem; color: var(--color-blue-700); text-underline-offset: 3px; }
+  .ic-action:hover { text-decoration: underline; }
+  .ic-dark .ic-action { color: var(--color-blue-300); }
+  /* Sheet: on wide screens the caption and key sit beside the drawing. */
+  @media (min-width: 64rem) {
+    .ic-sheet { grid-template-columns: minmax(0, 1fr) 15rem; gap: 2rem; align-items: end; }
+    .ic-sheet .ic-key { flex-direction: column; }
+  }
+  /* Index: the plate is quieter and the caption tighter. */
+  .ic-index { gap: 0.75rem; }
+  .ic-index .ic-text { font-size: 0.875rem; }
+  @media (max-width: 40rem) {
+    .ic-badge { width: 1.25rem; height: 1.25rem; font-size: 0.6875rem; }
+  }
+</style>

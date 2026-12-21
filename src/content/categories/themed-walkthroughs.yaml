@@ -1,6 +1,10 @@
 name: "Themed Indoor Attractions"
 slug: themed-walkthroughs
 summary: "Story-led indoor attractions guests walk through."
-description: "Indoor themed attractions that guests walk through, with scenery, figures and triggered effects that tell a story along the route."
-order: 4
+description:
+  text: "Indoor themed attractions that guests walk through, with scenery, figures and triggered effects that tell a story along the route."
+  visitor: "Indoor themed attractions that guests walk through, with scenery and figures that tell a story along the route."
+  claims:
+    - { phrase: "triggered effects", question: "Q-HH3" }
+order: 1
 status: published

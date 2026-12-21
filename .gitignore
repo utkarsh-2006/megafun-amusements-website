@@ -14,5 +14,8 @@ fixtures/
 *.docx
 dist-preview/
 
+# Scratch work: browser profiles, screenshots, preview builds (also excluded from Tailwind's scan)
+.tmp/
+
 # Local tool configuration
 .claude/

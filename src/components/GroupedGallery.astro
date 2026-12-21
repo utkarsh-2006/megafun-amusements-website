@@ -1,0 +1,74 @@
+---
+/**
+ * The Updates gallery: curated photographs (media with `gallery: true`) grouped by attraction
+ * type, each group in equal-height rows with every photograph whole (PhotoRows), then the
+ * clips. Photographs open the shared Lightbox (arrow keys move through the whole gallery).
+ * Groups follow the category order; a photograph takes its group from the attraction it belongs
+ * to, or from its own `category` when the product is not yet confirmed.
+ * Gallery records still awaiting files are summarised in one preview note, not shown as empty frames.
+ */
+import PhotoRows, { type Cell } from './PhotoRows.astro';
+import { site } from '../lib/content.ts';
+import { previewMode } from '../config/build.ts';
+
+const r = await site();
+const owner = new Map<string, { name: string; category: string }>();
+for (const a of r.attractions) for (const m of [...a.stills, ...a.videos]) owner.set(m.id, { name: a.name, category: a.primaryCategory });
+const images = r.gallery.filter((m) => !m.placeholder);
+const waiting = r.gallery.filter((m) => m.placeholder).length;
+const clips = [...r.media.values()].filter((m) => m.kind === 'video' && m.gallery && !m.placeholder);
+// Caption: the photograph's own caption, prefixed with the attraction name when it does not already say it.
+const captionOf = (m: { id: string; caption?: string }) => {
+  const name = owner.get(m.id)?.name;
+  const cap = m.caption ?? '';
+  return name && !cap.toLowerCase().includes(name.split(/[ —–-]/)[0].toLowerCase()) ? `${name}: ${cap.charAt(0).toLowerCase()}${cap.slice(1)}` : cap;
+};
+const groups = r.categories
+  .map((c) => ({
+    c,
+    cells: images
+      .filter((m) => (owner.get(m.id)?.category ?? m.category) === c.id)
+      .map((m) => ({ media: m, caption: captionOf(m) }) as Cell),
+  }))
+  .filter((g) => g.cells.length > 0);
+---
+
+<div class="flex flex-col gap-20 lg:gap-28">
+  {
+    groups.map(({ c, cells }) => (
+      <section aria-labelledby={`g-${c.slug}`} class="grid-12 gap-y-6">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-3" data-reveal>
+          <div class="border-t border-text pt-4 lg:sticky lg:top-28">
+            <h3 id={`g-${c.slug}`} class="text-[1.25rem] leading-snug font-semibold">{c.name}</h3>
+            <p class="meta mt-1">{cells.length} {cells.length === 1 ? 'photograph' : 'photographs'}</p>
+          </div>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-9 lg:col-start-4" data-reveal>
+          <PhotoRows cells={cells} target={cells.length > 3 ? 3 : Math.max(2.2, cells.length * 0.9)} basis={942} lightbox="gallery" />
+        </div>
+      </section>
+    ))
+  }
+  {
+    clips.length > 0 && (
+      <section aria-labelledby="g-film" class="grid-12 gap-y-6">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-3" data-reveal>
+          <div class="border-t border-text pt-4">
+            <h3 id="g-film" class="text-[1.25rem] leading-snug font-semibold">Film</h3>
+            <p class="meta mt-1">{clips.length} short clips, without sound</p>
+          </div>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-9 lg:col-start-4" data-reveal>
+          <PhotoRows cells={clips.map((m) => ({ media: m, caption: captionOf(m) }))} target={2.6} basis={942} />
+        </div>
+      </section>
+    )
+  }
+  {
+    previewMode && waiting > 0 && (
+      <p class="meta border-t border-dashed border-amber-600/60 pt-4 text-amber-900">
+        Preview note: {waiting} further gallery photographs from the existing website are awaiting files and rights confirmation.
+      </p>
+    )
+  }
+</div>

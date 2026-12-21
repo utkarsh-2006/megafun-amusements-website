@@ -1,0 +1,30 @@
+---
+/**
+ * Inlines one generated engineering drawing (src/assets/artwork/<name>.svg). Inline, so it
+ * inherits no external request and can be drawn on with motion.ts (`draw`). `dark` picks the
+ * variant drawn for ink surfaces when one exists.
+ */
+const files = import.meta.glob<string>('../assets/artwork/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: string;
+  /** Accessible description; omit for a purely decorative use (aria-hidden). */
+  label?: string;
+  dark?: boolean;
+  class?: string;
+  /** 'once': its main curve draws in on load (motion.ts [data-draw]; never under reduced motion). */
+  draw?: 'once';
+}
+const { name, label, dark = false, class: cls = '', draw } = Astro.props;
+const raw = (dark && files[`../assets/artwork/${name}-dark.svg`]) || files[`../assets/artwork/${name}.svg`];
+if (!raw) throw new Error(`Artwork "${name}" not found in src/assets/artwork/`);
+const svg = raw
+  .replace('<svg ', `<svg role="${label ? 'img' : 'presentation'}" ${label ? `aria-label="${label.replace(/"/g, '&quot;')}"` : 'aria-hidden="true"'} focusable="false" class="block h-auto w-full" `)
+  .replace(/ data-surface="[^"]*"/, '')
+  // draw="once": the main curve (first path) uses motion.ts's on-load draw hook ([data-draw]).
+  .replace(draw === 'once' ? '<path ' : '\u0000', '<path data-draw="" ');
+---
+
+<div class:list={['mf-art', cls]} data-art={name} data-art-draw={draw}>
+  <Fragment set:html={svg} />
+</div>

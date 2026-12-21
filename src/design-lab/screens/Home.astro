@@ -1,0 +1,197 @@
+---
+/**
+ * DESIGN LAB — Home. The approved hero is reproduced unchanged (same markup as src/pages/index.astro).
+ * Below it: company statement and facts, a catalogue preview mixing photo and drawing entries,
+ * the one ink "Engineering" stage with the theatre drawing sheets (E7: no trial video here),
+ * turnkey planning, the closing statement and the enquiry close.
+ */
+import { ArrowRight } from '@lucide/astro';
+import LabLayout from '../LabLayout.astro';
+import Ribbon from '../../components/Ribbon.astro';
+import Artwork from '../../components/Artwork.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import ProcessTrack from '../../components/ProcessTrack.astro';
+import EnquiryClose from '../../components/EnquiryClose.astro';
+import DraftFlag from '../../components/DraftFlag.astro';
+import FigureRow from '../components/FigureRow.astro';
+import Sheet from '../components/Sheet.astro';
+import { site } from '../../lib/content.ts';
+import { contactHref } from '../../lib/enquiry.ts';
+import { artwork } from '../../config/artwork.ts';
+import { company } from '../../config/company.ts';
+import { homepage as h } from '../../config/homepage.ts';
+
+const r = await site();
+const m = (id: string) => r.media.get(id);
+const stages = r.capabilities.filter((c) => c.kind === 'delivery_stage');
+const verify = 'Awaiting owner verification';
+const groups = h.portfolio.groups.map((g) => {
+  const cats = (g.categories as readonly string[]).map((id) => r.categoryById.get(id)).filter((c) => !!c);
+  return { ...g, count: cats.reduce((n, c) => n + c.attractions.length, 0) };
+});
+---
+
+<LabLayout title="Home" current="home">
+  <!-- ── Hero (approved; unchanged) ─────────────────────────────────────── -->
+  <section class="px-3 pt-1 sm:px-4" aria-labelledby="hero-title">
+    <div class="stage on-dark">
+      <div class="pointer-events-none absolute -top-40 -left-32 size-[34rem] rounded-full bg-brand-blue/25 blur-[120px]" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -right-24 bottom-[-12rem] size-[30rem] rounded-full bg-brand-magenta/20 blur-[120px]" aria-hidden="true"></div>
+      <Ribbon
+        draw="load"
+        id="hero-ribbon"
+        width={26}
+        leadIn
+        align="xMaxYMax meet"
+        class="pointer-events-none absolute top-[38%] left-[-8%] w-[160%] max-w-none overflow-visible text-white sm:w-[125%] lg:top-[26%] lg:left-[-3%] lg:h-[81%] lg:w-[106%] xl:top-[24%] xl:h-[83%]"
+      />
+      <div class="wrap relative grid min-h-[min(88svh,56rem)] gap-14 pt-16 pb-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-20 lg:pb-32">
+        <div class="relative lg:col-span-10">
+          <h1 id="hero-title" class="t-hero font-display">
+            <span class="block" data-hero-line>Attractions,</span>{' '}
+            <span class="block" data-hero-line>engineered</span>{' '}
+            <span class="block" data-hero-line>
+              to <span class="bg-gradient-to-r from-blue-300 via-brand-violet to-brand-magenta bg-clip-text pr-1 text-transparent">thrill.</span>
+            </span>
+          </h1>
+          <p class="t-lead mt-8 max-w-[46ch] text-on-dark-muted" data-hero-line>{h.tagline}</p>
+          <div class="mt-10" data-hero-line>
+            <a href={contactHref({ intent: 'project', source: 'home' })} class="btn btn-light">Discuss a Project <ArrowRight class="arrow" aria-hidden="true" /></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Company: heading left, statement right, facts as a record row ─── -->
+  <section class="border-b border-line bg-white" aria-labelledby="h-about">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-8">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta">About us</p>
+          <h2 id="h-about" class="t-h2 mt-4 max-w-[12ch]">{h.about.heading}</h2>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">
+          <p class="lab-statement">{h.about.body[0]}</p>
+          <p class="mt-6 max-w-[58ch] text-muted">{h.about.body[1]}</p>
+          <DraftFlag when={!h.approved} label={verify} class="mt-5" />
+        </div>
+      </div>
+      <dl class="grid-12 mt-16 lg:mt-24">
+        <div class="col-span-2 border-t border-text py-5 sm:col-span-4 lg:col-span-3">
+          <dt class="meta">Established</dt>
+          <dd class="mt-2 font-display text-[clamp(1.4rem,1.1rem+1vw,2rem)] leading-tight font-semibold tracking-[-0.02em]">{company.founded.value}</dd>
+        </div>
+        <div class="col-span-2 border-t border-text py-5 sm:col-span-4 lg:col-span-3">
+          <dt class="meta">Based in</dt>
+          <dd class="mt-2 font-display text-[clamp(1.4rem,1.1rem+1vw,2rem)] leading-tight font-semibold tracking-[-0.02em]">Chennai, India</dd>
+        </div>
+        <div class="col-span-4 border-t border-text py-5 sm:col-span-8 lg:col-span-6">
+          <dt class="meta">Turnkey delivery</dt>
+          <dd class="mt-2 font-display text-[clamp(1.4rem,1.1rem+1vw,2rem)] leading-tight font-semibold tracking-[-0.02em]">Concept to commissioning</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ── What we make: photo and drawing entries at one row height ─────── -->
+  <section class="wrap section" aria-labelledby="h-make">
+    <SectionHead id="h-make" eyebrow="What we make" title="Our Attractions" intro="Motion theatres, themed walkthroughs, illusion attractions, virtual reality equipment and shooting simulators for amusement parks, malls, multiplexes and family entertainment centres.">
+      <a href="/design-lab/attractions/" class="link mt-6 inline-flex items-center gap-2">View all attractions <ArrowRight class="size-4" aria-hidden="true" /></a>
+    </SectionHead>
+    <div class="after-head grid gap-y-10 lg:gap-y-14">
+      <FigureRow
+        cells={[
+          { kind: 'photo', media: m('motion-theatre-auditorium'), tag: 'Photograph', title: '5D–9D Motion Theatre', meta: 'Immersive Theatre Systems', href: '/design-lab/attractions/motion-theatre/' },
+          { kind: 'photo', media: m('9d-vr-egg-pair'), tag: 'Photograph', title: '9D VR Egg — 2 Seats', meta: 'Virtual Reality Attractions', href: '/design-lab/attractions/9d-vr-egg/' },
+        ]}
+      />
+      <FigureRow
+        cells={[
+          { kind: 'drawing', name: 'ames-room', label: 'Draft principle diagram of an Ames Room: plan and the view from the viewpoint.', ratio: 1.5, tag: 'Draft drawing', draft: true, title: 'Ames Room', meta: 'Illusion Experiences · illustration of the principle', pending: ['Q-AR1'] },
+          { kind: 'photo', media: m('haunted-house-facade'), tag: 'Photograph', title: 'Haunted House', meta: 'Themed Indoor Attractions' },
+        ]}
+      />
+    </div>
+    <ol class="mt-20 border-t border-text lg:mt-28">
+      {
+        groups.map((g) => (
+          <li class="border-b border-line">
+            <div class="grid-12 gap-y-2 py-6 lg:items-baseline lg:py-7">
+              <h3 class="col-span-4 text-[clamp(1.2rem,1.05rem+0.6vw,1.5rem)] leading-tight font-semibold tracking-[-0.015em] sm:col-span-8 lg:col-span-4">{g.title}</h3>
+              <p class="col-span-4 text-muted sm:col-span-6 lg:col-span-5 lg:col-start-5">{g.text}</p>
+              <p class="meta col-span-4 sm:col-span-2 sm:text-right lg:col-span-3 lg:col-start-10">{g.count > 0 ? `${g.count} ${g.count === 1 ? 'attraction' : 'attractions'}` : 'None listed yet'}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- ── Engineering: the one ink stage; the theatre drawing sheets (E7) ── -->
+  <section class="px-3 sm:px-4" aria-labelledby="h-engineering">
+    <div class="stage on-dark">
+      <div class="wrap section">
+        <SectionHead id="h-engineering" eyebrow="Engineering" title="Engineering & Manufacturing" intro="Our engineering covers hydraulics, pneumatics, mechatronics, electronics, automation, control systems and animatronics. Our own FRP moulding facility produces themed structures and attraction components." dark>
+          <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="/design-lab/turnkey/" class="link inline-flex items-center gap-2">Turnkey &amp; Engineering <ArrowRight class="size-4" aria-hidden="true" /></a>
+            <DraftFlag when={!h.approved} label={verify} />
+          </div>
+        </SectionHead>
+        <div class="after-head grid-12 gap-y-10">
+          <Sheet
+            class="col-span-4 sm:col-span-8 lg:col-span-6"
+            fig="Fig. 1"
+            title="Motion theatre, outer form"
+            cls="Drawn from photographs"
+            name="motion-theatre"
+            source="site"
+            label={artwork.motionTheatre.label}
+            dark
+            ratio={1.42}
+            pad="p-[4%]"
+            note="Seat count, rows and room size vary by installation. Not to scale."
+          />
+          <Sheet
+            class="col-span-4 sm:col-span-8 lg:col-span-6"
+            fig="Fig. 2"
+            title="Motion theatre, seating plan"
+            cls="Drawn from photographs"
+            name="theatre-seating-plan"
+            label="Draft plan of a motion theatre: two blocks of seats either side of a central stair, facing a screen, with sightlines from a rear seat."
+            draft
+            dark
+            ratio={1.42}
+            pad="p-[5%]"
+            keyItems={[{ color: 'blue', label: 'Screen' }, { color: 'blue', dashed: true, label: 'Sightlines' }]}
+            note="Seat count as drawn; it varies by installation. Not to scale."
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Turnkey planning ───────────────────────────────────────────────── -->
+  <section aria-labelledby="h-turnkey">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-10 lg:items-center">
+        <figure class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <Artwork name={artwork.venuePlan.name} label={artwork.venuePlan.label} />
+          <figcaption class="lab-caption mt-3"><b>Fig. 3</b> · Example venue layout · Illustration, not a real project</figcaption>
+        </figure>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5 lg:col-start-8">
+          <p class="meta">Turnkey projects</p>
+          <h2 id="h-turnkey" class="t-h2 mt-4">Design to Installation</h2>
+          <div class="prose-mf mt-8 text-[1.05rem]">{h.turnkey.body.map((p) => <p>{p}</p>)}</div>
+          <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="/design-lab/turnkey/" class="link inline-flex items-center gap-2">How we work <ArrowRight class="size-4" aria-hidden="true" /></a>
+            <DraftFlag when={!h.approved} label={verify} />
+          </div>
+        </div>
+      </div>
+      {stages.length > 0 && <div class="mt-20 lg:mt-28"><ProcessTrack stages={stages} compact /></div>}
+    </div>
+  </section>
+
+  <div class="pt-3"><EnquiryClose source="home" /></div>
+</LabLayout>

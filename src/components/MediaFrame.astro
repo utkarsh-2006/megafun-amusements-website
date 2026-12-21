@@ -67,6 +67,10 @@ const posterImg = poster && !poster.placeholder ? imageFor(poster) : undefined;
         fetchpriority={eager ? 'high' : undefined}
         class:list={['absolute inset-0 size-full object-cover', imgClass]}
       />
+    ) : media.kind === 'video' && media.file ? (
+      <video class="absolute inset-0 size-full bg-ink-900 object-contain" controls muted playsinline preload="none" aria-label={media.alt || media.caption}>
+        <source src={`/media/${media.file}`} type="video/mp4" />
+      </video>
     ) : media.kind === 'video' ? (
       <VideoEmbed media={media} poster={posterImg} posterAlt={poster?.alt} />
     ) : null

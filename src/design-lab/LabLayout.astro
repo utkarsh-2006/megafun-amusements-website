@@ -1,0 +1,79 @@
+---
+/**
+ * DESIGN LAB ONLY. Wraps the real site layout (header, footer, tokens, fonts, motion) and adds:
+ * a lab notice, a 12-column grid overlay (G or ?grid=1), the display-weight comparison switch
+ * (W or ?weights=light) and a screen switcher. ?shot=1 hides the toolbar for screenshots.
+ */
+import Base from '../layouts/Base.astro';
+import { screens } from './data.ts';
+// Inlined (not imported) so a production build never emits the lab stylesheet as a file.
+import labCss from './lab.css?inline';
+
+interface Props {
+  title: string;
+  current: string;
+}
+const { title, current } = Astro.props;
+const edges: Record<number, string> = { 1: 'A', 4: 'C', 7: 'B' };
+---
+
+<Base title={`Design lab: ${title}`} description="Design lab (preview only). Not part of the website." pageType="design-lab" noindex>
+  <div class="border-b border-line bg-white">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2.5 text-[0.8125rem]">
+      <p><b class="font-semibold">Design lab</b> <span class="text-muted">· visual direction for review · preview only, not part of the website</span></p>
+      <p class="text-muted"><kbd class="font-semibold text-text">V</kbd> visitor view (hides review notes) · <kbd class="font-semibold text-text">G</kbd> grid · <kbd class="font-semibold text-text">W</kbd> proposed weights</p>
+    </div>
+  </div>
+
+  <style is:inline set:html={labCss}></style>
+  <slot />
+
+  <div class="lab-grid-overlay" aria-hidden="true">
+    <div class="wrap h-full">
+      <div class="grid-12 h-full">
+        {Array.from({ length: 12 }, (_, i) => <div class:list={['col', i >= 4 && i < 8 && 'hidden sm:block', i >= 8 && 'hidden lg:block']} data-edge={edges[i + 1]} />)}
+      </div>
+    </div>
+  </div>
+
+  <nav class="lab-bar" aria-label="Design lab">
+    <span class="lab-screens contents">
+      {screens.map((s) => <a href={`/design-lab/${s.slug ? s.slug + '/' : ''}`} aria-current={s.slug === current ? 'page' : undefined}>{s.label}</a>)}
+    </span>
+    <button type="button" data-lab-toggle="lab-visitor" aria-pressed="false">Visitor view</button>
+    <button type="button" data-lab-toggle="lab-grid" aria-pressed="false">Grid</button>
+    <button type="button" data-lab-toggle="lab-light" aria-pressed="false">Proposed weights</button>
+  </nav>
+</Base>
+
+<script is:inline>
+  (function () {
+    var d = document.documentElement;
+    var q = new URLSearchParams(location.search);
+    if (q.get('grid') === '1') d.classList.add('lab-grid');
+    if (q.get('weights') === 'light') d.classList.add('lab-light');
+    if (q.get('view') === 'visitor') d.classList.add('lab-visitor');
+    if (q.get('shot') === '1') d.classList.add('lab-shot');
+    function sync() {
+      document.querySelectorAll('[data-lab-toggle]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(d.classList.contains(b.getAttribute('data-lab-toggle'))));
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-lab-toggle]');
+      if (!b) return;
+      d.classList.toggle(b.getAttribute('data-lab-toggle'));
+      sync();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'g' || e.key === 'G') d.classList.toggle('lab-grid');
+      else if (e.key === 'w' || e.key === 'W') d.classList.toggle('lab-light');
+      else if (e.key === 'v' || e.key === 'V') d.classList.toggle('lab-visitor');
+      else return;
+      sync();
+    });
+    document.addEventListener('DOMContentLoaded', sync);
+  })();
+</script>

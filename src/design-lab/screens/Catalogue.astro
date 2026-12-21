@@ -1,0 +1,173 @@
+---
+/**
+ * DESIGN LAB — Attractions catalogue (Structure's quiet index, grouped by family).
+ * Three entry variants, visibly different: Photograph (real, mapped photographs only),
+ * Drawing (draft or existing drawing, labelled by class) and Text (no image; enquire).
+ * Presentation per product is the Phase 0 RECOMMENDATION (src/design-lab/data.ts), shown as
+ * provisional; nothing here changes a record or a photo mapping.
+ */
+import { ArrowRight } from '@lucide/astro';
+import LabLayout from '../LabLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import FigureRow, { type FigureCell } from '../components/FigureRow.astro';
+import { site } from '../../lib/content.ts';
+import { contactHref } from '../../lib/enquiry.ts';
+import { lab, presentationLabel } from '../data.ts';
+import type { Attraction } from '../../lib/resolve.ts';
+
+const r = await site();
+const pageOf: Record<string, string> = { 'motion-theatre': '/design-lab/attractions/motion-theatre/', '9d-vr-egg-2-seater': '/design-lab/attractions/9d-vr-egg/' };
+const enquire = (a: Attraction) => contactHref({ intent: 'project', source: 'attraction', item: a.slug });
+
+/* Rows are composed by hand per group so photo and drawing entries share one row height:
+   the drawing tile's ratio is chosen to close each row (photographs are never cropped). */
+const rowsByGroup: Record<string, (string | [string, number])[][]> = {
+  'immersive-theatres': [['motion-theatre']],
+  'virtual-reality': [['9d-vr-egg-2-seater']],
+  'illusion-experiences': [['mirror-maze', 'head-on-a-platter'], [['ames-room', 1.4], ['infinite-tunnel', 1.6]]],
+  'themed-walkthroughs': [['haunted-house', 'jungle-safari']],
+  'interactive-games': [],
+};
+const TARGET = 3; // sum of ratios that fills a full row → one row height for the whole catalogue
+
+function cellFor(slug: string, ratio?: number): FigureCell | undefined {
+  const a = r.attractionById.get(slug);
+  const e = lab[slug];
+  if (!a || !e) return;
+  const href = e.presentation === 'profile' ? pageOf[slug] : undefined;
+  if (e.drawing)
+    return {
+      kind: 'drawing',
+      name: e.drawing.name,
+      source: e.drawing.source,
+      label: `${e.drawing.draft ? 'Draft ' : ''}${e.drawing.cls.toLowerCase()} for the ${a.name}.`,
+      ratio: ratio ?? 1.4,
+      tag: e.drawing.draft ? 'Draft drawing' : 'Drawing',
+      draft: e.drawing.draft,
+      title: a.name,
+      caption: `${a.summary}<br/>Illustration of how it works; not a photograph.`,
+      pending: e.pending,
+    };
+  return { kind: 'photo', media: e.lead ? r.media.get(e.lead) : undefined, tag: 'Photograph', title: a.name.replace(' — ', '\u00a0— '), href, caption: a.summary, pending: e.pending };
+}
+
+const groups = [...r.categories]
+  .sort((a, b) => a.order - b.order)
+  .map((c) => {
+    const all = c.attractions.filter((a) => lab[a.slug]);
+    const rows = (rowsByGroup[c.slug] ?? []).map((row) => row.map((x) => (Array.isArray(x) ? cellFor(x[0], x[1]) : cellFor(x))).filter((x) => !!x));
+    const text = all.filter((a) => lab[a.slug].presentation === 'text');
+    const held = all.filter((a) => lab[a.slug].presentation === 'hold');
+    // A lone portrait entry sits beside the group's text entries instead of shrinking to a sliver.
+    const side = rows.length === 1 && rows[0].length === 1 && text.length + held.length > 0;
+    return { c, rows, text, held, side, shown: all.length - held.length };
+  });
+const counts = Object.values(lab).reduce<Record<string, number>>((n, e) => ((n[e.presentation] = (n[e.presentation] ?? 0) + 1), n), {});
+---
+
+<LabLayout title="Attractions" current="attractions">
+  <section class="border-b border-line" aria-labelledby="h-cat">
+    <div class="wrap pt-8 pb-14 lg:pt-10 lg:pb-20">
+      <Breadcrumbs items={[{ label: 'Design lab', href: '/design-lab/' }, { label: 'Attractions' }]} />
+      <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-end">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <p class="meta">What we make</p>
+          <h1 id="h-cat" class="t-display mt-4">Our Attractions</h1>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pb-2">
+          <p class="lab-statement">Motion theatres, themed walkthroughs, illusion attractions, virtual reality equipment and shooting simulators, manufactured in Chennai and installed at the venue.</p>
+        </div>
+      </div>
+      <nav class="mt-14 overflow-x-auto lg:mt-20" aria-label="Filter by family">
+        <ul class="flex min-w-max gap-2 border-t border-text pt-4 text-[0.9375rem] lg:min-w-0 lg:flex-wrap">
+          <li><a href="#top" class="inline-flex min-h-10 items-center rounded-full bg-text px-4 font-semibold text-white">All · {groups.reduce((n, g) => n + g.shown, 0)}</a></li>
+          {groups.map((g) => <li><a href={`#${g.c.slug}`} class="inline-flex min-h-10 items-center rounded-full border border-line-strong px-4 hover:border-text">{g.c.name} · {g.shown}</a></li>)}
+        </ul>
+      </nav>
+      <p class="lab-caption mt-5 max-w-[80ch]" data-review>
+        Review note: presentation follows the Phase 0 recommendation and is provisional.{' '}
+        {counts.profile} profiles, {counts.candidate} profile candidate, {counts.drawing} drawing entries, {counts.text} text entries, {counts.hold} held.
+        Photographs appear only where they are already mapped to the product.
+      </p>
+    </div>
+  </section>
+
+  {
+    groups.map((g, gi) => (
+      <section id={g.c.slug} class:list={['scroll-mt-24', gi > 0 && 'border-t border-line']} aria-labelledby={`h-${g.c.slug}`}>
+        <div class="wrap section-tight grid-12 gap-y-8">
+          <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+            <div class="lg:sticky lg:top-28">
+              <h2 id={`h-${g.c.slug}`} class="t-h3">{g.c.name}</h2>
+              <p class="meta mt-2">{g.shown} {g.shown === 1 ? 'attraction' : 'attractions'}</p>
+              <p class="mt-4 max-w-[30ch] text-[0.95rem] text-muted">{g.c.summary}</p>
+            </div>
+          </div>
+          <div class="col-span-4 sm:col-span-8 lg:col-span-9 lg:col-start-4">
+            <div class:list={[g.side && 'grid gap-y-12 sm:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] sm:items-start sm:gap-x-5 lg:gap-x-6']}>
+            {g.rows.length > 0 && (
+              <div class="grid gap-y-10 lg:gap-y-14">
+                {g.rows.map((row) => (g.side ? <FigureRow class="max-w-[17rem] sm:max-w-none" cells={row} basis={290} /> : <FigureRow cells={row} target={TARGET} basis={940} />))}
+              </div>
+            )}
+            {(g.text.length > 0 || g.held.length > 0) && (
+              <ul class:list={['border-t border-text', g.rows.length > 0 && !g.side && 'mt-12 lg:mt-16']}>
+                {g.text.map((a) => (
+                  <li class:list={['grid gap-x-6 gap-y-2 border-b border-line py-5', g.side ? '' : 'sm:grid-cols-[minmax(0,14rem)_1fr_auto] sm:items-baseline']}>
+                    <h3 class="text-[1.125rem] leading-snug font-semibold">{a.name}</h3>
+                    <div>
+                      <p class="text-muted">{a.summary}</p>
+                      <p class="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span class="lab-caption" data-review>Text entry · {lab[a.slug].note}</span>
+                        {lab[a.slug].pending.map((q) => <span class="lab-pending">Pending · {q}</span>)}
+                      </p>
+                    </div>
+                    <a href={enquire(a)} class="link inline-flex items-center gap-1.5 text-[0.9375rem] whitespace-nowrap">Enquire <ArrowRight class="size-4" aria-hidden="true" /></a>
+                  </li>
+                ))}
+                {g.held.map((a) => (
+                  <li class="border-b border-dashed border-line-strong py-4" data-review>
+                    <p class="lab-caption">
+                      <b>{a.name}</b> · held from the catalogue: {lab[a.slug].note.toLowerCase()} <span class="lab-pending ml-1">Pending · {lab[a.slug].pending[0]}</span>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            </div>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <!-- Index view: the same data as a list (Structure's second density), with presentation status. -->
+  <section class="border-t border-line bg-white" aria-labelledby="h-index">
+    <div class="wrap section-tight grid-12 gap-y-8">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+        <h2 id="h-index" class="t-h3">All attractions</h2>
+        <p class="mt-4 max-w-[30ch] text-[0.95rem] text-muted">Every attraction from A to Z, with its family.</p>
+      </div>
+      <div class="col-span-4 overflow-x-auto sm:col-span-8 lg:col-span-9 lg:col-start-4">
+        <table class="w-full min-w-[36rem] text-left text-[0.9375rem]">
+          <thead class="meta border-b border-text">
+            <tr><th class="py-3 pr-4 font-[560]">Attraction</th><th class="py-3 pr-4 font-[560]">Family</th><th class="py-3 pr-4 font-[560]" data-review>Presentation (review)</th><th class="py-3 font-[560]" data-review>Awaiting</th></tr>
+          </thead>
+          <tbody>
+            {[...r.attractions]
+              .filter((a) => lab[a.slug])
+              .sort((a, b) => a.name.localeCompare(b.name))
+              .map((a) => (
+                <tr class="border-b border-line align-baseline" data-review={lab[a.slug].presentation === 'hold' || undefined}>
+                  <td class="py-3 pr-4 font-semibold">{pageOf[a.slug] ? <a class="underline-offset-4 hover:underline" href={pageOf[a.slug]}>{a.name}</a> : a.name}</td>
+                  <td class="py-3 pr-4 text-muted">{r.categoryById.get(a.primaryCategory)?.name}</td>
+                  <td class="py-3 pr-4" data-review>{presentationLabel[lab[a.slug].presentation]}</td>
+                  <td class="py-3 text-muted tabular-nums" data-review>{lab[a.slug].pending.join(', ')}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</LabLayout>

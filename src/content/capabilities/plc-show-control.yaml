@@ -2,6 +2,9 @@ name: "Sensor and PLC show control"
 kind: technical
 deliveryModel: in_house
 deliveryModelConfirmed: false
+claims:
+  - { phrase: "PLC", question: "Q-HH3 / C5" }
+  - { phrase: "triggered by sensors", question: "Q-HH3" }
 description: "Attraction effects triggered by sensors and run on programmable logic controllers (PLCs)."
 order: 11
 status: review

@@ -1,0 +1,104 @@
+---
+/**
+ * DESIGN LAB ONLY. One row of figures at equal height: each cell's width is proportional to its
+ * aspect ratio (flex-grow = ratio, basis 0, so the gaps are shared out exactly). Photographs keep
+ * their natural ratio (never cropped); drawings are framed at whatever ratio closes the row —
+ * the "drawing closes the arithmetic" rule. A row shorter than `target` keeps the same height
+ * and aligns to the start edge.
+ */
+import Photo from '../../components/Photo.astro';
+import LabArt from './LabArt.astro';
+import { ratioOf } from '../../lib/media-layout.ts';
+import type { Media } from '../../lib/resolve.ts';
+
+export type FigureCell =
+  | { kind: 'photo'; media?: Media; tag?: string; title?: string; meta?: string; href?: string; caption?: string; pending?: string[] }
+  | {
+      kind: 'drawing';
+      name: string;
+      source?: 'lab' | 'site';
+      label: string;
+      ratio: number;
+      tag: string;
+      draft?: boolean;
+      dark?: boolean;
+      title?: string;
+      meta?: string;
+      href?: string;
+      caption?: string;
+      pending?: string[];
+    };
+
+interface Props {
+  cells: FigureCell[];
+  /** Sum of ratios that fills the full width. Defaults to the row's own sum (always full width). */
+  target?: number;
+  /** Keep side by side on phones (only for narrow pairs). */
+  keep?: boolean;
+  /** Desktop width of the row in px, for responsive image sizes. */
+  basis?: number;
+  titleLevel?: 2 | 3;
+  class?: string;
+}
+const { cells, target, keep = false, basis = 1264, titleLevel = 3, class: cls = '' } = Astro.props;
+const ratios = await Promise.all(cells.map((c) => (c.kind === 'photo' ? ratioOf(c.media) : Promise.resolve(c.ratio))));
+const sum = ratios.reduce((a, b) => a + b, 0);
+const full = target === undefined || sum >= target * 0.97;
+const width = full ? undefined : `width:${((sum / target!) * 100).toFixed(3)}%`;
+const H = `h${titleLevel}` as 'h2' | 'h3';
+---
+
+<div class:list={['lab-row', cls]} style={width} data-keep={keep || undefined}>
+  {
+    cells.map((c, i) => {
+      const share = ratios[i] / (full ? sum : target!);
+      const sizes = `(min-width:1024px) ${Math.round(share * basis)}px, (min-width:640px) ${Math.round(share * 100)}vw, 100vw`;
+      return (
+        <figure class:list={['lab-cell group relative', c.href && 'cursor-pointer']} style={`--r:${ratios[i].toFixed(4)}`}>
+          <div class="relative">
+            {c.tag && (
+              <span class="lab-tag" data-kind={c.kind === 'drawing' && c.draft ? 'draft' : undefined} data-review={c.kind === 'photo' || undefined}>
+                {c.tag}
+              </span>
+            )}
+            {c.kind === 'photo' ? (
+              <Photo media={c.media} sizes={sizes} />
+            ) : (
+              <div
+                class:list={['lab-sheet overflow-hidden p-[4%]', c.dark && 'on-dark']}
+                style={`aspect-ratio:${ratios[i].toFixed(4)}`}
+              >
+                <LabArt name={c.name} source={c.source} label={c.label} dark={c.dark} class="h-full w-full" />
+              </div>
+            )}
+          </div>
+          {(c.title || c.caption) && (
+            <figcaption class="mt-3.5">
+              {c.title && (
+                <H class="text-[1.125rem] leading-snug font-semibold tracking-[-0.01em] lg:text-[1.25rem]">
+                  {c.href ? (
+                    <a href={c.href} class="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">
+                      {c.title}
+                    </a>
+                  ) : (
+                    c.title
+                  )}
+                </H>
+              )}
+              {c.meta && <p class:list={['meta', c.title && 'mt-1']}>{c.meta}</p>}
+              {c.caption && <p class="lab-caption mt-1" set:html={c.caption} />}
+              {c.pending && c.pending.length > 0 && (
+                <p class="mt-2 flex flex-wrap gap-1.5">
+                  {c.pending.map((q) => (
+                    <span class="lab-pending">Pending · {q}</span>
+                  ))}
+                </p>
+              )}
+              <slot name={`after-${i}`} />
+            </figcaption>
+          )}
+        </figure>
+      );
+    })
+  }
+</div>

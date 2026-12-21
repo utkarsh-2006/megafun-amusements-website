@@ -2,25 +2,42 @@ name: "Haunted House"
 slug: haunted-house
 operationalStatus: active
 status: review
+presentation: profile
+illustrations: [haunted-route]
 primaryCategory: themed-walkthroughs
 secondaryCategories: []
-summary: "A horror-themed walkthrough with sensor-triggered effects."
+summary:
+  text: "A horror-themed walkthrough with sensor-triggered effects."
+  visitor: "A horror-themed walkthrough of staged scenes and figures."
+  claims:
+    - { phrase: "sensor", question: "Q-HH3" }
 experience:
-  - "Guests follow a route through themed horror scenes; sensors detect them and trigger lighting, sound and figure effects along the way."
+  - text: "Guests follow a route through themed horror scenes; sensors detect them and trigger lighting, sound and figure effects along the way."
+    visitor: "Guests follow a route through themed horror scenes, past staged figures and set pieces."
+    claims:
+      - { phrase: "sensor", question: "Q-HH3" }
+      - { phrase: "lighting, sound and figure effects", question: "Q-HH3" }
 features:
-  - "Sensor-triggered effects"
-  - "PLC-controlled show sequence"
+  - { text: "Sensor-triggered effects", visitor: null, claims: [{ phrase: "Sensor-triggered", question: "Q-HH3" }] }
+  - { text: "PLC-controlled show sequence", visitor: null, claims: [{ phrase: "PLC", question: "Q-HH3" }] }
 variants: []
 suitableVenues: []
 media:
-  - "haunted-house-still-1"
-  - "haunted-house-still-2"
+  - "haunted-house-facade"
+  - "haunted-house-ward"
+  - "haunted-house-lanterns"
+  - "haunted-house-swing"
+  - "haunted-house-stretcher"
+  - "haunted-house-bound-figure"
+  - "horror-house-walkthrough"
 specifications:
   - label: "Carpet area"
     value: "600 sq ft"
     verified: false
+    question: "Q-HH3"
   - label: "Control"
     value: "Sensors and PLC"
     verified: false
+    question: "Q-HH3"
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17)"

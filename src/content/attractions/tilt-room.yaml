@@ -2,17 +2,21 @@ name: "Tilt Room"
 slug: tilt-room
 operationalStatus: active
 status: review
+presentation: entry
+illustrations: [tilt-room]
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "A room built on a slant that makes balance and gravity feel wrong."
 experience:
-  - "The room is built at an angle while its contents appear level, so guests seem to lean impossibly and objects appear to roll uphill."
+  - text: "The room is built at an angle while its contents appear level, so guests seem to lean impossibly and objects appear to roll uphill."
+    visitor: "The room is built at an angle while its contents appear level, so guests seem to lean impossibly."
+    claims:
+      - { phrase: "roll uphill", question: "Q-TR2" }
 features: []
 variants: []
 suitableVenues: []
 media:
-  - "tilt-room-still-1"
-  - "tilt-room-still-2"
+  - "tilt-room-photo"
 specifications: []
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17). Published as an \"update\" on the existing site; confirm it is an active product."

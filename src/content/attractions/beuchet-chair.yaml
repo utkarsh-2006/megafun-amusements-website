@@ -2,6 +2,8 @@ name: "Beuchet Chair"
 slug: beuchet-chair
 operationalStatus: active
 status: review
+presentation: entry
+illustrations: [beuchet-chair]
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "A forced-perspective chair that makes one guest look tiny beside another."
@@ -11,8 +13,7 @@ features: []
 variants: []
 suitableVenues: []
 media:
-  - "beuchet-chair-still-1"
-  - "beuchet-chair-still-2"
+  - "beuchet-chair-photo"
 specifications: []
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17). Published as an \"update\" on the existing site; confirm it is an active product."

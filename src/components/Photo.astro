@@ -1,0 +1,92 @@
+---
+/**
+ * One canonical media item at its NATURAL proportions: the whole photograph, never cropped.
+ * Width fills the parent; height follows the image (width/height attributes prevent layout shift).
+ * - `maxHeight` caps very tall portraits (the image then narrows, still uncropped, aligned by `align`).
+ * - Videos (self-hosted clips) render as a click-to-play <video> with their poster.
+ * - Missing files (preview only) render as a labelled development placeholder at 4:3.
+ */
+import { Image, getImage } from 'astro:assets';
+import { ImageOff } from '@lucide/astro';
+import VideoEmbed from './VideoEmbed.astro';
+import { imageFor, site } from '../lib/content.ts';
+import type { Media } from '../lib/resolve.ts';
+
+interface Props {
+  media?: Media;
+  /** CSS `sizes` for the responsive image. */
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  /** e.g. '78svh' — cap the displayed height; the image narrows instead of being cropped. */
+  maxHeight?: string;
+  align?: 'start' | 'center' | 'end';
+  tone?: 'light' | 'dark';
+  /** 'width' (default): fill the parent's width. 'height': fill the parent's height (parent sets it). */
+  fit?: 'width' | 'height';
+}
+const { media, sizes = '100vw', eager = false, class: cls = '', maxHeight, align = 'start', tone = 'light', fit = 'width' } = Astro.props;
+const r = await site();
+const img = media && !media.placeholder && media.kind === 'image' ? imageFor(media) : undefined;
+const poster = media?.kind === 'video' && media.poster ? r.media.get(media.poster) : undefined;
+const posterImg = poster && !poster.placeholder ? imageFor(poster) : undefined;
+const posterUrl = posterImg ? (await getImage({ src: posterImg, width: Math.min(1280, posterImg.width), format: 'webp' })).src : undefined;
+const widths = img ? [480, 800, 1200, 1600, 2000].filter((w) => w <= img.width).concat(img.width < 480 ? [img.width] : []) : [];
+const justify = { start: 'justify-start', center: 'justify-center', end: 'justify-end' }[align];
+const capStyle = maxHeight ? `max-height:${maxHeight}` : undefined;
+---
+
+{
+  img && media ? (
+    <div class:list={['flex', justify, fit === 'height' && 'h-full', cls]} data-natural>
+      <Image
+        src={img}
+        alt={media.decorative ? '' : media.alt}
+        widths={widths}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        class:list={['block max-w-full rounded-[var(--radius-photo)] bg-mist', fit === 'height' ? 'h-full w-auto' : maxHeight ? 'h-auto w-auto' : 'h-auto w-full']}
+        style={capStyle}
+      />
+    </div>
+  ) : media?.kind === 'video' && media.file ? (
+    <div class:list={['flex', justify, cls]}>
+      <video
+        class="block h-auto w-full max-w-full rounded-[var(--radius-photo)] bg-ink-900"
+        style={capStyle}
+        controls
+        muted
+        playsinline
+        preload="none"
+        poster={posterUrl}
+        width={posterImg?.width}
+        height={posterImg?.height}
+        aria-label={media.alt || media.caption}
+      >
+        <source src={`/media/${media.file}`} type="video/mp4" />
+      </video>
+      {media.textAlternative && <p class="sr-only">{media.textAlternative}</p>}
+    </div>
+  ) : media?.kind === 'video' && media.external ? (
+    <div class:list={['relative aspect-video overflow-hidden rounded-[var(--radius-photo)]', cls]}>
+      <VideoEmbed media={media} poster={posterImg} posterAlt={poster?.alt} />
+    </div>
+  ) : (
+    <div
+      class:list={[
+        '@container relative flex aspect-[4/3] w-full flex-col gap-1 rounded-[var(--radius-photo)] p-4 text-left text-[0.75rem] leading-snug sm:p-5',
+        tone === 'dark' ? 'bg-ink-800 text-on-dark-muted' : 'bg-mist text-muted',
+        cls,
+      ]}
+      style="background-image:repeating-linear-gradient(135deg, transparent 0 14px, rgb(127 110 170 / 0.09) 14px 15px)"
+      role="img"
+      aria-label={`Development placeholder: ${media?.awaiting ?? 'awaiting approved media'}`}
+      data-placeholder
+    >
+      <ImageOff class="size-5 shrink-0 opacity-60" aria-hidden="true" />
+      <span class="mt-2 font-semibold @max-[11rem]:hidden">Development placeholder</span>
+      <span class="max-w-[32ch] opacity-90 @max-[15rem]:hidden">{media?.awaiting ?? 'Awaiting approved media'}</span>
+    </div>
+  )
+}

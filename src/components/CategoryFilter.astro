@@ -1,0 +1,43 @@
+---
+/**
+ * The catalogue's group filter row, for category pages (the same pills as Catalogue.astro):
+ * "All" leads to /attractions/, each group to its category page or its catalogue anchor.
+ */
+import type { Category } from '../lib/resolve.ts';
+
+interface Props {
+  categories: Category[];
+  current?: string;
+}
+const { categories, current } = Astro.props;
+const countOf = (c: Category) => c.attractions.filter((a) => a.presentation !== 'held').length;
+const hrefOf = (c: Category) => (c.hasPage ? `/attractions/category/${c.slug}/` : `/attractions/#${c.slug}`);
+---
+
+<nav class="border-t border-text pt-4" aria-label="Attraction groups">
+  <ul class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+    <li class="shrink-0"><a href="/attractions/" class="cat-filter">All <span>{categories.reduce((n, c) => n + countOf(c), 0)}</span></a></li>
+    {
+      categories.map((c) => (
+        <li class="shrink-0">
+          <a href={hrefOf(c)} class="cat-filter" aria-current={current === c.id ? 'page' : undefined}>
+            {c.name} <span>{countOf(c)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .cat-filter {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; white-space: nowrap;
+    border: 1px solid var(--color-line-strong); border-radius: 999px; padding: 0 1rem; font-size: 0.9375rem;
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+  .cat-filter span { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .cat-filter:hover { border-color: var(--color-text); }
+  .cat-filter:focus-visible { outline: 2px solid var(--color-brand-deep); outline-offset: 2px; }
+  .cat-filter[aria-current] { background: var(--color-text); border-color: var(--color-text); color: white; font-weight: 600; }
+  .cat-filter[aria-current] span { color: rgb(255 255 255 / 0.7); }
+</style>

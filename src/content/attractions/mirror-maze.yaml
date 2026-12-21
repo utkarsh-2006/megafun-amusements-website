@@ -2,6 +2,8 @@ name: "Mirror Maze"
 slug: mirror-maze
 operationalStatus: active
 status: review
+presentation: entry  # 21 Dec 2026, owner: consolidated into its category page (was profile)
+illustrations: [mirror-maze]
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "A walk-through maze where mirrors multiply every path and reflection."
@@ -11,14 +13,16 @@ features: []
 variants: []
 suitableVenues: []
 media:
-  - "mirror-maze-still-1"
-  - "mirror-maze-still-2"
+  - "mirror-maze-green"
+  - "mirror-maze-red"
 specifications:
   - label: "Minimum area"
     value: "600 sq ft"
     verified: false
+    question: "Q-MM3"
   - label: "Power"
     value: "Below 1 kW"
     verified: false
+    question: "Q-MM3"
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17)"

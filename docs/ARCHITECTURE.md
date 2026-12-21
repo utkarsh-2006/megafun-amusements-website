@@ -95,9 +95,19 @@ contact card (src/scripts/contact.ts) ──POST JSON──▶ functions/api/enq
 - Turnstile runs in `interaction-only` mode, so it is invisible unless Cloudflare needs a challenge. Its script loads only on /contact/ and only when `PUBLIC_TURNSTILE_SITE_KEY` is set.
 - Tests: `tests/enquiry-function.test.ts` (mocked Turnstile, Resend and assets) and `tests/enquiry.test.ts`.
 
-## Header mega-menu
+## Header and catalogue
 
-`Header.astro`: when at least one category has published products, "Attractions" becomes a link plus a separate chevron button (`aria-expanded`, `aria-controls="mega-attractions"`). Mouse hover opens a full-width panel under the sticky header, with one column per category (published products, then "View all" → the category page or `/attractions/#slug`). Leaving the item and panel closes it after 160 ms, as do Escape (focus returns to the chevron), focus leaving, a click outside, or following a link. Keyboard users follow the disclosure pattern: Tab passes the item; Enter or Space on the chevron opens the panel. Touch devices never open it on hover. On mobile the sheet shows the "Attractions" link plus an expand button for the same groups. With nothing published, Attractions stays a plain link (no empty menu).
+**Header.** `Header.astro` renders the five navigation items as plain links, desktop and mobile (popover sheet). The attractions mega-menu was removed in Phase 1 (20 Dec 2026): products are explored on `/attractions/`.
+
+**Presentation model.** Each attraction record has `presentation: profile | entry | held` and optionally `illustration` (an artwork file name from `src/config/artwork.ts`). The resolver (`src/lib/resolve.ts`) derives:
+- `publishable`: listed in the catalogue (visible and operational; `held` only in preview).
+- `photos`: photographs with a real file. Placeholders stay in `stills` for preview layouts but never count.
+- `drawing`: the illustration, only when it is registered artwork.
+- `hasPage`: `profile` and the page gate in `gates.attraction` (≥2 photos, or 1 photo plus a registered drawing, or an approved video plus a still).
+
+`attractionHref(a)` returns the page or the catalogue anchor (`/attractions/#slug`), so nothing links to a page that was not built. Detail pages and the sitemap use `hasPage`. Held products never count toward a category page.
+
+**Catalogue.** `Catalogue.astro` (index and category pages) renders a filter row (real links; on the index, JavaScript filters in place, sets `?group=` and announces the count in an `aria-live` region) and one section per group: name, count and summary on columns 1–3, entries on columns 4–12. `CatalogueEntry.astro` renders a photograph (natural ratio), a drawing plate (one fixed ratio, labelled "Illustration") or, in preview only, a "Drawing in preparation" plate. Visual entries share equal-height rows whose widths follow their ratios; a lone visual sits beside the group's text entries or its own description. `CatalogueTextList.astro` renders the remaining products as index rows (Attraction · Format · Enquire). An entry whose drawing is planned but not registered never falls back to a photograph, because its photographs' identity may be unconfirmed (for example the Infinite Tunnel, Q-ID1).
 
 ## Card highlight
 

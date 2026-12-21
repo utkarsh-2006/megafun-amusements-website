@@ -2,17 +2,21 @@ name: "Kaleidoscope Illusion"
 slug: kaleidoscope-illusion
 operationalStatus: active
 status: review
+presentation: entry
 primaryCategory: illusion-experiences
 secondaryCategories: []
-summary: "A walk-in kaleidoscope of mirrored surfaces that repeats guests into patterns."
+summary:
+  text: "A walk-in kaleidoscope of mirrored surfaces that repeats guests into patterns."
+  visitor: "A kaleidoscope of mirrored surfaces that repeats guests into patterns."
+  claims:
+    - { phrase: "walk-in kaleidoscope", question: "Q-KA1" }
 experience:
   - "Angled mirrors repeat the guest and the space into symmetrical kaleidoscope patterns."
 features: []
 variants: []
 suitableVenues: []
 media:
-  - "kaleidoscope-illusion-still-1"
-  - "kaleidoscope-illusion-still-2"
+  - "kaleidoscope-illusion-photo"
 specifications: []
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17). Published as an \"update\" on the existing site; confirm it is an active product."

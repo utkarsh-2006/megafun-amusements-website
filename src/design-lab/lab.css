@@ -1,0 +1,151 @@
+/*
+ * DESIGN LAB ONLY (/design-lab/). Loaded by LabLayout; never by production pages.
+ * Uses the site's tokens unchanged. New roles proposed for review are prefixed `lab-`.
+ */
+
+/* ── Proposed type roles ─────────────────────────────────────────────── */
+.lab-statement {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(1.3rem, 1.12rem + 0.62vw, 1.75rem);
+  font-weight: 440;
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+  max-width: 38ch;
+}
+.lab-caption {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.on-dark .lab-caption { color: var(--color-on-dark-muted); }
+.lab-caption b { font-weight: 600; color: var(--color-text); }
+.on-dark .lab-caption b { color: var(--color-on-dark); }
+
+/* E4: proposed lighter display weights, switchable for comparison (hero excluded: approved). */
+html.lab-light .t-display { font-weight: 470; letter-spacing: -0.032em; }
+html.lab-light .t-h2 { font-weight: 480; letter-spacing: -0.022em; }
+html.lab-light .t-h3 { font-weight: 560; }
+
+/* ── Pending / draft markers ─────────────────────────────────────────── */
+.lab-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px dashed rgb(180 83 9 / 0.55);
+  background: rgb(255 251 235);
+  color: rgb(120 53 15);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.on-dark .lab-pending { background: rgb(120 53 15 / 0.35); color: rgb(254 243 199); border-color: rgb(252 211 77 / 0.5); }
+
+/* Corner tag on a figure (Structure-style): what kind of image this is. */
+.lab-tag {
+  position: absolute;
+  top: 0.625rem;
+  left: 0.625rem;
+  z-index: 2;
+  background: white;
+  color: var(--color-text);
+  border-radius: 0.1875rem;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  box-shadow: 0 0 0 1px rgb(22 15 43 / 0.08);
+}
+.lab-tag[data-kind='draft'] { background: rgb(255 251 235); color: rgb(120 53 15); box-shadow: 0 0 0 1px rgb(180 83 9 / 0.35); }
+
+/* ── Drawings ────────────────────────────────────────────────────────── */
+/* One stroke system at every size: line weights do not scale with the drawing. */
+.lab-art :is(path, line, polyline, polygon, rect, circle, ellipse) { vector-effect: non-scaling-stroke; }
+.lab-art svg { display: block; width: 100%; height: 100%; }
+
+.lab-sheet {
+  position: relative;
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-photo);
+}
+.on-dark .lab-sheet { background: var(--color-ink-950); border-color: rgb(255 255 255 / 0.12); }
+.lab-sheet[data-blocked] {
+  background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgb(127 110 170 / 0.08) 14px 15px);
+}
+
+.lab-key { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+.lab-key li { display: inline-flex; align-items: center; gap: 0.45rem; }
+.lab-key i { display: inline-block; width: 1.25rem; height: 0; border-top: 2px solid currentColor; }
+.lab-key i[data-dash] { border-top-style: dashed; }
+
+/* ── Figure rows: equal heights, widths ∝ aspect ratio (photos never cropped) ── */
+.lab-row { display: flex; gap: var(--lab-g, 1rem); align-items: flex-start; }
+.lab-row > .lab-cell { flex: var(--r) 1 0%; min-width: 0; }
+@media (min-width: 1024px) { .lab-row { --lab-g: 1.5rem; } }
+@media (max-width: 639.98px) {
+  .lab-row:not([data-keep]) { flex-direction: column; width: 100% !important; }
+  .lab-row:not([data-keep]) > .lab-cell { flex: none; width: 100%; }
+  .lab-row:not([data-keep]) [data-natural] img { max-height: 75svh; width: auto; }
+}
+
+/* Lead + stack: a tall lead beside two stacked figures whose combined height equals the lead's. */
+.lab-leadstack { --lab-g: 1rem; display: flex; gap: var(--lab-g); align-items: flex-start; }
+@media (min-width: 1024px) { .lab-leadstack { --lab-g: 1.5rem; } }
+.lab-leadstack[data-mirror] { flex-direction: row-reverse; }
+.lab-leadstack > .lab-stack { display: flex; flex-direction: column; gap: var(--lab-g); width: var(--sw); flex: none; }
+.lab-leadstack > .lab-lead { flex: 1 1 0%; min-width: 0; }
+@media (max-width: 639.98px) {
+  .lab-leadstack, .lab-leadstack[data-mirror] { flex-direction: column; }
+  .lab-leadstack > .lab-stack { width: 100%; }
+}
+
+/* ── Record (product facts beside the description) ──────────────────── */
+.lab-record > div { padding: 0.85rem 0; border-top: 1px solid var(--color-line); }
+.lab-record > div:first-child { border-top-color: var(--color-text); }
+.lab-record dt { font-size: 0.8125rem; font-weight: 560; color: var(--color-muted); }
+.lab-record dd { margin-top: 0.2rem; font-weight: 560; line-height: 1.4; }
+.lab-record dd small { display: block; margin-top: 0.2rem; font-size: 0.75rem; font-weight: 450; color: var(--color-muted); }
+
+/* ── Grid overlay (press G) ──────────────────────────────────────────── */
+.lab-grid-overlay { position: fixed; inset: 0; z-index: 80; pointer-events: none; display: none; }
+html.lab-grid .lab-grid-overlay { display: block; }
+.lab-grid-overlay .col { background: rgb(227 50 241 / 0.07); box-shadow: inset 1px 0 0 rgb(227 50 241 / 0.35), inset -1px 0 0 rgb(227 50 241 / 0.35); height: 100%; position: relative; }
+/* Full-page screenshots: the overlay spans the whole document, not just the viewport. */
+html.lab-shot body { position: relative; }
+html.lab-shot .lab-grid-overlay { position: absolute; }
+.lab-grid-overlay .col[data-edge]::before {
+  content: attr(data-edge);
+  position: absolute; top: 0.4rem; left: 0.3rem;
+  font: 700 0.625rem/1 var(--font-sans);
+  color: rgb(162 28 175); background: white; padding: 0.15rem 0.3rem; border-radius: 0.15rem;
+}
+
+/* ── Lab toolbar ─────────────────────────────────────────────────────── */
+.lab-bar {
+  position: fixed; left: 0.75rem; bottom: 0.75rem; z-index: 90;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.3rem; border-radius: 0.75rem;
+  background: rgb(14 10 28 / 0.92); color: white; font-size: 0.75rem; font-weight: 600;
+  box-shadow: var(--shadow-lift);
+}
+.lab-bar a, .lab-bar button { padding: 0.35rem 0.6rem; border-radius: 0.5rem; color: rgb(244 242 251 / 0.8); }
+.lab-bar a[aria-current='page'], .lab-bar button[aria-pressed='true'] { background: white; color: var(--color-ink-900); }
+.lab-bar a:hover, .lab-bar button:hover { color: white; }
+html.lab-shot .lab-bar { display: none; }
+@media (max-width: 767.98px) { .lab-bar .lab-screens { display: none; } }
+
+/* Visitor view (V or ?view=visitor): hides review annotations so the page reads as a visitor sees it.
+   [data-review] marks notes for the owner (open questions, sources, provenance); never website copy. */
+html.lab-visitor [data-review],
+html.lab-visitor .lab-pending,
+html.lab-visitor .draft-flag { display: none !important; }
+[data-review] .lab-caption, .lab-caption[data-review] { font-style: normal; }

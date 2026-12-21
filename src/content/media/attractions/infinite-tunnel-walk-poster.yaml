@@ -1,0 +1,9 @@
+kind: image
+rights: pending
+file: "video-posters/infinite-tunnel-walk.jpg"
+alt:
+  text: "Still from the video: walking through the infinite tunnel"
+  visitor: "Still from the video: walking through mirrored arches"
+  claims:
+    - { phrase: "through the infinite tunnel", question: "Q-ID1" }
+source: "First frame of the clip below"

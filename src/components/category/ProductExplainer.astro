@@ -1,0 +1,50 @@
+---
+/**
+ * One product explained on its category page: name, formats, what it is, what guests experience
+ * and its features (visitor text only: the resolver has applied the claim gate). A product with
+ * its own page links to it; held products (preview only) carry their review note.
+ */
+import { ArrowRight } from '@lucide/astro';
+import DraftFlag from '../DraftFlag.astro';
+import type { Attraction } from '../../lib/resolve.ts';
+
+interface Props {
+  a: Attraction;
+  /** Text-only block in the "Also in this group" list. */
+  compact?: boolean;
+}
+const { a, compact = false } = Astro.props;
+const formats = a.variants.length ? a.variants.map((v) => v.name).join(' · ') : undefined;
+---
+
+<div class:list={[!compact && 'border-t border-text pt-6']}>
+  <h3 id={`h-${a.slug}`} class:list={[compact ? 'text-[1.1875rem] font-semibold leading-snug tracking-[-0.01em]' : 't-h3']}>
+    {a.hasPage ? <a href={a.href} class="decoration-1 underline-offset-4 hover:underline">{a.name}</a> : a.name}
+  </h3>
+  {formats && <p class="meta mt-2">{formats}</p>}
+  {a.summary && <p class:list={[compact ? 'mt-2 text-[0.9375rem] text-muted' : 'mt-4 text-[1.125rem] leading-relaxed']}>{a.summary}</p>}
+  {
+    a.experience.length > 0 && (
+      <div class:list={[compact ? 'mt-3 space-y-3 text-[0.9375rem] leading-relaxed' : 'mt-6']}>
+        {!compact && <p class="meta">What guests experience</p>}
+        <div class:list={[!compact && 'mt-3 max-w-[56ch] space-y-4 leading-[1.7]']}>{a.experience.map((p) => <p>{p}</p>)}</div>
+      </div>
+    )
+  }
+  {
+    !compact && a.features.length > 0 && (
+      <ul class="mt-6 flex flex-wrap gap-2">
+        {a.features.map((f) => <li class="rounded-full border border-line-strong px-3 py-1 text-[0.875rem]">{f}</li>)}
+      </ul>
+    )
+  }
+  {
+    a.hasPage && (
+      <a href={a.href} class="link mt-6 inline-flex items-center gap-2 font-semibold">
+        View attraction <ArrowRight class="size-4" aria-hidden="true" />
+      </a>
+    )
+  }
+  {a.presentation === 'held' && <DraftFlag class="mt-4 block w-fit" label="Held · shown in preview only until the company confirms it is offered" />}
+  <DraftFlag when={a.draft && a.presentation !== 'held'} class="mt-4 block w-fit" />
+</div>

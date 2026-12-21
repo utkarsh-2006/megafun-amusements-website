@@ -1,0 +1,173 @@
+---
+/**
+ * DESIGN LAB — Illustration batch A, for review (Phase 2). Preview only.
+ * 1. Contact sheet on light: every drawing at its intended display width, with its class,
+ *    caption, sources, limits, open questions and intended placement.
+ * 2. The same batch on dark.
+ * 3. The cards in the design system: a catalogue group, an explainer row, a product-page plate,
+ *    the theatre sheet and a dark band. Nothing here is on the website.
+ */
+import LabLayout from '../LabLayout.astro';
+import IllustrationCard from '../../components/IllustrationCard.astro';
+
+import { basisLabel, drawings } from '../../config/artwork.ts';
+import manifest from '../../assets/artwork/manifest.json';
+import { contactHref } from '../../lib/enquiry.ts';
+import { site } from '../../lib/content.ts';
+
+const r = await site();
+const mf = manifest as unknown as Record<string, { ratio: number; bytes: number }>;
+const kb = (n: string) => (mf[n].bytes / 1024).toFixed(1);
+const width: Record<string, string> = {
+  sheet: 'lg:col-span-9',
+  plate: 'lg:col-span-7',
+  explainer: 'lg:col-span-5',
+  index: 'lg:col-span-3',
+};
+const product = (slug: string) => {
+  const a = r.attractionById.get(slug)!;
+  return { name: a.name, line: a.summary, href: contactHref({ intent: 'specification', source: 'attractions', item: slug }) };
+};
+const group = r.categories.find((c) => c.id === 'illusion-experiences');
+const ratio = (n: string) => mf[n].ratio;
+const indexRows = [['ames-room', 'beuchet-chair', 'tilt-room'], ['mirror-hexagon', 'mirror-triangle', 'mirror-square']];
+const productOf: Record<string, string> = { 'ames-room': 'ames-room', 'beuchet-chair': 'beuchet-chair', 'tilt-room': 'tilt-room', 'mirror-hexagon': 'infinite-hexagon', 'mirror-triangle': 'kaleidoscope-illusion', 'mirror-square': 'infinite-room' };
+const maze = r.attractionById.get('mirror-maze')!;
+const counts = Object.entries(basisLabel).map(([k, v]) => [v, drawings.filter((d) => d.basis === k).length] as const).filter(([, n]) => n);
+---
+
+<LabLayout title="Illustrations, batch A" current="illustrations">
+  <section class="border-b border-line" aria-labelledby="h-ill">
+    <div class="wrap pt-10 pb-12 lg:pt-14 lg:pb-16">
+      <div class="grid-12 gap-y-6 lg:items-end">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <p class="meta">Design lab · Phase 2 · for review · not on the website</p>
+          <h1 id="h-ill" class="t-display mt-4">Illustrations, batch A</h1>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7" data-review>
+          <p class="t-statement">{drawings.length} drawings, each in light and dark, at the width it would have on the page.</p>
+          <p class="mt-4 text-[0.9375rem] text-muted">{counts.map(([v, n]) => `${n} ${v.toLowerCase()}`).join(' · ')} · no technical drawings (no company drawings or confirmed dimensions exist).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {[false, true].map((dark) => (
+    <section class:list={['border-b', dark ? 'on-dark lab-ink-line bg-ink-900 text-on-dark' : 'border-line']} aria-labelledby={dark ? 'h-dark' : 'h-light'}>
+      <div class="wrap py-14 lg:py-20">
+        <div class="grid-12">
+          <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+            <h2 id={dark ? 'h-dark' : 'h-light'} class="t-h3">{dark ? 'On dark surfaces' : 'On light surfaces'}</h2>
+            <p class:list={['mt-2 text-[0.875rem]', dark ? 'text-on-dark-muted' : 'text-muted']}>{dark ? 'Ink sections (Home stage, Turnkey bands). Same drawings, dark variant.' : 'Paper and white sections. Captions as they would appear to visitors.'}</p>
+          </div>
+        </div>
+        {drawings.map((d, i) => (
+          <div class:list={['grid-12 mt-12 gap-y-5 border-t pt-8 lg:mt-14', dark ? 'lab-ink-line' : 'border-line']}>
+            <dl class:list={['col-span-4 sm:col-span-8 lg:col-span-3 grid gap-y-2 lab-top text-[0.8125rem]', dark ? 'text-on-dark-muted' : 'text-muted']} data-review>
+              <dt class="sr-only">Drawing</dt>
+              <dd class:list={['font-semibold text-[0.9375rem]', dark ? 'text-on-dark' : 'text-text']}>{String(i + 1).padStart(2, '0')} · {d.name}</dd>
+              <dt class="sr-only">Class and view</dt>
+              <dd>{basisLabel[d.basis]} · {d.view}</dd>
+              {!dark && (
+                <>
+                  <dt class="mt-2 font-semibold">Placement</dt><dd>{d.placement}</dd>
+                  <dt class="mt-2 font-semibold">Drawn from</dt><dd>{(d.sources ?? []).join('; ')}</dd>
+                  <dt class="mt-2 font-semibold">Deliberately not drawn</dt><dd>{d.limits}</dd>
+                  <dt class="mt-2 font-semibold">Open questions</dt><dd>{(d.open ?? []).join(', ') || 'None'}{d.conditions?.length ? ` · placement conditional on ${d.conditions.join(', ')}` : ''}{d.generic ? ' · generic principle diagram, attached to no product' : ''}</dd>
+                </>
+              )}
+              <dt class="sr-only">File</dt>
+              <dd>{d.format} · ratio {ratio(d.name)} · {kb(dark ? `${d.name}-dark` : d.name)} KB</dd>
+            </dl>
+            <div class:list={['col-span-4 sm:col-span-8 lg:col-start-4', width[d.format ?? 'plate']]}>
+              <IllustrationCard name={d.name} format={d.format} dark={dark} bare={false} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="border-b border-line bg-paper" aria-labelledby="h-ctx">
+    <div class="wrap py-14 lg:py-20">
+      <p class="meta" data-review>In the design system · how the cards would sit on real pages</p>
+      <h2 id="h-ctx" class="t-h3 mt-3" data-review>Card formats in context</h2>
+
+      <!-- a. Catalogue group with index cards (Attractions page, Phase 3) -->
+      <div class="grid-12 mt-12 gap-y-8 border-t border-line pt-10">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+          <p class="meta" data-review>a · Catalogue, index cards</p>
+          <h3 class="t-h3 mt-2">{group?.name ?? 'Illusion Experiences'}</h3>
+          <p class="mt-2 text-[0.9375rem] text-muted">{group?.summary}</p>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-9 lg:col-start-4 grid gap-y-10">
+          {indexRows.map((row) => (
+            <div class="lab-ic-row">
+              {row.map((n) => (
+                <div style={`flex-grow:${ratio(n)}`}>
+                  <IllustrationCard name={n} format="index" product={product(productOf[n])} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- b. Explainer row (Turnkey "How our illusions work") -->
+      <div class="grid-12 mt-16 gap-y-8 border-t border-line pt-10">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+          <p class="meta" data-review>b · Explainer row (Turnkey)</p>
+          <h3 class="t-h3 mt-2">How Our Illusions Work</h3>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-9 lg:col-start-4">
+          <div class="lab-ic-row">
+            {['beuchet-chair', 'tilt-room', 'mirror-hexagon'].map((n) => (
+              <div style={`flex-grow:${ratio(n)}`}><IllustrationCard name={n} format="explainer" bare /></div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- c. Product page plate beside text (Mirror Maze) -->
+      <div class="grid-12 mt-16 gap-y-8 border-t border-line pt-10">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta" data-review>c · Plate on a product page (Mirror Maze)</p>
+          <h3 class="t-h3 mt-2">How It Works</h3>
+          <p class="t-lead mt-4 text-muted">{maze.experience[0]}</p>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lab-maze-plate">
+          <IllustrationCard name="mirror-maze" format="plate" />
+        </div>
+      </div>
+
+      <!-- d. Sheet (Motion Theatre "Seating and Room Layout"; Turnkey "Spatial Planning") -->
+      <div class="mt-16 border-t border-line pt-10">
+        <p class="meta" data-review>d · Sheet (Motion Theatre, Turnkey)</p>
+        <h3 class="t-h3 mt-2">Seating and Room Layout</h3>
+        <div class="mt-8"><IllustrationCard name="theatre-sheet" format="sheet" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="on-dark border-b lab-ink-line bg-ink-900 text-on-dark" aria-labelledby="h-ctx-dark">
+    <div class="wrap py-14 lg:py-20">
+      <p class="meta" data-review>e · Dark band (Home stage, Turnkey)</p>
+      <h2 id="h-ctx-dark" class="t-h3 mt-3">Planning and Form</h2>
+      <div class="grid-12 mt-10 gap-y-12">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-7"><IllustrationCard name="haunted-route" format="plate" dark /></div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5"><IllustrationCard name="vr-egg" format="plate" dark /></div>
+      </div>
+    </div>
+  </section>
+</LabLayout>
+
+<style is:global>
+  /* Equal-height rows: each card grows in proportion to its drawing's ratio (as the catalogue). */
+  .lab-ic-row { display: flex; flex-wrap: wrap; gap: 2.5rem 1.5rem; align-items: flex-start; }
+  .lab-ic-row > div { flex-basis: 0; min-width: 0; }
+  @media (max-width: 47.99rem) { .lab-ic-row > div { flex-basis: 100%; } }
+  /* Lab-only layout helpers (kept out of Tailwind so the production stylesheet is unchanged). */
+  .lab-ink-line { border-color: #342a57; }
+  .lab-top { align-content: start; }
+  @media (min-width: 64rem) { .lab-maze-plate { grid-column: 6 / span 7; } }
+</style>

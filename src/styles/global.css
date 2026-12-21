@@ -1,4 +1,11 @@
 @import 'tailwindcss';
+/* Never scan scratch output or build folders: a preview build there would add its classes to
+   production CSS. (Git-ignored paths are skipped too; these lines make it explicit.) */
+@source not '../../.tmp';
+@source not '../../dist';
+@source not '../../dist-preview';
+@source not '../../dist-thin';
+@source not '../../dist-full';
 @import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/instrument-sans';
 
@@ -38,6 +45,8 @@
 
   --radius-stage: 1.75rem;
   --radius-card: 1.125rem;
+  /* Photographs and drawings: a crisp, near-square corner (precision over softness). */
+  --radius-photo: 0.25rem;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -84,16 +93,51 @@
   .t-h2 { font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3.25rem); font-weight: 640; line-height: 1.05; }
   .t-h3 { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 620; letter-spacing: -0.015em; line-height: 1.15; }
   .t-lead { font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem); line-height: 1.5; }
+  /* Statement: a page's one-sentence description beside its title (approved design lab, 20 Dec 2026). */
+  .t-statement {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-size: clamp(1.3rem, 1.12rem + 0.62vw, 1.75rem);
+    font-weight: 440;
+    line-height: 1.22;
+    letter-spacing: -0.018em;
+    text-wrap: pretty;
+    max-width: 38ch;
+  }
 
-  /* Small uppercase label with an index, e.g. "01 — Attractions" */
-  .eyebrow {
-    @apply inline-flex items-center gap-3 text-[0.78rem] font-semibold tracking-[0.14em] uppercase;
+  /*
+   * Layout system (docs/DESIGN_SYSTEM.md → Grid). One grid for every page:
+   * 4 columns / 16px gutter below 640px, 8 / 20px to 1023px, 12 / 24px from 1024px,
+   * inside .wrap (max 1360px). Pages place blocks on column lines with col-span/col-start.
+   * Named edges: A = column 1, B = column 7 (half-way); the catalogue also uses column 4.
+   */
+  .grid-12 {
+    @apply grid grid-cols-4 gap-x-4 sm:grid-cols-8 sm:gap-x-5 lg:grid-cols-12 lg:gap-x-6;
+  }
+  /* One vertical rhythm: 80px between sections on small screens, 128px from 1024px. */
+  .section { @apply py-20 lg:py-32; }
+  .section-tight { @apply py-14 lg:py-20; }
+  /* Section head → content: 40px / 56px. */
+  .after-head { @apply mt-10 lg:mt-14; }
+
+  /*
+   * Meta label: names a section, a field or a group. Sentence case, quiet, tabular numerals.
+   * Replaces the indexed uppercase eyebrow ("01 — About"): numbers appear only where order is real.
+   */
+  .meta {
+    @apply text-[0.8125rem] leading-snug font-[560] text-muted;
     font-variant-numeric: tabular-nums;
   }
-  .eyebrow::before {
-    content: '';
-    @apply h-px w-8 bg-current opacity-50;
+  .on-dark .meta { @apply text-on-dark-muted; }
+  /* Legacy name, same role (kept so older markup renders consistently). */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[0.8125rem] leading-snug font-[560];
+    font-variant-numeric: tabular-nums;
   }
+
+  /* Hairline-separated definition rows (spec sheets, facts, stages). */
+  .rows > * + * { @apply border-t border-line; }
+  .on-dark .rows > * + * { @apply border-white/12; }
 
   /* Buttons */
   .btn {
@@ -137,10 +181,26 @@
   .prose-mf img { @apply rounded-[var(--radius-card)]; }
 
   /* Preview-only "needs confirmation" marker */
+  /* Reviewer mode (preview builds): review notes are hidden unless <html data-reviewer>. */
+  html:not([data-reviewer]) [data-review-note] { display: none !important; }
+  html[data-reviewer] .reviewer-toggle { font-size: 0; }
+  html[data-reviewer] .reviewer-toggle::after { content: 'Hide review notes'; font-size: 0.8rem; }
   .draft-flag {
     @apply inline-flex items-center gap-1.5 rounded-full border border-dashed border-amber-600/60 bg-amber-50 px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-wide text-amber-900 uppercase;
   }
 }
+
+/* Equal-height photo rows (PhotoRows.astro): width ∝ aspect ratio, so heights match exactly. */
+.photo-row-keep > .photo-cell { flex: var(--r) 1 0%; }
+@media (min-width: 640px) { [data-photo-row] > .photo-cell { flex: var(--r) 1 0%; } }
+@media (max-width: 639.98px) {
+  [data-photo-row]:not(.photo-row-keep) { width: 100% !important; }
+  /* Stacked on a phone, a tall portrait keeps its whole frame but never exceeds ~3/4 of the screen. */
+  [data-photo-row]:not(.photo-row-keep) [data-natural] img, [data-cap-mobile] [data-natural] img { max-height: 75svh; width: auto; }
+}
+
+/* Lightbox: natural-ratio photos fit the viewport without cropping. */
+[data-lb-stage] [data-natural] img { width: auto; max-width: 100%; max-height: calc(100dvh - 12rem); margin-inline: auto; }
 
 /* Reveal-on-scroll initial state is applied only once motion.ts confirms JS + motion are available. */
 html.motion-ok [data-reveal] { opacity: 0; transform: translateY(24px); }

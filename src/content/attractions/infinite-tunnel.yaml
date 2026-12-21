@@ -2,6 +2,8 @@ name: "Infinite Tunnel"
 slug: infinite-tunnel
 operationalStatus: active
 status: review
+presentation: entry
+illustrations: [facing-mirrors]
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "A tunnel of mirrors and light that appears to stretch on without end."
@@ -11,8 +13,7 @@ features: []
 variants: []
 suitableVenues: []
 media:
-  - "infinite-tunnel-still-1"
-  - "infinite-tunnel-still-2"
+  - "infinite-tunnel-photo"
 specifications: []
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17). Published as an \"update\" on the existing site; confirm it is an active product."

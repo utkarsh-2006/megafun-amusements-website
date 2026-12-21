@@ -13,8 +13,15 @@ interface Props {
   media: Media;
   poster?: ImageMetadata;
   posterAlt?: string;
+  /**
+   * 'feature' (Turnkey & Engineering): a larger poster with a bottom scrim, and a labelled play
+   * control ("Play film" and the film's title) at the lower left. Default: the centred play button.
+   */
+  variant?: 'default' | 'feature';
+  /** Feature: the label beside the play control. */
+  playLabel?: string;
 }
-const { media, poster } = Astro.props;
+const { media, poster, variant = 'default', playLabel = 'Play film' } = Astro.props;
 const ext = media.external!;
 const embed =
   ext.provider === 'youtube'
@@ -25,13 +32,35 @@ const title = media.caption ?? media.alt ?? 'Video';
 ---
 
 <div class="absolute inset-0 bg-ink-950" data-video data-embed={embed} data-title={title}>
-  {poster && <Image src={poster} alt="" widths={[640, 1280]} sizes="(min-width:1024px) 60vw, 100vw" class="absolute inset-0 size-full object-cover opacity-80" />}
-  <a href={watch} class="group absolute inset-0 flex items-center justify-center" data-video-play rel="noopener" target="_blank">
-    <span class="flex size-20 items-center justify-center rounded-full bg-white/95 text-ink-900 shadow-lift transition-transform duration-300 group-hover:scale-105">
-      <Play class="ml-1 size-8" aria-hidden="true" />
-    </span>
-    <span class="sr-only">Play video: {title}</span>
-  </a>
+  {
+    variant === 'feature' ? (
+      <>
+        {poster && <Image src={poster} alt="" widths={[640, 960, 1280].filter((w) => w <= poster.width)} sizes="(min-width:1280px) 64vw, 100vw" class="absolute inset-0 size-full object-cover" />}
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/20 to-transparent" aria-hidden="true" />
+        <a href={watch} class="group absolute inset-0 flex items-end p-5 sm:p-8" data-video-play rel="noopener" target="_blank">
+          <span class="flex items-center gap-4">
+            <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-ink-900 shadow-lift transition-transform duration-300 group-hover:scale-105 sm:size-16">
+              <Play class="ml-0.5 size-6 fill-current" aria-hidden="true" />
+            </span>
+            <span class="grid text-left text-white">
+              <span class="text-[1rem] font-semibold sm:text-[1.125rem]">{playLabel}</span>
+              <span class="text-[0.875rem] text-white/75">{title}</span>
+            </span>
+          </span>
+        </a>
+      </>
+    ) : (
+      <>
+        {poster && <Image src={poster} alt="" widths={[640, 1280]} sizes="(min-width:1024px) 60vw, 100vw" class="absolute inset-0 size-full object-cover opacity-80" />}
+        <a href={watch} class="group absolute inset-0 flex items-center justify-center" data-video-play rel="noopener" target="_blank">
+          <span class="flex size-20 items-center justify-center rounded-full bg-white/95 text-ink-900 shadow-lift transition-transform duration-300 group-hover:scale-105">
+            <Play class="ml-1 size-8" aria-hidden="true" />
+          </span>
+          <span class="sr-only">Play video: {title}</span>
+        </a>
+      </>
+    )
+  }
 </div>
 {media.textAlternative && <p class="sr-only">{media.textAlternative}</p>}
 

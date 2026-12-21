@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolve, ContentError } from '../src/lib/resolve.ts';
+import { resolve, attractionHref, ContentError } from '../src/lib/resolve.ts';
 import { NOW, daysAgo, img, cat, attr, venue, project, capability, credential, article, empty, thinLaunch } from './helpers.ts';
 
 const prod = { preview: false, now: NOW };
@@ -32,7 +32,8 @@ test('attraction detail gate: 2 stills, or 1 video + 1 still/poster', () => {
   c.media.push(img('s1'), img('s2'), img('poster'), { id: 'v', data: { ...img('v').data, kind: 'video', file: undefined, external: { provider: 'youtube', id: 'x' }, poster: 'poster', textAlternative: 't' } });
   c.attractions.push(attr('one-still', 'c', ['s1']), attr('two-stills', 'c', ['s1', 's2']), attr('video-poster', 'c', ['v']), attr('video-only-no-poster', 'c', []));
   const r = resolve(c, prod);
-  assert.deepEqual(r.attractions.map((a) => a.id).sort(), ['two-stills', 'video-poster']);
+  assert.deepEqual(r.attractions.filter((a) => a.hasPage).map((a) => a.id).sort(), ['two-stills', 'video-poster']);
+  assert.equal(r.attractions.length, 4, 'every offered product is listed, with or without a page');
 });
 
 test('pending, restricted and expired media never count in production', () => {
@@ -40,8 +41,8 @@ test('pending, restricted and expired media never count in production', () => {
   c.categories.push(cat('c'));
   c.media.push(img('ok'), img('pend', { rights: 'pending' }), img('restr', { rights: 'restricted' }), img('old', { expires: daysAgo(1) }));
   c.attractions.push(attr('a', 'c', ['ok', 'pend']), attr('b', 'c', ['ok', 'restr']), attr('d', 'c', ['ok', 'old']));
-  assert.equal(resolve(c, prod).attractions.length, 0);
-  assert.equal(resolve(c, { preview: true, now: NOW }).attractions.length, 1, 'preview accepts pending media only');
+  assert.equal(resolve(c, prod).attractions.filter((a) => a.hasPage).length, 0);
+  assert.equal(resolve(c, { preview: true, now: NOW }).attractions.filter((a) => a.hasPage).length, 1, 'preview accepts pending media only');
 });
 
 test('preview shows draft records flagged as drafts; production hides them', () => {
@@ -55,10 +56,9 @@ test('preview shows draft records flagged as drafts; production hides them', () 
 
 test('non-active attractions are excluded from category counts', () => {
   const c = thinLaunch();
-  c.attractions[2].data.operationalStatus = 'temporarily_unavailable';
+  for (const a of c.attractions) if (a.data.primaryCategory === c.attractions[0].data.primaryCategory) a.data.operationalStatus = 'temporarily_unavailable';
   const r = resolve(c, prod);
-  assert.equal(r.categories[0].hasPage, false, 'only 2 active → category becomes an index section');
-  assert.equal(r.attractions.length, 2);
+  assert.equal(r.categories.some((x) => x.id === c.attractions[0].data.primaryCategory && x.hasPage), false, 'no active product → no category page');
 });
 
 test('projects archive at 3 showcases; case study needs archive + 3 media + brief/scope/delivery', () => {
@@ -179,4 +179,144 @@ test('enquiry categories: visible classifications with at least one non-retired 
   c.categories.push(cat('a', { name: 'A', order: 2 }), cat('b', { name: 'B', order: 1 }), cat('empty', { name: 'Empty' }), cat('hidden', { status: 'review' }), cat('old'));
   c.attractions.push(attr('x', 'a', [], { status: 'review' }), attr('y', 'b', []), attr('z', 'hidden', []), attr('r', 'old', [], { operationalStatus: 'retired' }));
   assert.deepEqual(resolve(c, prod).enquiryCategories, [{ id: 'b', name: 'B' }, { id: 'a', name: 'A' }]);
+});
+
+test('self-hosted clips: short mp4 under video/ with a poster; anything else is rejected', () => {
+  const clip = (id: string, file: string, poster?: string) => ({ id, data: { ...img(id).data, kind: 'video' as const, file, poster, textAlternative: 't' } });
+  const ok = empty();
+  ok.categories.push(cat('c'));
+  ok.media.push(img('p'), img('s1'), clip('v', 'video/motion-trials.mp4', 'p'));
+  ok.attractions.push(attr('a', 'c', ['s1', 'v']));
+  assert.equal(resolve(ok, prod).attractions[0].videos.length, 1);
+  for (const [file, poster, pattern] of [
+    ['clips/x.mp4', 'p', /short clip at public\/media\/video/],
+    ['video/x.mov', 'p', /short clip at public\/media\/video/],
+    ['video/x.mp4', undefined, /needs a poster/],
+  ] as const) {
+    const c = empty();
+    c.media.push(img('p'), clip('v', file, poster));
+    assert.throws(() => resolve(c, prod), (e: Error) => e instanceof ContentError && pattern.test(e.message));
+  }
+});
+
+test('media category for unassigned photographs must be a known category', () => {
+  const c = empty();
+  c.media.push({ id: 'u', data: { ...img('u').data, category: 'nope' } });
+  assert.throws(() => resolve(c, prod), (e: Error) => e instanceof ContentError && /unknown categories "nope"/.test(e.message));
+});
+
+// ── Presentation model (Phase 1) ─────────────────────────────────────────────
+
+test('only a profile can have a page; an entry is listed without one', () => {
+  const c = empty();
+  c.categories.push(cat('c'));
+  c.media.push(img('s1'), img('s2'));
+  c.attractions.push(attr('p', 'c', ['s1', 's2']), attr('e', 'c', ['s1', 's2'], { presentation: 'entry' }));
+  const r = resolve(c, prod);
+  assert.equal(r.attractions.find((a) => a.id === 'p')!.hasPage, true);
+  assert.equal(r.attractions.find((a) => a.id === 'e')!.hasPage, false);
+  assert.equal(r.attractions.length, 2);
+  assert.equal(attractionHref(r.attractions.find((a) => a.id === 'e')!), '/attractions/category/c/#e', 'an entry links to its block on its category page');
+  assert.equal(attractionHref(r.attractions.find((a) => a.id === 'p')!), '/attractions/p/');
+});
+
+test('placeholders never count toward a page, even in preview', () => {
+  const c = empty();
+  c.categories.push(cat('c'));
+  c.media.push(img('real'), img('ph', { file: undefined, rights: 'pending' }));
+  c.attractions.push(attr('a', 'c', ['real', 'ph']));
+  const r = resolve(c, { preview: true, now: NOW });
+  const a = r.attractions[0];
+  assert.equal(a.stills.length, 2, 'the placeholder is still available to preview layouts');
+  assert.equal(a.photos.length, 1);
+  assert.equal(a.hasPage, false, 'one real photograph and a placeholder is not enough');
+});
+
+test('one photograph plus a registered illustration earns a page; an unregistered one does not', () => {
+  const c = empty();
+  c.categories.push(cat('c'));
+  c.media.push(img('s1'));
+  c.attractions.push(attr('drawn', 'c', ['s1'], { illustrations: ['drawn-art'] }), attr('planned', 'c', ['s1'], { illustrations: ['not-yet'] }));
+  const r = resolve(c, { ...prod, illustrations: ['drawn-art'] });
+  const drawn = r.attractions.find((a) => a.id === 'drawn')!;
+  assert.equal(drawn.hasPage, true);
+  assert.equal(drawn.drawing, 'drawn-art');
+  const planned = r.attractions.find((a) => a.id === 'planned')!;
+  assert.equal(planned.hasPage, false);
+  assert.equal(planned.drawing, undefined);
+});
+
+test('a held product is listed only in preview, flagged as a draft', () => {
+  const c = empty();
+  c.categories.push(cat('c'));
+  c.media.push(img('s1'), img('s2'));
+  c.attractions.push(attr('h', 'c', ['s1', 's2'], { presentation: 'held' }), attr('x', 'c', ['s1', 's2']));
+  assert.deepEqual(resolve(c, prod).attractions.map((a) => a.id), ['x']);
+  const p = resolve(c, { preview: true, now: NOW });
+  const h = p.attractions.find((a) => a.id === 'h')!;
+  assert.equal(h.draft, true);
+  assert.equal(h.hasPage, false, 'held never gets a page');
+});
+
+test('the page gate has no word count: a profile with short copy still qualifies (Phase 0 decision)', () => {
+  const c = empty();
+  c.categories.push(cat('c'));
+  c.media.push(img('s1'), img('s2'));
+  c.attractions.push(attr('terse', 'c', ['s1', 's2'], { summary: 'One line.', experience: [] }));
+  assert.equal(resolve(c, prod).attractions[0].hasPage, true);
+});
+
+test('unverified specifications never reach a page, in production or preview, whatever the status', () => {
+  for (const opts of [prod, { preview: true, now: NOW }]) {
+    const c = empty();
+    c.categories.push(cat('c'));
+    c.media.push(img('s1'), img('s2'));
+    c.attractions.push(
+      attr('spec', 'c', ['s1', 's2'], {
+        specifications: [
+          { label: 'Area', value: '600 sq ft', verified: false },
+          { label: 'Power', value: 'Below 1 kW', verified: true },
+        ],
+      }),
+    );
+    const out = resolve(c, opts).attractions.find((a) => a.id === 'spec')!;
+    assert.equal(out.hasPage, true);
+    assert.deepEqual(out.specifications.map((s) => s.label), ['Power']);
+    assert.equal(out.unverifiedSpecifications, 1);
+  }
+});
+
+test('unverified feature claims never reach a page; descriptive features and confirmed claims do', () => {
+  for (const opts of [prod, { preview: true, now: NOW }]) {
+    const c = empty();
+    c.categories.push(cat('c'));
+    c.media.push(img('s1'), img('s2'));
+    c.attractions.push(
+      attr('f', 'c', ['s1', 's2'], {
+        features: [
+          'Two seats',
+          { text: 'PLC-controlled show sequence', visitor: null, claims: [{ phrase: 'PLC', question: 'Q-HH3' }] },
+          { text: 'Motion seating base with three degrees of freedom', visitor: 'Motion seating base', claims: [{ phrase: 'three degrees of freedom', question: 'Q-MT2' }] },
+          { text: 'Electric motion base', verified: true, claims: [{ phrase: 'Electric', question: 'Q-EGG2' }] },
+        ],
+      }),
+    );
+    const out = resolve(c, opts).attractions.find((a) => a.id === 'f')!;
+    assert.deepEqual(out.features, ['Two seats', 'Motion seating base', 'Electric motion base']);
+    assert.deepEqual(out.withheld.map((w) => [w.original, w.shown ?? null]), [['PLC-controlled show sequence', null], ['Motion seating base with three degrees of freedom', 'Motion seating base']]);
+  }
+});
+
+test('updates: an optional publication time (IST) orders same-day updates and holds back later ones', () => {
+  const c = empty();
+  c.media.push(img('cov'));
+  const day = new Date('2026-11-16T00:00:00Z');
+  c.news.push(article('morning', day, 'cov', { time: '09:15' }), article('evening', day, 'cov', { time: '18:40' }), article('undated-time', day, 'cov'));
+  const r = resolve(c, prod);
+  assert.deepEqual(r.news.map((a) => a.id), ['evening', 'morning', 'undated-time']);
+  assert.equal(r.news[0].publishedAt.toISOString(), '2026-11-16T13:10:00.000Z', '18:40 IST is 13:10 UTC');
+  // NOW is 2026-11-17 00:00 UTC = 05:30 IST: an update timed 06:00 IST that day waits in production.
+  c.news.push(article('later-today', new Date('2026-11-17T00:00:00Z'), 'cov', { time: '06:00' }));
+  assert.equal(resolve(c, prod).news.some((a) => a.id === 'later-today'), false);
+  assert.equal(resolve(c, { preview: true, now: NOW }).news[0].id, 'later-today', 'preview shows it');
 });

@@ -2,11 +2,20 @@ name: "Infinite Hexagon"
 slug: infinite-hexagon
 operationalStatus: active
 status: review
+# Owner, 21 Dec 2026: removed from the customer-facing pages for now (record, history and media kept).
+presentation: held
 primaryCategory: illusion-experiences
 secondaryCategories: []
-summary: "A six-sided mirrored chamber that multiplies guests into endless rings."
+summary:
+  text: "A six-sided mirrored chamber that multiplies guests into endless rings."
+  visitor: "A six-sided mirror illusion that repeats into endless rings."
+  claims:
+    - { phrase: "mirrored chamber", question: "Q-IH1" }
 experience:
-  - "Six mirrored faces reflect each other so guests see themselves repeated in rings that recede into the distance."
+  - text: "Six mirrored faces reflect each other so guests see themselves repeated in rings that recede into the distance."
+    visitor: "Six mirrored faces reflect each other, repeating the view in rings that recede into the distance."
+    claims:
+      - { phrase: "guests see themselves", question: "Q-IH1" }
 features: []
 variants: []
 suitableVenues: []

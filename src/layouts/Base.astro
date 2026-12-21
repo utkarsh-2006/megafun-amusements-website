@@ -77,6 +77,29 @@ const ld = [org, ...(jsonLd ? [jsonLd].flat() : [])];
       })(document.documentElement);
     </script>
     {
+      /* Preview builds only: reviewer mode. Review notes (DraftFlag, withheld claims, drawing
+         conditions) are in the markup but hidden, so a preview reads as the visitor will see it.
+         ?review=1 shows them (remembered on this device), ?review=0 hides them again. */
+      previewMode && (
+        <script is:inline>
+          (function (d) {
+            try {
+              var q = new URLSearchParams(location.search).get('review');
+              if (q === '1') localStorage.setItem('mf-review', '1');
+              if (q === '0') localStorage.removeItem('mf-review');
+              if (localStorage.getItem('mf-review') === '1') {
+                d.setAttribute('data-reviewer', '');
+                document.addEventListener('DOMContentLoaded', function () {
+                  var a = document.querySelector('.reviewer-toggle');
+                  if (a) a.setAttribute('href', '?review=0');
+                });
+              }
+            } catch (e) {}
+          })(document.documentElement);
+        </script>
+      )
+    }
+    {
       analyticsEnabled && analytics.provider === 'plausible' && (
         <script is:inline defer data-domain={analytics.domain} src="https://plausible.io/js/script.tagged-events.js" />
       )
@@ -91,6 +114,7 @@ const ld = [org, ...(jsonLd ? [jsonLd].flat() : [])];
         <div class="relative z-[60] bg-amber-300 px-5 py-2 text-center text-[0.8rem] font-semibold text-amber-950" role="note">
           Preview build — includes draft content and placeholder media awaiting company approval. Not for publication.
           {usingFixtures && <span> · Fixture library: {contentRoot}</span>}
+          <a class="reviewer-toggle ml-2 underline underline-offset-2" href="?review=1">Show review notes</a>
         </div>
       )
     }

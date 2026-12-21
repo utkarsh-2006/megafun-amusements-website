@@ -1,0 +1,297 @@
+---
+/**
+ * DESIGN LAB — system sheet: the grid, type (current and proposed weights side by side, E4),
+ * colour roles, the drawing system and its authenticity classes, the shared components and
+ * the track ribbon at its fixed scales.
+ */
+import { ArrowRight } from '@lucide/astro';
+import LabLayout from '../LabLayout.astro';
+import Ribbon from '../../components/Ribbon.astro';
+import Artwork from '../../components/Artwork.astro';
+import FigureRow from '../components/FigureRow.astro';
+import Sheet from '../components/Sheet.astro';
+import Record from '../components/Record.astro';
+import { site } from '../../lib/content.ts';
+import { artwork } from '../../config/artwork.ts';
+import { screens } from '../data.ts';
+
+const r = await site();
+const m = (id: string) => r.media.get(id);
+const roles = [
+  { name: 'Display', cls: 't-display', current: 650, proposed: 470, sample: 'Our Attractions' },
+  { name: 'Heading 2', cls: 't-h2', current: 640, proposed: 480, sample: 'Seating and Room Layout' },
+  { name: 'Heading 3', cls: 't-h3', current: 620, proposed: 560, sample: 'Illusion Experiences' },
+];
+const swatches = [
+  { name: 'Paper', hex: '#f6f5fa', role: 'Page' },
+  { name: 'White', hex: '#ffffff', role: 'Sections, sheets' },
+  { name: 'Ink 900', hex: '#160f2b', role: 'The one dark stage' },
+  { name: 'Text', hex: '#150e29', role: 'Text, rules that open a group' },
+  { name: 'Muted', hex: '#595270', role: 'Supporting text, captions' },
+  { name: 'Line', hex: '#e3dfee', role: 'Hairlines inside a group' },
+  { name: 'Deep purple', hex: '#3f057b', role: 'Primary action' },
+  { name: 'Blue 700', hex: '#0a62c2', role: 'Links' },
+];
+const hues = [
+  { name: 'Blue', hex: '#1983f1', role: 'Geometry: screens, sightlines' },
+  { name: 'Magenta', hex: '#e332f1', role: 'Guests and their route' },
+  { name: 'Violet', hex: '#a352ed', role: 'Light and reflection' },
+];
+const classes = [
+  { tag: 'Drawn from photographs', rule: 'Outer form traced from the company’s photographs. No internals, no dimensions.' },
+  { tag: 'Principle diagram', rule: 'How an effect works. Illustrative proportions, not to scale. The principle must be company-stated.' },
+  { tag: 'Technical drawing', rule: 'Only from company drawings or verified dimensions. None exist yet, so none are shown.' },
+  { tag: 'Brand artwork', rule: 'The ribbon and venue concepts. Makes no product claim.' },
+];
+---
+
+<LabLayout title="System sheet" current="">
+  <section class="border-b border-line" aria-labelledby="h-system">
+    <div class="wrap pt-12 pb-14 lg:pt-20 lg:pb-20">
+      <div class="grid-12 gap-y-6 lg:items-end">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <p class="meta">Internal · not website content</p>
+          <h1 id="h-system" class="t-display mt-4 max-w-[12ch]">Design system sheet</h1>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pb-2">
+          <p class="lab-statement">For the team: how the pages are built. The headings on this sheet name design decisions; they are not website copy.</p>
+          <p class="mt-4 max-w-[52ch] text-muted">Principle: each product is shown with a photograph, a drawing that explains it, and only the facts the company has confirmed. Customer-facing pages use plain headings that say what Mega Fun makes and does.</p>
+        </div>
+      </div>
+      <ol class="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-photo)] border border-line bg-line sm:grid-cols-3 lg:mt-20 lg:grid-cols-6">
+        {screens.map((s, i) => (
+          <li class="bg-white">
+            <a href={`/design-lab/${s.slug ? s.slug + '/' : ''}`} class="flex h-full min-h-20 flex-col justify-between gap-3 p-4 hover:bg-mist">
+              <span class="meta">Screen {i}</span>
+              <span class="font-semibold">{s.label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Grid -->
+  <section class="wrap section" aria-labelledby="h-grid">
+    <div class="grid-12 gap-y-5">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+        <p class="meta">Grid</p>
+        <h2 id="h-grid" class="t-h2 mt-4">Three edges, one gutter</h2>
+      </div>
+      <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">
+        <p class="max-w-[52ch] text-muted">Twelve columns inside a 1360 px frame; 24 px gutters on desktop, 20 on tablet, 16 on phones. Every block starts on edge A (column 1), B (column 7) or C (column 4, after a three-column rail) and ends on column 6 or 12. The same gutter separates figures in every image group. Press G to lay the grid over any screen.</p>
+      </div>
+    </div>
+    <div class="after-head grid-12" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) => (
+        <div class:list={['relative h-28 rounded-[2px] bg-brand-magenta/[0.07] ring-1 ring-brand-magenta/30 ring-inset', i >= 4 && i < 8 && 'hidden sm:block', i >= 8 && 'hidden lg:block']}>
+          <span class="absolute bottom-2 left-2 text-[0.6875rem] font-semibold text-muted tabular-nums">{i + 1}</span>
+          {[0, 3, 6].includes(i) && <span class="absolute top-2 left-2 rounded-[2px] bg-white px-1.5 text-[0.6875rem] font-bold text-[#a21caf]">{({ 0: 'A', 3: 'C', 6: 'B' } as Record<number, string>)[i]}</span>}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Type (E4: current and proposed weights side by side) -->
+  <section class="border-t border-line bg-white" aria-labelledby="h-type">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-5">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta">Typography</p>
+          <h2 id="h-type" class="t-h2 mt-4">Weights, compared</h2>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">
+          <p class="max-w-[52ch] text-muted">Bricolage Grotesque and Instrument Sans stay. Left: the weights the site uses today. Right: lighter display weights proposed for a calmer, more considered tone. The hero keeps its approved weight. Nothing global has changed; press W to preview the proposal on any screen.</p>
+        </div>
+      </div>
+      <div class="after-head grid-12 gap-y-12">
+        {['Current', 'Proposed'].map((col, ci) => (
+          <div class:list={['col-span-4 sm:col-span-8 lg:col-span-6', ci === 1 && 'lg:col-start-7']}>
+            <p class="meta border-b border-text pb-3">{col}</p>
+            <div class="divide-y divide-line">
+              {roles.map((t) => (
+                <div class="py-6">
+                  <p class="lab-caption mb-3">{t.name} · weight {ci === 0 ? t.current : t.proposed}</p>
+                  <p class={t.cls} style={`font-weight:${ci === 0 ? t.current : t.proposed}`}>{t.sample}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="mt-16 grid-12 gap-y-10 lg:mt-24">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <p class="lab-caption mb-3">Statement · Bricolage 440 · about 34 characters a line · new role</p>
+          <p class="lab-statement">Two single-seat egg capsules on one shared motion base, each guest in a VR headset.</p>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7">
+          <p class="lab-caption mb-3">Body · Instrument Sans 17/27 · at most 68 characters a line</p>
+          <p class="max-w-[60ch]">Guests watch a 3D film through polarised glasses while the seating base moves in time with the action.</p>
+          <p class="lab-caption mt-8 mb-2">Meta and captions · Instrument Sans, tabular numerals, no monospace (E5)</p>
+          <p class="meta">Immersive Theatre Systems</p>
+          <p class="lab-caption mt-2"><b>Fig. 9</b> · Seating plan · Drawn from photographs · draft for review, not a verified drawing</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Colour -->
+  <section class="wrap section" aria-labelledby="h-colour">
+    <div class="grid-12 gap-y-5">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+        <p class="meta">Colour</p>
+        <h2 id="h-colour" class="t-h2 mt-4">Colour means one thing</h2>
+      </div>
+      <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">Paper and ink for nearly everything. In drawings, each brand hue has one meaning, so a reader learns it once. The three-colour gradient belongs to the track ribbon alone.</p>
+    </div>
+    <div class="after-head grid-12 gap-y-10">
+      <ul class="col-span-4 grid grid-cols-2 gap-x-4 gap-y-6 sm:col-span-8 sm:grid-cols-4 lg:col-span-8">
+        {swatches.map((s) => (
+          <li>
+            <span class="block h-16 rounded-[var(--radius-photo)] ring-1 ring-line ring-inset" style={`background:${s.hex}`} />
+            <p class="mt-2 text-[0.9375rem] font-semibold">{s.name}</p>
+            <p class="lab-caption">{s.role} · {s.hex}</p>
+          </li>
+        ))}
+      </ul>
+      <ul class="col-span-4 grid gap-y-6 sm:col-span-8 sm:grid-cols-3 sm:gap-x-4 lg:col-span-4 lg:col-start-9 lg:grid-cols-1">
+        {hues.map((h) => (
+          <li class="border-t border-text pt-3">
+            <span class="block h-[3px] w-12" style={`background:${h.hex}`} />
+            <p class="mt-3 text-[0.9375rem] font-semibold">{h.name}</p>
+            <p class="lab-caption">{h.role}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Drawing system -->
+  <section class="border-t border-line bg-white" aria-labelledby="h-drawings">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-5">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta">Drawings</p>
+          <h2 id="h-drawings" class="t-h2 mt-4">Every drawing says what it is</h2>
+        </div>
+        <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">Three line weights that never scale, one meaning per hue, a key under the drawing and a class in every caption. A conceptual diagram is never presented as a technical drawing.</p>
+      </div>
+      <div class="after-head grid-12 gap-y-12">
+        <dl class="col-span-4 border-t border-text sm:col-span-8 lg:col-span-5">
+          {classes.map((c) => (
+            <div class="grid gap-2 border-b border-line py-4 sm:grid-cols-[13rem_1fr] sm:gap-4">
+              <dt><span class="relative inline-block"><span class="lab-tag" style="position:static">{c.tag}</span></span></dt>
+              <dd class="text-[0.9375rem] text-muted">{c.rule}</dd>
+            </div>
+          ))}
+        </dl>
+        <Sheet
+          class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7"
+          fig="Example"
+          title="Mirror maze, typical arrangement"
+          cls="Principle diagram"
+          name="mirror-maze-typical"
+          label="Draft plan of a typical mirror maze on a triangular grid."
+          draft
+          ratio={1.6}
+          keyItems={[{ color: 'magenta', label: 'Guest route' }, { color: 'grey', dashed: true, label: 'Reflected corridors' }]}
+          note="Line weights: 2.6 px mirror panels, 1.4 px secondary lines, 1 px grid. Arch frames as filled squares at the grid points."
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Components -->
+  <section class="wrap section" aria-labelledby="h-components">
+    <div class="grid-12 gap-y-5">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+        <p class="meta">Components</p>
+        <h2 id="h-components" class="t-h2 mt-4">One language on every page</h2>
+      </div>
+      <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">Catalogue entries come in three kinds and always say which they are. Figures share one row height; photographs are never cropped, and drawings are framed to close the row.</p>
+    </div>
+    <div class="after-head">
+      <p class="meta mb-4">Catalogue entries: photograph, drawing, text</p>
+      <div class="grid-12 gap-y-10">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-9">
+          <FigureRow
+            basis={940}
+            cells={[
+              { kind: 'photo', media: m('mirror-maze-green'), tag: 'Photograph', title: 'Mirror Maze', caption: 'A walk-through maze where mirrors multiply every path.', pending: ['Q-ID1'] },
+              { kind: 'drawing', name: 'ames-room', label: 'Draft Ames Room principle diagram.', ratio: 1.15, tag: 'Draft drawing', draft: true, title: 'Ames Room', caption: 'Principle diagram, not a photograph.', pending: ['Q-AR1'] },
+            ]}
+          />
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+          <div class="border-t border-text">
+            <div class="border-b border-line py-5">
+              <p class="text-[1.125rem] font-semibold">The Walk VR</p>
+              <p class="mt-1 text-muted">A virtual-reality challenge: walk a narrow plank high above a city skyline.</p>
+              <p class="mt-2 flex flex-wrap items-center gap-1.5"><span class="lab-caption">Text entry</span><span class="lab-pending">Pending · Q-WV1</span></p>
+              <a href="#" class="link mt-3 inline-flex items-center gap-1.5 text-[0.9375rem]">Enquire <ArrowRight class="size-4" aria-hidden="true" /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-16 grid-12 gap-y-12 lg:mt-24">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-3">
+          <p class="meta mb-4">Record</p>
+          <Record
+            rows={[
+              { label: 'Seats', value: 'Two: one per capsule', source: 'From the photographs' },
+              { label: 'Motion', value: 'Electric motion base', source: 'Source: company website', pending: ['Q-EGG2'] },
+            ]}
+          />
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-4 lg:col-start-5">
+          <p class="meta mb-4">Sheet awaiting information</p>
+          <Sheet fig="Fig. 10" title="Motion base movements" cls="Principle diagram" ratio={1.4} blocked="Awaiting which three movements (Q-MT2)." />
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-4 lg:col-start-9">
+          <p class="meta mb-4">Buttons and links</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#" class="btn btn-primary">Discuss a Project <ArrowRight class="arrow" aria-hidden="true" /></a>
+            <a href="#" class="btn btn-outline">Enquire about Ames Room</a>
+          </div>
+          <a href="#" class="link mt-6 inline-flex items-center gap-2">Browse all attractions <ArrowRight class="size-4" aria-hidden="true" /></a>
+          <p class="mt-6 flex flex-wrap gap-1.5"><span class="lab-pending">Pending · Q-MT1</span><span class="lab-pending">Draft wording</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The ribbon at its fixed scales (the Kortrijk lesson) -->
+  <section class="border-t border-line bg-white" aria-labelledby="h-ribbon">
+    <div class="wrap section">
+      <div class="grid-12 gap-y-5">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta">Brand device</p>
+          <h2 id="h-ribbon" class="t-h2 mt-4">The ribbon, at five scales only</h2>
+        </div>
+        <p class="col-span-4 max-w-[52ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">The track ribbon is the one motif. It appears in these roles and nowhere else: never as a background or on a card.</p>
+      </div>
+      <ul class="after-head grid-12 gap-y-10">
+        <li class="col-span-4 sm:col-span-4 lg:col-span-4">
+          <div class="stage on-dark flex aspect-[3/2] items-center overflow-hidden !rounded-[var(--radius-photo)] p-4"><Ribbon width={18} class="w-full text-white" id="sys-hero" /></div>
+          <p class="lab-caption mt-3"><b>Hero</b> · the full sweep, drawn once on Home</p>
+        </li>
+        <li class="col-span-4 sm:col-span-4 lg:col-span-4">
+          <div class="lab-sheet flex aspect-[3/2] items-center p-4"><Artwork name={artwork.ribbonConstruction.name} label={artwork.ribbonConstruction.label} /></div>
+          <p class="lab-caption mt-3"><b>Construction</b> · anchors and handles, Turnkey header</p>
+        </li>
+        <li class="col-span-4 sm:col-span-8 lg:col-span-4">
+          <div class="lab-sheet flex aspect-[3/2] items-center p-4"><Artwork name={artwork.venuePlan.name} label={artwork.venuePlan.label} /></div>
+          <p class="lab-caption mt-3"><b>Route</b> · the guest route in plans takes the ribbon’s dashed rail</p>
+        </li>
+        <li class="col-span-4 sm:col-span-4 lg:col-span-4">
+          <div class="stage on-dark flex aspect-[3/1] items-center !rounded-[var(--radius-photo)] px-6"><Ribbon width={10} class="h-10 w-40 text-white" id="sys-rule" /></div>
+          <p class="lab-caption mt-3"><b>Rule</b> · a short segment opening a dark stage section</p>
+        </li>
+        <li class="col-span-4 sm:col-span-4 lg:col-span-4">
+          <div class="lab-sheet flex aspect-[3/1] items-center px-6"><img src="/favicon.png" alt="" width="48" height="48" class="size-12" /></div>
+          <p class="lab-caption mt-3"><b>Mark</b> · the swirl alone: favicon and 404</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+</LabLayout>

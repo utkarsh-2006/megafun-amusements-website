@@ -7,6 +7,7 @@
  * where src/lib/content.ts passes collection entries in.
  */
 import { gates as defaultGates, type Gates } from '../config/gates.ts';
+import { shown as visibleText, shownList, withheldOf, withheldList, type ClaimText, type ClaimRef, type Withheld } from './claims.ts';
 
 type Editorial = 'draft' | 'review' | 'published' | 'archived';
 type Model = 'in_house' | 'partner' | 'external';
@@ -20,9 +21,11 @@ export interface MediaData {
   kind: 'image' | 'video' | 'document';
   file?: string;
   external?: { provider: 'youtube' | 'vimeo'; id: string };
-  alt: string;
+  /** `promotional` artwork is never presented as a photograph (see content.config.ts). */
+  nature?: 'photograph' | 'promotional';
+  alt: ClaimText;
   decorative: boolean;
-  caption?: string;
+  caption?: ClaimText;
   credit?: string;
   source?: string;
   rights: 'pending' | 'approved' | 'restricted' | 'expired';
@@ -30,16 +33,17 @@ export interface MediaData {
   expires?: Date;
   poster?: string;
   captionsAvailable: boolean;
-  textAlternative?: string;
+  textAlternative?: ClaimText;
   awaiting?: string;
   gallery: boolean;
   galleryOrder: number;
+  category?: string;
 }
 export interface CategoryData {
   name: string;
   slug: string;
-  summary: string;
-  description: string;
+  summary: ClaimText;
+  description: ClaimText;
   order: number;
   status: Editorial;
   seo: Seo;
@@ -51,16 +55,25 @@ export interface AttractionData {
   status: Editorial;
   primaryCategory: string;
   secondaryCategories: string[];
-  summary: string;
-  experience: string[];
-  features: string[];
-  variants: { name: string; description?: string }[];
+  summary: ClaimText;
+  experience: ClaimText[];
+  /** Descriptive strings, or claim objects (src/lib/claims.ts). */
+  features: ClaimText[];
+  variants: { name: string; description?: string; verified?: boolean; claims?: ClaimRef[] }[];
   suitableVenues: string[];
   media: string[];
-  specifications: { label: string; value: string; verified: boolean }[];
+  specifications: { label: string; value: string; verified: boolean; question?: string }[];
   related: string[];
   successor?: string;
   keepRetiredPage: boolean;
+  /**
+   * How the catalogue presents it (owner-approved per product; docs/ATTRACTION_CONTENT_BRIEF.md):
+   * `profile` earns a detail page when the page gate passes; `entry` is listed with an enquire
+   * action and never gets a page; `held` is shown only in preview until the company confirms it.
+   */
+  presentation: 'profile' | 'entry' | 'held';
+  /** Registered artwork name (src/config/artwork.ts) that explains this product, if any. */
+  illustrations?: string[];
   seo: Seo;
 }
 export interface VenueData {
@@ -100,6 +113,8 @@ export interface CapabilityData {
   kind: 'delivery_stage' | 'technical' | 'facility' | 'service';
   deliveryModel: Model;
   deliveryModelConfirmed: boolean;
+  verified?: boolean;
+  claims?: ClaimRef[];
   description: string;
   evidence: string[];
   order: number;
@@ -120,6 +135,8 @@ export interface CredentialData {
 export interface NewsData {
   title: string;
   date: Date;
+  /** Publication time "HH:MM", India Standard Time (UTC+05:30). */
+  time?: string;
   summary: string;
   type?: string;
   cover: string;
@@ -148,24 +165,63 @@ export interface Options {
   gates?: Gates;
   /** Company capability-profile media ID, if any. */
   capabilityProfileId?: string | null;
+  /** Artwork names that exist (src/config/artwork.ts). An unregistered illustration never counts. */
+  illustrations?: string[];
 }
 
 /** A usable media item. `placeholder` is true when no file/host exists yet (preview only). */
-export interface Media extends MediaData {
+export interface Media extends Omit<MediaData, 'alt' | 'caption' | 'textAlternative'> {
+  /** Visitor text only (claim gate); originals and open claims in `withheld`. */
+  alt: string;
+  caption?: string;
+  textAlternative?: string;
+  withheld: Withheld[];
   id: string;
   draft: boolean;
   placeholder: boolean;
 }
 type Out<T> = T & { id: string; draft: boolean };
 
-export type Attraction = Out<AttractionData> & {
+export type Attraction = Out<Omit<AttractionData, 'summary' | 'experience' | 'features' | 'variants'>> & {
+  /**
+   * Visitor copy only (claim gate, every build): summary, paragraphs and features rewritten from
+   * verified facts or withheld; variants with open claims dropped. Originals stay in the record.
+   */
+  summary: string;
+  experience: string[];
+  features: string[];
+  variants: { name: string; description?: string }[];
+  /** Everything rewritten or withheld on this product, for reviewer mode (with questions). */
+  withheld: Withheld[];
   stills: Media[];
   videos: Media[];
-  /** Has a detail page. */
+  /** Listed in the catalogue (visible and operational). */
   publishable: boolean;
+  /** Has a detail page at /attractions/{slug}/ (presentation `profile` and the page gate passes). */
+  hasPage: boolean;
+  /**
+   * Where links to this product lead (owner, 21 Dec 2026): its own page (`page`); otherwise its
+   * block on its category page (`category`, `/attractions/category/{c}/#{slug}`); otherwise its
+   * catalogue entry (`catalogue`). Use `attractionHref()`; never build product URLs by hand.
+   */
+  destination: 'page' | 'category' | 'catalogue';
+  href: string;
+  /** Photographs with a real file (placeholders and promotional artwork excluded): the ones that count, shown as photographs. */
+  photos: Media[];
+  /** Promotional artwork supplied by the company (never counted or shown as a photograph). */
+  promotional: Media[];
+  /** The first registered drawing (the catalogue visual), and every registered drawing in order. */
+  drawing?: string;
+  drawings: string[];
+  /**
+   * Field-level gate (owner, 21 Dec 2026): `specifications` holds only confirmed values
+   * (`verified: true`), in every build mode, so no page can show an unconfirmed figure whatever
+   * the record's status. Unconfirmed values stay in the record for internal review; this counts them.
+   */
+  unverifiedSpecifications: number;
   retired: boolean;
 };
-export type Category = Out<CategoryData> & { attractions: Attraction[]; secondary: Attraction[]; hasPage: boolean };
+export type Category = Out<Omit<CategoryData, 'summary' | 'description'>> & { summary: string; description: string; withheld: Withheld[]; attractions: Attraction[]; secondary: Attraction[]; hasPage: boolean };
 export type Venue = Out<VenueData> & {
   attractions: Attraction[];
   projects: Project[];
@@ -175,7 +231,8 @@ export type Venue = Out<VenueData> & {
 export type Project = Out<ProjectData> & { mediaItems: Media[]; categories: string[]; hasPage: boolean };
 export type Capability = Out<CapabilityData> & { evidenceItems: Media[] };
 export type Credential = Out<CredentialData>;
-export type Article = Out<NewsData> & { coverItem: Media; mediaItems: Media[] };
+/** `publishedAt`: the date plus `time` (IST), or the date at midnight UTC when no time is given. */
+export type Article = Out<NewsData> & { coverItem: Media; mediaItems: Media[]; publishedAt: Date };
 
 export interface NavItem {
   label: string;
@@ -280,7 +337,10 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
   }
   for (const { id, data: m } of raw.media) {
     ref(`media "${id}"`, 'media', [m.poster]);
-    if (m.kind === 'video' && m.file) errors.push(`media "${id}": videos must use an external host, not a repository file`);
+    if (m.kind === 'video' && m.file && !/^video\/[a-z0-9-]+\.mp4$/.test(m.file))
+      errors.push(`media "${id}": a self-hosted video must be a short clip at public/media/video/<name>.mp4 (file: video/<name>.mp4)`);
+    if (m.kind === 'video' && m.file && !m.poster) errors.push(`media "${id}": a self-hosted video needs a poster image`);
+    if (m.category) ref(`media "${id}"`, 'categories', [m.category]);
     if (m.rights === 'approved' && !m.file && !m.external) errors.push(`media "${id}" is approved but has no file or external reference`);
   }
   if (errors.length) throw new ContentError('Content validation failed:\n  - ' + errors.join('\n  - '));
@@ -291,7 +351,16 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
     const expired = m.rights === 'expired' || (m.expires && m.expires.getTime() <= now.getTime());
     const ok = !expired && (m.rights === 'approved' || (preview && m.rights === 'pending'));
     if (!ok) continue;
-    media.set(id, { ...m, id, draft: m.rights !== 'approved', placeholder: !m.file && !m.external });
+    media.set(id, {
+      ...m,
+      id,
+      alt: visibleText(m.alt) ?? '',
+      caption: visibleText(m.caption),
+      textAlternative: visibleText(m.textAlternative),
+      withheld: [...withheldOf(`Media ${id} · caption`, m.caption), ...withheldOf(`Media ${id} · alt text`, m.alt), ...withheldOf(`Media ${id} · description`, m.textAlternative)],
+      draft: m.rights !== 'approved',
+      placeholder: !m.file && !m.external,
+    });
   }
   const pick = (ids: string[], owner: string, ownerVisible: boolean) =>
     ids.flatMap((id) => {
@@ -301,20 +370,48 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
     });
 
   // ── Attractions ─────────────────────────────────────────────────────────────
+  const registered = new Set(opts.illustrations ?? []);
   const attractions: Attraction[] = raw.attractions.map(({ id, data: a }) => {
     const shown = visible(a.status);
     const items = pick(a.media, `attraction "${id}"`, shown);
     const stills = items.filter((m) => m.kind === 'image');
     const videos = items.filter((m) => m.kind === 'video');
-    const posters = videos.filter((v) => v.poster && media.get(v.poster)?.kind === 'image');
+    // Placeholders (no file yet) are shown in preview but never count toward a page.
+    const photos = stills.filter((m) => !m.placeholder && m.nature !== 'promotional');
+    const promotional = stills.filter((m) => !m.placeholder && m.nature === 'promotional');
+    const realVideos = videos.filter((m) => !m.placeholder);
+    const posters = realVideos.filter((v) => v.poster && !!media.get(v.poster) && !media.get(v.poster)!.placeholder);
+    const drawings = (a.illustrations ?? []).filter((n) => registered.has(n));
+    const drawing = drawings[0];
     const mediaOk =
-      stills.length >= g.attraction.minStills ||
-      (videos.length >= g.attraction.minVideos && stills.length + posters.length >= g.attraction.minStillsWithVideo);
+      photos.length >= g.attraction.minStills ||
+      (photos.length >= g.attraction.minStillsWithDrawing && !!drawing) ||
+      (realVideos.length >= g.attraction.minVideos && photos.length + posters.length >= g.attraction.minStillsWithVideo);
     const retired = a.operationalStatus === 'retired';
     const opOk = a.operationalStatus === 'active' || (retired && a.keepRetiredPage);
-    const publishable = shown && opOk && mediaOk;
-    if (shown && opOk && !mediaOk) warnings.push(`attraction "${id}" has no page: needs ${g.attraction.minStills} approved stills or an approved video + still`);
-    return { ...a, id, draft: isDraft(a.status) || items.some((m) => m.draft), stills, videos, publishable, retired };
+    const held = a.presentation === 'held';
+    const publishable = shown && opOk && (!held || preview);
+    const hasPage = publishable && a.presentation === 'profile' && mediaOk;
+    if (publishable && a.presentation === 'profile' && !mediaOk)
+      warnings.push(`attraction "${id}" is listed without a page: a profile needs ${g.attraction.minStills} approved photographs, or one plus a registered illustration`);
+    return { ...a, id, draft: isDraft(a.status) || held || items.some((m) => m.draft), stills, videos, photos, promotional, drawing, drawings, publishable, hasPage, retired,
+      destination: hasPage ? ('page' as const) : ('catalogue' as const),
+      href: hasPage ? `/attractions/${a.slug}/` : `/attractions/#${a.slug}`,
+      summary: visibleText(a.summary) ?? '',
+      experience: shownList(a.experience),
+      features: shownList(a.features),
+      variants: a.variants.filter((v) => !v.claims?.length || v.verified === true).map(({ name, description }) => ({ name, description })),
+      specifications: a.specifications.filter((s) => s.verified === true),
+      unverifiedSpecifications: a.specifications.filter((s) => s.verified !== true).length,
+      withheld: [
+        ...withheldOf('Summary', a.summary),
+        ...withheldList('Guest experience', a.experience),
+        ...a.features.flatMap((f) => withheldOf('Feature', f)),
+        ...a.variants.filter((v) => v.claims?.length && v.verified !== true).map((v) => ({ field: 'Format', original: v.name, claims: v.claims! })),
+        ...a.specifications
+          .filter((s) => s.verified !== true)
+          .map((s) => ({ field: `Specification: ${s.label}`, original: s.value, claims: [{ phrase: s.value, question: s.question ?? 'unverified specification' }] })),
+      ] };
   });
   const live = attractions.filter((a) => a.publishable);
   const active = live.filter((a) => a.operationalStatus === 'active');
@@ -327,11 +424,29 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
     .map(({ id, data: c }) => {
       const members = active.filter((a) => a.primaryCategory === id).sort(byName);
       const secondary = active.filter((a) => a.secondaryCategories.includes(id)).sort(byName);
-      return { ...c, id, draft: isDraft(c.status), attractions: members, secondary, hasPage: members.length >= g.category.minAttractions };
+      // Held products (preview only) never count toward the category page gate.
+      const offered = members.filter((a) => a.presentation !== 'held').length;
+      return {
+        ...c,
+        id,
+        summary: visibleText(c.summary) ?? '',
+        description: visibleText(c.description) ?? '',
+        withheld: [...withheldOf('Category summary', c.summary), ...withheldOf('Category description', c.description)],
+        draft: isDraft(c.status),
+        attractions: members,
+        secondary,
+        hasPage: offered >= g.category.minAttractions,
+      };
     })
     .filter((c) => c.attractions.length > 0)
     .sort((x, y) => x.order - y.order || byName(x, y));
   const categoryById = new Map(categories.map((c) => [c.id, c]));
+  // Destinations: a product without its own page leads to its block on its category page.
+  for (const a of attractions) {
+    if (a.hasPage) continue;
+    const c = categoryById.get(a.primaryCategory);
+    if (c?.hasPage) Object.assign(a, { destination: 'category', href: `/attractions/category/${c.slug}/#${a.slug}` });
+  }
   // Live attractions whose primary category record is hidden would be orphaned on the index.
   for (const a of active) if (!categoryById.has(a.primaryCategory)) warnings.push(`attraction "${a.id}": primary category "${a.primaryCategory}" is not published`);
 
@@ -408,8 +523,9 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
   const credentialsLive = credentials.length >= g.credentials.minCurrent;
 
   // ── News ────────────────────────────────────────────────────────────────────
+  const publishedAt = (n: NewsData) => (n.time ? new Date(`${n.date.toISOString().slice(0, 10)}T${n.time}:00+05:30`) : n.date);
   const news: Article[] = raw.news
-    .filter(({ data: n }) => visible(n.status) && (preview || n.date.getTime() <= now.getTime()))
+    .filter(({ data: n }) => visible(n.status) && (preview || publishedAt(n).getTime() <= now.getTime()))
     .flatMap(({ id, data: n }) => {
       const coverItem = media.get(n.cover);
       if (!coverItem || coverItem.kind !== 'image') {
@@ -417,9 +533,9 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
         return [];
       }
       const mediaItems = pick(n.media, `article "${id}"`, true);
-      return [{ ...n, id, draft: isDraft(n.status) || coverItem.draft, coverItem, mediaItems }];
+      return [{ ...n, id, draft: isDraft(n.status) || coverItem.draft, coverItem, mediaItems, publishedAt: publishedAt(n) }];
     })
-    .sort((x, y) => y.date.getTime() - x.date.getTime());
+    .sort((x, y) => y.publishedAt.getTime() - x.publishedAt.getTime());
   const newsLive = news.length >= g.newsIndex.minArticles;
   const age = (a: Article) => (now.getTime() - a.date.getTime()) / DAY;
   const recent = news.filter((a) => age(a) <= g.homeNews.windowDays);
@@ -477,4 +593,9 @@ export function relatedAttractions(r: Resolved, a: Attraction, max = 3): Attract
   const out = a.related.map((id) => r.attractionById.get(id)).filter((x): x is Attraction => !!x && x.operationalStatus === 'active');
   for (const b of r.categoryById.get(a.primaryCategory)?.attractions ?? []) if (out.length < max && b.id !== a.id && !out.includes(b)) out.push(b);
   return out.slice(0, max);
+}
+
+/** URL of an attraction: its page, its block on its category page, or its catalogue entry. */
+export function attractionHref(a: Pick<Attraction, 'href'>): string {
+  return a.href;
 }

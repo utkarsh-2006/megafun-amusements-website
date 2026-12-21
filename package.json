@@ -15,10 +15,11 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test --experimental-strip-types \"tests/**/*.test.ts\"",
-    "verify": "npm run check && npm test && npm run build && npm run check:redirects",
+    "verify": "npm run check && npm run build && npm run check:redirects && npm run check:claims && npm test",
     "wasm-fallback": "npm i --no-save --force @astrojs/compiler-binding-wasm32-wasi@0.5.3 @bruits/satteri-wasm32-wasi@0.11.7",
     "fixtures": "node scripts/make-fixtures.mjs",
-    "check:redirects": "node scripts/check-redirects.mjs"
+    "check:redirects": "node scripts/check-redirects.mjs",
+    "check:claims": "node scripts/with-env.mjs SITE_MODE=preview -- astro build --outDir .tmp/claims-preview && node --experimental-strip-types scripts/check-claims.mjs --production dist --preview .tmp/claims-preview"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

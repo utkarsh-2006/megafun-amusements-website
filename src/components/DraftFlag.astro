@@ -1,5 +1,9 @@
 ---
-/** Preview-only marker for content that is not yet approved. Renders nothing in production. */
+/**
+ * Review note for content that is not yet approved or confirmed. Renders nothing in production;
+ * in preview builds it is hidden unless reviewer mode is on (?review=1, see Base.astro), so the
+ * visual interface never shows the review workflow to someone reading the page as a visitor.
+ */
 import { previewMode } from '../config/build.ts';
 interface Props {
   label?: string;
@@ -9,4 +13,4 @@ interface Props {
 const { label = 'Needs confirmation', when = true, class: cls = '' } = Astro.props;
 ---
 
-{previewMode && when && <span class:list={['draft-flag align-middle', cls]}>{label}</span>}
+{previewMode && when && <span class:list={['draft-flag align-middle', cls]} data-review-note>{label}</span>}

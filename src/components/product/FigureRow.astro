@@ -1,0 +1,67 @@
+---
+/**
+ * One row of figures at equal height (the approved design lab's FigureRow): photographs at their
+ * natural proportions, never cropped, and drawings in a box of their own ratio, each cell as wide
+ * as its ratio requires (flex-grow = ratio, basis 0). On phones the cells stack.
+ * Photographs open in the page's lightbox. The row's caption (one line of "Fig. n · …") is
+ * written by the page, after the row.
+ */
+import Photo from '../Photo.astro';
+import Drawing from '../Drawing.astro';
+import { ratioOf } from '../../lib/media-layout.ts';
+import { artworkByName } from '../../config/artwork.ts';
+import type { Media } from '../../lib/resolve.ts';
+
+const svgs = import.meta.glob<string>('../../assets/artwork/*.svg', { query: '?raw', import: 'default', eager: true });
+export type FigureCell = { kind: 'photo'; media: Media; caption?: string } | { kind: 'drawing'; name: string };
+
+interface Props {
+  cells: FigureCell[];
+  /** Desktop width of the row in px (responsive image sizes). */
+  basis?: number;
+  eagerFirst?: boolean;
+  gallery?: string;
+  /** Sum of ratios that fills the width; a shorter row keeps that height and starts at the left edge. */
+  target?: number;
+  /** Ground of the drawings: white on paper sections, paper on white sections. */
+  ground?: 'white' | 'paper';
+  class?: string;
+}
+const { cells, basis = 1264, eagerFirst = false, gallery = 'attraction', ground = 'white', target, class: cls = '' } = Astro.props;
+const artRatio = (name: string) => {
+  const raw = svgs[`../../assets/artwork/${name}.svg`] ?? '';
+  const vb = (raw.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 4 3').split(/\s+/).map(Number);
+  return vb[2] / vb[3];
+};
+const ratios = await Promise.all(cells.map((c) => (c.kind === 'photo' ? ratioOf(c.media) : Promise.resolve(artRatio(c.name)))));
+const sum = ratios.reduce((a, b) => a + b, 0);
+const full = target === undefined || sum >= target * 0.97;
+const width = full ? undefined : `--w:${((sum / target!) * 100).toFixed(3)}%`;
+---
+
+<div class:list={['frow', cls]} style={width}>
+  {
+    cells.map((c, i) => {
+      const share = ratios[i] / (full ? sum : target!);
+      const sizes = `(min-width:1024px) ${Math.round(share * basis)}px, 100vw`;
+      return (
+        <figure class="frow-cell" style={`--r:${ratios[i].toFixed(4)}`} data-kind={c.kind}>
+          {c.kind === 'photo' ? (
+            <div data-lightbox-item data-gallery={gallery} data-caption={c.caption ?? c.media.caption ?? ''}>
+              <Photo media={c.media} sizes={sizes} eager={eagerFirst && i === 0} />
+            </div>
+          ) : (
+            artworkByName(c.name) && <Drawing name={c.name} variant="integrated" ratio={ratios[i]} ground={ground} />
+          )}
+        </figure>
+      );
+    })
+  }
+</div>
+
+<style>
+  .frow { display: flex; gap: 1rem; align-items: flex-start; width: var(--w, 100%); }
+  .frow-cell { flex: var(--r) 1 0%; min-width: 0; margin: 0; }
+  @media (min-width: 1024px) { .frow { gap: 1.5rem; } }
+  @media (max-width: 639.98px) { .frow { flex-direction: column; width: 100%; } .frow-cell { flex: none; width: 100%; } }
+</style>

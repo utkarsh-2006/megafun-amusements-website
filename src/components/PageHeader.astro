@@ -1,5 +1,10 @@
 ---
-/** Interior page opener: breadcrumbs, eyebrow, H1, lead and optional actions/aside. */
+/**
+ * Interior page opener (one pattern for every inner page): breadcrumbs; meta label and H1 on
+ * columns 1–6; lead and actions from column 7 (Edge B), aligned to the title's last line.
+ * Slot "art" places an engineering drawing full width beneath, on the same grid.
+ * Slot "aside" (legacy) renders in the right column under the lead.
+ */
 import Breadcrumbs from './Breadcrumbs.astro';
 
 interface Props {
@@ -7,22 +12,26 @@ interface Props {
   eyebrow?: string;
   title: string;
   lead?: string;
+  /** Extra bottom border/padding control */
+  flush?: boolean;
 }
-const { crumbs, eyebrow, title, lead } = Astro.props;
-const hasAside = Astro.slots.has('aside');
+const { crumbs, eyebrow, title, lead, flush = false } = Astro.props;
 ---
 
-<section class="relative overflow-hidden border-b border-line">
-  <div class="wrap pt-8 pb-14 lg:pt-10 lg:pb-20">
+<section class:list={['relative overflow-hidden', !flush && 'border-b border-line']}>
+  <div class:list={['wrap pt-8 lg:pt-10', flush ? 'pb-0' : 'pb-16 lg:pb-24']}>
     <Breadcrumbs items={crumbs} />
-    <div class:list={['mt-10 grid gap-10 lg:mt-14', hasAside && 'lg:grid-cols-12 lg:items-end']}>
-      <div class:list={[hasAside && 'lg:col-span-7']}>
-        {eyebrow && <p class="eyebrow text-blue-700" data-hero-line>{eyebrow}</p>}
-        <h1 class="t-display mt-5 max-w-[18ch]" data-hero-line>{title}</h1>
-        {lead && <p class="t-lead mt-6 max-w-[58ch] text-muted" data-hero-line>{lead}</p>}
-        <div data-hero-line><slot /></div>
+    <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-end">
+      <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+        {eyebrow && <p class="meta" data-hero-line>{eyebrow}</p>}
+        <h1 class="t-display mt-4 max-w-[14ch]" data-hero-line>{title}</h1>
       </div>
-      {hasAside && <div class="lg:col-span-5"><slot name="aside" /></div>}
+      <div class="col-span-4 sm:col-span-8 lg:col-span-5 lg:col-start-7 lg:pb-2">
+        {lead && <p class="t-lead max-w-[52ch] text-muted" data-hero-line>{lead}</p>}
+        <div data-hero-line><slot /></div>
+        <slot name="aside" />
+      </div>
     </div>
+    {Astro.slots.has('art') && <div class="mt-14 lg:mt-20" data-hero-line><slot name="art" /></div>}
   </div>
 </section>

@@ -32,7 +32,7 @@ function lib(root) {
     media(`${id}-2`, `${name} detail`);
     w(
       `attractions/${id}.yaml`,
-      `name: ${q(name)}\nslug: ${id}\noperationalStatus: active\nstatus: published\nprimaryCategory: ${cat}\nsummary: "Sample one-line summary for template QA."\nexperience:\n  - "Sample guest-experience paragraph. Replace with confirmed product information."\nfeatures:\n  - "Sample feature one"\n  - "Sample feature two"\nsuitableVenues:${list(venues)}\nmedia:\n  - ${id}-1\n  - ${id}-2\nspecifications:\n  - label: "Sample footprint"\n    value: "000 sq ft"\n    verified: true\n${extra}`,
+      `name: ${q(name)}\nslug: ${id}\noperationalStatus: active\nstatus: published\npresentation: profile\nprimaryCategory: ${cat}\nsummary: "Sample one-line summary for template QA."\nexperience:\n  - "Sample guest-experience paragraph. Replace with confirmed product information."\nfeatures:\n  - "Sample feature one"\n  - "Sample feature two"\nsuitableVenues:${list(venues)}\nmedia:\n  - ${id}-1\n  - ${id}-2\nspecifications:\n  - label: "Sample footprint"\n    value: "000 sq ft"\n    verified: true\n${extra}`,
     );
   };
   const venue = (id, name, planningVerified) =>

@@ -2,19 +2,22 @@ name: "The Walk VR"
 slug: the-walk-vr
 operationalStatus: active
 status: review
+presentation: entry
 primaryCategory: virtual-reality
 secondaryCategories: []
 summary: "A virtual-reality challenge: walk a narrow plank high above a city skyline."
 experience:
-  - "Wearing a VR headset, a guest steps onto a plank that appears to hang 400 metres above a city and tries to walk its length."
+  - text: "Wearing a VR headset, a guest steps onto a plank that appears to hang 400 metres above a city and tries to walk its length."
+    visitor: "Wearing a VR headset, a guest steps onto a plank that appears to hang high above a city and tries to walk its length."
+    claims:
+      - { phrase: "400 metres", question: "Q-WV1" }
 features:
   - "VR headset experience"
-  - "Single-guest walk-through format"
+  - { text: "Single-guest walk-through format", visitor: null, claims: [{ phrase: "Single-guest", question: "Q-WV2" }] }
 variants: []
 suitableVenues: []
 media:
-  - "the-walk-vr-still-1"
-  - "the-walk-vr-still-2"
+  - "the-walk-vr-promotional"
 specifications: []
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17)"

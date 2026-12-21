@@ -33,25 +33,47 @@ Rules: brand blue, violet and magenta fail text contrast on light surfaces, so u
 - **Display**: Bricolage Grotesque Variable, with optical sizing and tight tracking. Its slightly quirky letterforms carry the "playful" side.
 - **Text**: Instrument Sans Variable, 17 px base, 1.6 line height.
 - Scale (fluid `clamp`): `.t-hero` (to 102 px), `.t-display` (to 74 px), `.t-h2` (to 52 px), `.t-h3` (to 28 px), `.t-lead` (to 22 px).
-- `.eyebrow`: 12.5 px uppercase with tracking, a leading hairline and an optional section index ("01"). This is the engineering-drawing cue.
+- `.meta` (revised 19 Dec 2026): 13 px, weight 560, sentence case, muted, tabular numerals. It names sections, fields and groups. It replaces the indexed uppercase eyebrow ("01 — About"); numbers now appear only where order is real (the six delivery stages). `.eyebrow` remains as a legacy alias with the same quiet styling.
 
 ## Layout
 
-- `.wrap`: max 1360 px, gutters 20 / 32 / 48 px.
-- 12-column grids, with an asymmetric 5/7 or 4/8 split for text against content.
-- **Stage**: an inset dark panel with 28 px radius, used for the hero, Selected Work, the enquiry close and the 404. It alternates with light sections to give the page rhythm.
-- Section padding 96 to 144 px on desktop. Each section opens with an indexed eyebrow and a heading.
+Revised 19 December 2026 (implementation of `docs/FINAL_DESIGN_DIRECTION.md`).
+
+- `.wrap`: max 1360 px, side padding 20 / 32 / 48 px.
+- `.grid-12`: one grid for every page. 4 columns with a 16 px gutter below 640 px, 8 columns / 20 px to 1023 px, 12 columns / 24 px from 1024 px. Blocks start and end on column lines.
+- **Named edges.** Edge A is column 1. Edge B is column 7 (half-way); every second block starts here (section explanations, reading columns, the enquiry card). The catalogue also uses column 4, after its 3-column rail. No other starting columns.
+- **Section head** (`SectionHead`): optional meta label and heading on columns 1–5; the explanation from column 7, top-aligned to the heading. Stacks on small screens.
+- **Inner page header** (`PageHeader`): meta label and H1 on columns 1–6; lead and actions from column 7, aligned to the title's last line. An optional engineering drawing sits full width below.
+- **Spacing:** `.section` gives 80 px between sections on small screens and 128 px from 1024 px. `.after-head` gives 40 / 56 px from a section head to its content. Inside components use 4 / 8 / 12 / 16 / 24 / 32 px. Space above a heading is always larger than below it.
+- **Rules:** a 1 px `text`-coloured rule opens a group (catalogue groups, definition lists, fact rows); `line`-coloured hairlines separate rows inside it.
+- **Stage**: an inset dark panel with a 28 px radius. Used for the hero, the one Engineering section on Home and Turnkey, the enquiry close and the 404.
+
+## Photography (revised 19 December 2026)
+
+- **No photograph is cropped.** Photographs display at their natural proportions (`Photo.astro`). A fixed region with `object-fit: contain` is used only by the legacy `MediaFrame`.
+- **Equal-height rows** (`PhotoRows.astro`). In a group of photographs, each one's width is proportional to its aspect ratio, so every row is a clean band whose two outer edges sit on the grid. A short last row keeps the same height and aligns left. Rows are composed by hand (`rows`) or built from a target (`target` = sum of aspect ratios per row).
+- **Narrow portraits** in catalogue tiles keep their whole frame at the row height, set at the start of a cell at least 0.7 wide, so titles stay legible (`minRatio`). On phones, stacked portraits are capped at 75% of the screen height (still uncropped).
+- **Photo corner:** 4 px (`--radius-photo`). The photograph is the subject; no shadows, frames or hover zoom.
+- **Clips**: short muted MP4s, click to play, with a poster and a written description. Never autoplay or play with sound.
+- Source originals and the derivation rules are in `docs/ORIGINAL_MEDIA_INVENTORY.md`.
+
+## Engineering artwork
+
+Generated SVG line drawings (`scripts/artwork/*.mjs` → `src/assets/artwork/`, inlined by `Artwork.astro`, registered in `src/config/artwork.ts`). The shared standard is in `docs/ILLUSTRATION_CONCEPT_EXPANSION.md` §2: true isometric or orthographic projection; fine strokes; faces shaded by role, in ink only; one accent (brand violet) per drawing on the element that carries the meaning; no text inside drawings. Each drawing is captioned with what it is and is not. A light and a dark (ink-surface) version are generated where needed.
 
 ## Signature elements
 
 - **Track ribbon** (`Ribbon.astro`): a ride-track sweep that resolves into the logo's swirl, with a dashed "rail" alongside. It draws in on load in the hero and on the 404.
 - **Process track** (`ProcessTrack.astro`): numbered stage nodes on a rail that fills with scroll progress. It runs horizontally on desktop and vertically on mobile.
 - **Spec sheet** (`CapabilityList`, attraction specifications): definition-list rows with hairlines, plus a delivery-model tag (In-house / Partner-delivered / Externally sourced).
-- **Category index rows** (home): oversized names with a thumbnail strip that fans out on hover.
+- **Portfolio rows** (home): the six attraction families as hairline rows (name, description, count), after one composed group of real photographs.
+- **Catalogue** (`Catalogue.astro`, `CatalogueEntry.astro`, `CatalogueTextList.astro`): a filter row (All plus each group, with counts), then each group with its name, count and summary on columns 1–3 and its entries on columns 4–12. Three entry kinds, always distinguishable: **photograph** (natural proportions; a profile links to its page with "View attraction", otherwise "Enquire about X"), **drawing** (a white plate of one fixed ratio with an "Illustration" tag and the caption "Illustration of how it works; not a photograph") and **text** (index rows: name, summary, format, Enquire). Profile tiles never scale their photograph on hover: the title underlines, the label takes the brand colour and a 1 px rule draws under the tile.
+- **Statement** (`.t-statement`): Bricolage 440, about 38 characters a line; a page's one-sentence description beside its title (columns 7–12).
+- **Construction drawing**: the track ribbon drawn with its anchors and tangent handles (Turnkey header). It draws in once on load.
 
 ## Components
 
-`Header` (sticky; popover mobile menu that works without JS), `Footer`, `Logo`, `SectionHead`, `PageHeader`, `Breadcrumbs`, `MediaFrame`, `VideoEmbed`, `AttractionCard`, `ProjectCard`, `NewsCard`, `ProcessTrack`, `CapabilityList`, `ModelTag`, `EnquiryClose`, `EmailLink`, `Lightbox`, `DraftFlag`, `ProjectsArchive`, `Ribbon`, `OfficeMap`. `ProcessTrack compact` shows stage names only (the Home preview).
+`Header` (sticky; popover mobile menu that works without JS), `Footer`, `Logo`, `SectionHead`, `PageHeader`, `Breadcrumbs`, `Photo`, `PhotoRows`, `Catalogue`, `AttractionRow`, `GroupedGallery`, `Artwork`, `MediaFrame`, `VideoEmbed`, `AttractionCard`, `ProjectCard`, `NewsCard`, `ProcessTrack`, `CapabilityList`, `ModelTag`, `EnquiryClose`, `EmailLink`, `Lightbox`, `DraftFlag`, `ProjectsArchive`, `Ribbon`, `OfficeMap`. `ProcessTrack compact` shows stage names only (the Home preview).
 
 Buttons: `.btn` plus `.btn-primary` (deep purple), `.btn-light`, `.btn-outline` and `.btn-ghost-dark`. All are at least 48 px high.
 
@@ -70,4 +92,4 @@ Buttons: `.btn` plus `.btn-primary` (deep purple), `.btn-light`, `.btn-outline` 
 
 ## Responsive
 
-Designed and checked at 390 px and 1440 px. The rules for every breakpoint: the mobile menu is a full-screen sheet; the hero stacks media below the copy; grids collapse 3 → 2 → 1; the process track turns vertical; the contact draft panel moves below the form. Nothing scrolls horizontally (checked at 390 px).
+Checked at 375/390, 768, 1024, 1280, 1440 and 1600 px (19 Dec 2026). The rules for every breakpoint: the mobile menu is a full-screen sheet; the hero stacks media below the copy; grids collapse 3 → 2 → 1; the process track turns vertical; the contact draft panel moves below the form. Nothing scrolls horizontally (checked at 390 px).

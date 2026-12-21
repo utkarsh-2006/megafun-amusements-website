@@ -1,0 +1,15 @@
+# Detached from Infinite Tunnel (21 Dec 2026): Q-ID1 asks whether these arches are the Mirror Maze.
+# Kept in the Updates gallery as unassigned illusion media via `category`; record and source file kept.
+kind: image
+rights: pending
+file: "attractions/infinite-tunnel/red.jpg"
+alt: "The tunnel lit red: arch frames and floor light lines recede to a single point"
+caption:
+  text: "Infinite Tunnel, lit red"
+  visitor: "Mirrored arches lit red"
+  claims:
+    - { phrase: "Infinite Tunnel, lit", question: "Q-ID1" }
+source: "Original company photograph supplied 19 Dec 2026 (D:/megafun/megafun media/New folder/2-mirror.jpg); web derivative, uncropped"
+gallery: true
+galleryOrder: 9
+category: illusion-experiences

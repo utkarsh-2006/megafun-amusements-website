@@ -1,0 +1,150 @@
+---
+/**
+ * Project-stage diagram (Turnkey & Engineering · How We Work). The stage records in order on one
+ * continuous line in the brand ribbon's gradient (blue → violet → magenta). Each stage's marker
+ * takes the line's colour at its position, so the progression reads in the line itself.
+ * Numbered, because the stages are a real sequence. Six stages are grouped Plan · Develop · Deliver
+ * (a reading aid, not a statement about who delivers a stage).
+ *
+ *   ≥1280px  the line runs across seven equal tracks with a marker at the start of tracks 1–6.
+ *            Stages alternate above (1, 3, 5: each opens a phase, under its bracket) and below
+ *            (2, 4, 6) the line; each text block spans two tracks and is joined to its marker by
+ *            a hairline, like a leader on a drawing.
+ *   <1280px  the line turns vertical at the left; each stage sits beside its marker, and each
+ *            phase name opens its group. From 640px the name and description share a row.
+ *
+ * `--sr-ground` must match the surface the diagram sits on (the marker's clearance ring).
+ * Real text, no icons, no cards. Names and descriptions come from the capability records.
+ */
+interface Stage {
+  name: string;
+  description: string;
+}
+interface Props {
+  stages: Stage[];
+}
+const { stages } = Astro.props;
+const phases = stages.length === 6 ? ['Plan', 'Develop', 'Deliver'] : [];
+
+// The ribbon's colour at t ∈ [0, 1]: blue → violet (0.55) → magenta (global.css brand tokens).
+const stops: [number, [number, number, number]][] = [
+  [0, [0x19, 0x83, 0xf1]],
+  [0.55, [0xa3, 0x52, 0xed]],
+  [1, [0xe3, 0x32, 0xf1]],
+];
+const colourAt = (t: number) => {
+  const i = t <= stops[1][0] ? 0 : 1;
+  const [t0, a] = stops[i];
+  const [t1, b] = stops[i + 1];
+  const u = (t - t0) / (t1 - t0);
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * u)).join(' ')})`;
+};
+const n = stages.length;
+---
+
+<div class="sr" style={`--n:${n}`} data-phased={phases.length ? '' : undefined}>
+  {
+    phases.length > 0 && (
+      <ul class="sr-phases" aria-hidden="true">
+        {phases.map((p) => (
+          <li>{p}</li>
+        ))}
+      </ul>
+    )
+  }
+  <ol class="sr-stages">
+    {
+      stages.map((s, i) => (
+        <li class="sr-stage" style={`--c:${colourAt(n > 1 ? i / (n - 1) : 0)};--at:${i + 1}`} data-opens-phase={phases.length && i % 2 === 0 ? phases[i / 2] : undefined}>
+          <span class="sr-node" aria-hidden="true" />
+          <div class="sr-text">
+            <p class="sr-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="sr-name">
+              <span class="sr-only">Stage {i + 1}: </span>
+              {s.name}
+            </h3>
+            <p class="sr-desc">{s.description}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .sr {
+    --node: 0.875rem;
+    --gap: 1.5rem;
+    --ground: var(--sr-ground, var(--color-paper));
+  }
+  .sr-node {
+    display: block; width: var(--node); height: var(--node); border-radius: 999px;
+    background: var(--ground); box-shadow: inset 0 0 0 2.5px var(--c), 0 0 0 5px var(--ground);
+  }
+  .sr-num { font: 560 0.8125rem/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; color: var(--color-muted); }
+  .sr-name { margin-top: 0.75rem; font-family: var(--font-display); font-size: clamp(1.1875rem, 1.05rem + 0.4vw, 1.375rem); font-weight: 620; line-height: 1.18; letter-spacing: -0.014em; text-wrap: balance; }
+  .sr-desc { margin-top: 0.625rem; font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted); text-wrap: pretty; }
+
+  /* ── ≥1280px: horizontal, alternating ─────────────────────────────
+     Seven equal tracks; stage k's marker sits at the start of track k. Stages 1, 3, 5 (each opens
+     a phase) stand above the line under their phase bracket; 2, 4, 6 hang below it. Every text
+     block spans two tracks, so descriptions get a comfortable measure. */
+  .sr-phases { display: none; }
+  @media (min-width: 80rem) {
+    .sr { --tracks: 7; }
+    .sr-phases, .sr-stages { display: grid; grid-template-columns: repeat(var(--tracks), minmax(0, 1fr)); column-gap: var(--gap); }
+    .sr-phases { margin-bottom: 1.5rem; }
+    .sr-phases li { grid-column: span 2; position: relative; padding-bottom: 0.75rem; border-bottom: 1px solid var(--color-line-strong); font-size: 0.8125rem; font-weight: 560; color: var(--color-text); }
+    .sr-phases li::before, .sr-phases li::after { content: ''; position: absolute; bottom: -1px; width: 1px; height: 0.5rem; background: var(--color-line-strong); }
+    .sr-phases li::before { left: 0; }
+    .sr-phases li::after { right: 0; }
+    .sr-stages { grid-template-rows: auto var(--node) auto; }
+    /* The ribbon is the container's own grid item on the middle row. */
+    .sr-stages::before {
+      content: ''; grid-row: 2; grid-column: 1 / -1; align-self: center; height: 2px; margin-left: calc(var(--node) / 2);
+      background: linear-gradient(90deg, var(--color-brand-blue), var(--color-brand-violet) 55%, var(--color-brand-magenta));
+    }
+    .sr-stage { position: relative; grid-column: var(--at) / span 2; }
+    .sr-stage:nth-child(odd) { grid-row: 1; align-self: end; padding-bottom: 1.75rem; }
+    .sr-stage:nth-child(even) { grid-row: 3; align-self: start; padding-top: 1.75rem; }
+    .sr-node { position: absolute; left: 0; z-index: 1; }
+    .sr-stage:nth-child(odd) .sr-node { bottom: calc(-1 * var(--node)); }
+    .sr-stage:nth-child(even) .sr-node { top: calc(-1 * var(--node)); }
+    /* A hairline joins each marker to its text, like a leader on a drawing. */
+    .sr-text { position: relative; padding: 0 1.5rem 0 calc(var(--node) / 2 + 1.25rem); }
+    .sr-text::before { content: ''; position: absolute; left: calc(var(--node) / 2 - 0.5px); width: 1px; background: var(--color-line-strong); }
+    .sr-stage:nth-child(odd) .sr-text::before { top: 0.1rem; bottom: -1.75rem; }
+    .sr-stage:nth-child(even) .sr-text::before { top: -1.75rem; bottom: 0.25rem; }
+    .sr-desc { max-width: 34ch; }
+  }
+
+  /* ── <1280px: vertical, the line at the left ───────────────────────── */
+  @media (max-width: 79.99rem) {
+    .sr-stages { position: relative; display: grid; }
+    .sr-stages::before {
+      content: ''; position: absolute; left: calc(var(--node) / 2 - 1px); width: 2px; top: var(--lead, 0.4rem); bottom: 0;
+      background: linear-gradient(180deg, var(--color-brand-blue), var(--color-brand-violet) 55%, var(--color-brand-magenta));
+    }
+    .sr-stage { position: relative; display: grid; grid-template-columns: var(--node) minmax(0, 1fr); column-gap: 1.5rem; padding-bottom: 2.25rem; }
+    /* Phase name opens its group on the text column, over a hairline. */
+    .sr-stage[data-opens-phase]::before {
+      content: attr(data-opens-phase); grid-column: 2; display: block; margin-bottom: 1.25rem; padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--color-line); font-size: 0.8125rem; font-weight: 560; line-height: 1.25rem; color: var(--color-text);
+    }
+    .sr-stage[data-opens-phase]:not(:first-child) { padding-top: 0.75rem; }
+    .sr-node { grid-column: 1; grid-row: 1; position: relative; z-index: 1; margin-top: 0.05rem; }
+    .sr-stage[data-opens-phase] .sr-node { grid-row: 2; }
+    .sr-text { grid-column: 2; }
+    .sr-name { margin-top: 0.5rem; }
+    /* The line starts at the first marker (below the first phase name)… */
+    .sr[data-phased] { --lead: 3.55rem; }
+    /* …and ends at the last: the ground covers it below the last marker. */
+    .sr-stage:last-child { padding-bottom: 0; }
+    .sr-stage:last-child::after { content: ''; position: absolute; left: -2px; width: calc(var(--node) + 4px); top: calc(var(--node) + 0.1rem); bottom: 0; background: var(--ground); }
+  }
+  @media (min-width: 40rem) and (max-width: 79.99rem) {
+    .sr-text { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 1.5rem; align-items: baseline; }
+    .sr-num { grid-column: 1 / -1; }
+    .sr-desc { margin-top: 0.5rem; max-width: 52ch; }
+  }
+</style>

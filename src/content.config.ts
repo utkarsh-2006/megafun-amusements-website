@@ -19,18 +19,38 @@ const editorial = z.enum(['draft', 'review', 'published', 'archived']);
 const seo = z.object({ title: z.string().optional(), description: z.string().max(170).optional() }).default({});
 const ids = z.array(z.string()).default([]);
 
+/**
+ * Claim-aware copy (src/lib/claims.ts). A plain string carries no open claim. A sentence with a
+ * claim awaiting confirmation is an object: the original `text`, a verified-only `visitor`
+ * rewrite (or null to withhold it), and each unconfirmed `phrase` with its `question`.
+ */
+const claimRef = z.object({ phrase: z.string(), question: z.string() });
+const claimText = z.union([
+  z.string(),
+  z.object({ text: z.string(), verified: z.boolean().default(false), visitor: z.string().nullable().optional(), claims: z.array(claimRef).min(1) }),
+]);
+
 const media = defineCollection({
   loader: yaml('media'),
   schema: z
     .object({
       kind: z.enum(['image', 'video', 'document']),
-      /** Images: path under src/assets/media/. Documents: path under public/documents/. */
+      /**
+       * Images: path under src/assets/media/. Documents: path under public/documents/.
+       * Videos: a short, muted, compressed clip under public/media/ (path starts with `video/`),
+       * or an external host below. Long or full-quality footage belongs on an external host.
+       */
       file: z.string().optional(),
-      /** Videos live on an external host, never in the repository. */
       external: z.object({ provider: z.enum(['youtube', 'vimeo']), id: z.string() }).optional(),
-      alt: z.string().default(''),
+      /**
+       * Images: `photograph` (default) or `promotional` artwork supplied by the company. Promotional
+       * artwork is never presented as an installation photograph: it does not count toward a page
+       * gate and stays out of photograph galleries; its caption says what it is.
+       */
+      nature: z.enum(['photograph', 'promotional']).default('photograph'),
+      alt: claimText.default(''),
       decorative: z.boolean().default(false),
-      caption: z.string().optional(),
+      caption: claimText.optional(),
       credit: z.string().optional(),
       source: z.string().optional(),
       rights: z.enum(['pending', 'approved', 'restricted', 'expired']),
@@ -41,19 +61,25 @@ const media = defineCollection({
       poster: z.string().optional(),
       captionsAvailable: z.boolean().default(false),
       /** Video: text alternative describing what the video shows. */
-      textAlternative: z.string().optional(),
+      textAlternative: claimText.optional(),
       /** What the awaited asset should show — drives the development placeholder. */
       awaiting: z.string().optional(),
       /** Curated into the Updates page gallery (images only). The record stays canonical. */
       gallery: z.boolean().default(false),
       galleryOrder: z.number().default(100),
+      /**
+       * Category ID for media not yet tied to one product (identity unconfirmed). Used only to
+       * group the Updates gallery; attraction media take their group from the attraction.
+       */
+      category: z.string().optional(),
     })
     .refine((m) => m.rights !== 'approved' || !!m.rightsConfirmedBy, { message: 'approved media needs rightsConfirmedBy' })
-    .refine((m) => m.decorative || m.kind === 'document' || m.alt.length > 0 || m.rights === 'pending', {
+    .refine((m) => m.decorative || m.kind === 'document' || (typeof m.alt === 'string' ? m.alt : m.alt.text).length > 0 || m.rights === 'pending', {
       message: 'informative media needs alt text',
     })
     .refine((m) => m.kind !== 'video' || m.rights === 'pending' || !!m.textAlternative, { message: 'video needs a text alternative' }),
 });
+
 
 const categories = defineCollection({
   loader: yaml('categories'),
@@ -61,16 +87,16 @@ const categories = defineCollection({
     name: z.string(),
     slug,
     /** One-line description for cards. */
-    summary: z.string(),
+    summary: claimText,
     /** What the visitor can discover in this group (category page intro). */
-    description: z.string(),
+    description: claimText,
     order: z.number().default(100),
     status: editorial,
     seo,
   }),
 });
 
-const spec = z.object({ label: z.string(), value: z.string(), verified: z.boolean().default(false) });
+const spec = z.object({ label: z.string(), value: z.string(), verified: z.boolean().default(false), question: z.string().optional() });
 
 const attractions = defineCollection({
   loader: yaml('attractions'),
@@ -82,11 +108,12 @@ const attractions = defineCollection({
     primaryCategory: z.string(),
     secondaryCategories: ids,
     /** One line: what it is. */
-    summary: z.string(),
+    summary: claimText,
     /** Guest experience: what visitors experience and how it operates. */
-    experience: z.array(z.string()).default([]),
-    features: z.array(z.string()).default([]),
-    variants: z.array(z.object({ name: z.string(), description: z.string().optional() })).default([]),
+    experience: z.array(claimText).default([]),
+    features: z.array(claimText).default([]),
+    /** Formats on offer; a format awaiting confirmation carries `claims` and stays off every page. */
+    variants: z.array(z.object({ name: z.string(), description: z.string().optional(), verified: z.boolean().default(false), claims: z.array(claimRef).optional() })).default([]),
     /** Canonical venue suitability — Solution pages derive from this. */
     suitableVenues: ids,
     media: ids,
@@ -96,6 +123,15 @@ const attractions = defineCollection({
     successor: z.string().optional(),
     /** Retired only: keep the page (labelled as no longer offered) when it has history or inbound value. */
     keepRetiredPage: z.boolean().default(false),
+    /**
+     * Catalogue presentation, approved per product by the owner: `profile` (a detail page once the
+     * page gate passes), `entry` (listed with an enquire action, no page) or `held` (preview only,
+     * until the company confirms the product is offered).
+     */
+    presentation: z.enum(['profile', 'entry', 'held']).default('entry'),
+    /** Artwork name from src/config/artwork.ts that explains this product (counts only once registered). */
+    /** Registered drawings that explain this product, in order: the first is its catalogue visual. */
+    illustrations: z.array(z.string()).default([]),
     seo,
     /** Internal note on where the information came from. Never rendered. */
     sourceNote: z.string().optional(),
@@ -158,6 +194,9 @@ const capabilities = defineCollection({
     deliveryModel: z.enum(['in_house', 'partner', 'external']),
     /** In-house/partner/external status confirmed by the company (brief §6). */
     deliveryModelConfirmed: z.boolean().default(false),
+    /** The capability itself awaits confirmation (src/lib/claims.ts): shown to reviewers only until `verified`. */
+    verified: z.boolean().default(false),
+    claims: z.array(claimRef).optional(),
     description: z.string(),
     evidence: ids,
     order: z.number().default(100),
@@ -186,6 +225,8 @@ const updates = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
+    /** Optional publication time, 24-hour "HH:MM", India Standard Time (owner, 21 Dec 2026). */
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'time must be "HH:MM" (24-hour, IST)').optional(),
     summary: z.string(),
     type: z.string().optional(),
     cover: z.string(),

@@ -29,7 +29,7 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 const loc = company.contact.location;
 const input =
   'mt-1.5 block w-full rounded-xl border border-line-strong bg-white px-3.5 py-2.5 text-[0.95rem] transition-colors focus:border-brand-deep focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-violet/20 aria-[invalid=true]:border-red-600';
-const detailLabel = 'block text-[0.8rem] font-semibold tracking-[0.08em] text-muted uppercase';
+const detailLabel = 'meta block';
 ---
 
 <Base
@@ -46,10 +46,10 @@ const detailLabel = 'block text-[0.8rem] font-semibold tracking-[0.08em] text-mu
   <section id="enquiry" class="scroll-mt-24 border-b border-line" aria-labelledby="contact-title">
     <div class="wrap pt-8 pb-16 lg:pt-10 lg:pb-24">
       <Breadcrumbs items={[{ label: 'Contact' }]} />
-      <div class="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-14">
+      <div class="grid-12 mt-12 gap-y-12 lg:mt-20">
         <!-- Left: informational only -->
-        <div class="lg:col-span-6 xl:col-span-7">
-          <p class="eyebrow text-blue-700" data-hero-line>Contact</p>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-5">
+          <p class="meta" data-hero-line>Contact</p>
           <h1 id="contact-title" class="t-display mt-5 max-w-[16ch]" data-hero-line>Discuss a project, or just get in touch</h1>
           <p class="t-lead mt-6 max-w-[52ch] text-muted" data-hero-line>
             Choose the type of attraction you're interested in, add your name and send your enquiry straight from this page. Or reach us directly by email, phone
@@ -82,7 +82,7 @@ const detailLabel = 'block text-[0.8rem] font-semibold tracking-[0.08em] text-mu
         </div>
 
         <!-- Right: the enquiry card -->
-        <div class="lg:col-span-6 xl:col-span-5">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7">
           <noscript>
             <div class="rounded-[var(--radius-stage)] border border-line bg-white p-6 lg:p-8">
               <p class="font-semibold">Sending from this page needs JavaScript.</p>
@@ -195,7 +195,7 @@ const detailLabel = 'block text-[0.8rem] font-semibold tracking-[0.08em] text-mu
     loc.verified && (
       <section id="office" class="scroll-mt-24 bg-white" aria-labelledby="h-office">
         <div class="wrap py-16 lg:py-24">
-          <p class="eyebrow text-blue-700">Visit us</p>
+          <p class="meta">Visit us</p>
           <h2 id="h-office" class="t-h2 mt-5">Office location</h2>
           <div class="mt-10">
             <OfficeMap />

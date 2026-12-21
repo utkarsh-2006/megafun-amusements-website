@@ -424,3 +424,20 @@ Earlier sections above are unchanged. These revisions are proposals for your rev
 | R5 | §12 | Unpadded originals are being sourced. Decide the catalogue ratio **after** they arrive: if most are landscape, use 4:3 for the whole catalogue (Structure's ratio); if mixed, keep 1:1. Apply to all tiles at once. | Avoids committing to 1:1 only because of the padded files. |
 | R6 | §14 step 9 (QA) | Name the tools: Playwright Test screenshots at 375/768/1024/1440/1920 in Chromium, Firefox and WebKit; axe-core in the same tests; Lighthouse and performance traces through the Chrome DevTools MCP (statistics and CrUX off); Impeccable `detect` offline; SVGO for every drawing. | Turns "check alignment and quality" into repeatable checks that catch regressions. |
 | R7 | §14 step 8 (artwork) | Order: illusion geometry and ribbon construction first (no inputs needed; they prove the line language), then the venue plan, then a pilot of three product plates (motion theatre, 9D VR egg, infinite tunnel), reviewed together on one contact sheet before the rest. | De-risks the collection early and cheaply. |
+
+---
+
+## Revision 2 — implemented, 19 December 2026
+
+The direction above was implemented, with these deliberate changes. Each follows the owner's instruction of 19 Dec 2026, which takes precedence over earlier proposals in this document.
+
+| # | Earlier decision | What was implemented | Why |
+|---|---|---|---|
+| I1 | §7, §12: catalogue tiles at one ratio (1:1); lead photos in a 1:1 frame | **No fixed ratio.** Photographs keep their natural proportions in equal-height rows (`PhotoRows`). Alignment comes from shared row heights and grid edges, not from cropping. | Owner: "Do not force a standard image ratio… Consistent alignment does not require identical image cropping." |
+| I2 | §7: flat tile grid of all 17 with a filter rail and list view | Grouped catalogue: a sticky group rail (anchor links with counts, marking the group in view), photographed products as tiles, products without photographs as a hairline list. No grid/list toggle. | 11 of 17 products have no photograph. A flat grid would be mostly empty frames, and a toggle adds a control without a purpose at this size. |
+| I3 | §4: indexed eyebrows dropped (proposal) | Done: `.meta` sentence-case labels; numbers only on delivery stages. | Proposal confirmed by the owner's "no repetitive section templates" and the design skills. |
+| I4 | §4: retire `.mf-glow` from catalogue tiles (proposal) | Done for the catalogue (tiles are plain photographs). `.mf-glow` remains available for `AttractionCard`. | Quiet catalogue. |
+| I5 | §10: Updates gallery keeps the 4:3 carousel | Replaced by `GroupedGallery` (by attraction type, natural proportions, lightbox) plus a Film group. `Gallery.astro` is kept, unused. | The carousel's 4:3 frames cropped photographs. |
+| I6 | §6: Engineering section with artwork B | Engineering section shows the genuine "motion bases during trials" clip; the theatre drawing is its fallback and appears on Turnkey and the product page. | Real footage is stronger evidence than a drawing. |
+| I7 | §6: venue plan in the Company section | Venue plan sits in the Turnkey section; the Company section is text plus a facts row. | The drawing explains turnkey planning, not the company introduction. |
+| I8 | Videos only on an external host | Short muted self-hosted clips allowed (`public/media/video/`, resolver-validated, pruned from builds that do not reference them). | The owner asked for the videos to be used; no external host account is set up. |

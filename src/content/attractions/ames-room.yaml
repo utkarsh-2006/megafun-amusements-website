@@ -2,6 +2,8 @@ name: "Ames Room"
 slug: ames-room
 operationalStatus: active
 status: review
+presentation: entry
+illustrations: [ames-room]
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "A distorted room that makes guests appear to grow or shrink as they cross it."
@@ -11,8 +13,7 @@ features: []
 variants: []
 suitableVenues: []
 media:
-  - "ames-room-still-1"
-  - "ames-room-still-2"
+  - "ames-room-photo"
 specifications: []
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17). Published as an \"update\" on the existing site; confirm it is an active product."

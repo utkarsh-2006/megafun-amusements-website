@@ -25,7 +25,7 @@ export const attr = (id: string, category: string, mediaIds: string[], o: Partia
   e<AttractionData>(id, {
     name: id, slug: id, operationalStatus: 'active', status: 'published', primaryCategory: category, secondaryCategories: [],
     summary: 's', experience: [], features: [], variants: [], suitableVenues: [], media: mediaIds, specifications: [], related: [],
-    keepRetiredPage: false, seo: {}, ...o,
+    keepRetiredPage: false, presentation: 'profile', seo: {}, ...o,
   });
 export const venue = (id: string, o: Partial<VenueData> = {}) =>
   e<VenueData>(id, { name: id, slug: id, summary: '', context: [], needs: [], planning: [], combinations: [], order: 1, status: 'published', seo: {}, ...o });

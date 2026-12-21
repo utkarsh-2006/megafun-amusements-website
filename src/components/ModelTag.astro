@@ -3,12 +3,17 @@
 interface Props {
   model: 'in_house' | 'partner' | 'external';
   dark?: boolean;
+  /** An unconfirmed delivery model is a claim (C2/C5/C6): shown to reviewers only. */
+  confirmed?: boolean;
 }
-const { model, dark = false } = Astro.props;
+const { model, dark = false, confirmed = true } = Astro.props;
 const label = { in_house: 'In-house', partner: 'Partner-delivered', external: 'Externally sourced' }[model];
 const dot = { in_house: 'bg-brand-blue', partner: 'bg-brand-violet', external: 'bg-brand-magenta' }[model];
 ---
 
-<span class:list={['inline-flex items-center gap-2 rounded-full border px-2.5 py-0.5 text-[0.75rem] font-semibold', dark ? 'border-white/20 text-on-dark' : 'border-line-strong text-text']}>
-  <span class:list={['size-1.5 rounded-full', dot]} aria-hidden="true"></span>{label}
+<span
+  class:list={['inline-flex items-center gap-2 rounded-full border px-2.5 py-0.5 text-[0.75rem] font-semibold', dark ? 'border-white/20 text-on-dark' : 'border-line-strong text-text']}
+  data-review-note={confirmed ? undefined : ''}
+>
+  <span class:list={['size-1.5 rounded-full', dot]} aria-hidden="true"></span>{label}{!confirmed && ' · unconfirmed'}
 </span>

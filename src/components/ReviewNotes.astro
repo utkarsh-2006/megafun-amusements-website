@@ -1,0 +1,49 @@
+---
+/**
+ * Reviewer mode only (preview builds, ?review=1): what this page withholds or rewrites because a
+ * claim awaits company confirmation, with the original wording and the open question. Renders
+ * nothing in production; hidden in preview unless reviewer mode is on (Base.astro).
+ */
+import { previewMode } from '../config/build.ts';
+import type { Withheld } from '../lib/claims.ts';
+
+interface Props {
+  items: (Withheld & { where?: string })[];
+  title?: string;
+  class?: string;
+}
+const { items, title = 'Withheld until confirmed', class: cls = '' } = Astro.props;
+const questions = [...new Set(items.flatMap((i) => i.claims.map((c) => c.question)))];
+---
+
+{
+  previewMode && items.length > 0 && (
+    <aside class:list={['rv wrap', cls]} data-review-note aria-label="Review notes">
+      <div class="rv-box">
+        <p class="rv-title">
+          {title} · {items.length} item{items.length === 1 ? '' : 's'} · questions {questions.join(', ')}
+        </p>
+        <ol class="rv-list">
+          {items.map((i) => (
+            <li>
+              <p class="rv-field">{i.where ? `${i.where} · ` : ''}{i.field}</p>
+              <p><span class="rv-k">Record</span> {i.original}</p>
+              <p><span class="rv-k">Visitors see</span> {i.shown ?? <em>withheld</em>}</p>
+              <p><span class="rv-k">Awaiting</span> {i.claims.map((c) => `“${c.phrase}” (${c.question})`).join('; ')}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </aside>
+  )
+}
+
+<style>
+  .rv { margin-block: 2rem; }
+  .rv-box { border: 1px dashed rgb(180 83 9 / 0.55); background: rgb(255 251 235); color: rgb(120 53 15); border-radius: 0.5rem; padding: 1rem 1.25rem; font-size: 0.8125rem; line-height: 1.5; }
+  .rv-title { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.7rem; }
+  .rv-list { margin-top: 0.75rem; display: grid; gap: 0.75rem; }
+  .rv-list li { border-top: 1px solid rgb(180 83 9 / 0.2); padding-top: 0.6rem; }
+  .rv-field { font-weight: 600; }
+  .rv-k { display: inline-block; min-width: 6.5rem; font-weight: 600; opacity: 0.8; }
+</style>

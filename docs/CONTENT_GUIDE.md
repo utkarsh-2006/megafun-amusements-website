@@ -77,7 +77,8 @@ Showcase entries never get a URL. Do not inflate a showcase entry into a case st
 ---
 title: "Descriptive title"
 date: 2026-11-17
-summary: "One or two sentences."
+time: "10:30"                # optional: publication time, 24-hour, India Standard Time
+summary: "One or two sentences."   # the description shown in the feed
 type: "Product update"       # optional
 cover: news-slug-cover       # approved image media ID (required)
 media: []
@@ -91,7 +92,7 @@ Opening paragraph…
 …
 ```
 
-The file name becomes the URL (`/updates/<slug>/`). Articles dated in the future wait until that date in production builds. No component changes are needed.
+The file name becomes the URL (`/updates/<slug>/`). Articles dated in the future wait until that date (and `time`, if given) in production builds. With a `time`, the feed shows e.g. "17 November 2026, 10:30 IST" and orders same-day updates by time. No component changes are needed.
 
 **Workflow for a new update.** The owner supplies the text, the date and the photographs. Then:
 1. Put each photo in `src/assets/media/updates/<slug>-<n>.jpg` and create a media record for each (`src/content/media/updates/<slug>-<n>.yaml`, with `rights: approved` and `rightsConfirmedBy` once the owner confirms usage rights).
@@ -115,7 +116,7 @@ The H1, SEO title and description, and the About, Portfolio, Engineering, Turnke
 
 ## Gallery — media records with `gallery: true`
 
-Add `gallery: true` (and optionally `galleryOrder: <n>`) to an image media record. It appears on `/updates/#gallery` once `rights: approved`. Product photos stay on their attraction; set `gallery: true` on the same record to also feature it in the gallery, without duplicating the record.
+Add `gallery: true` (and optionally `galleryOrder: <n>`) to an image media record. It appears on `/updates/#gallery` once `rights: approved`. The gallery is paginated horizontally, so adding photographs adds pages rather than height; `galleryOrder` sets the position within its attraction type. Product photos stay on their attraction; set `gallery: true` on the same record to also feature it in the gallery, without duplicating the record.
 
 ## Company facts — `src/config/company.ts`
 

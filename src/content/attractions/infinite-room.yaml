@@ -2,6 +2,8 @@ name: "Infinite Room"
 slug: infinite-room
 operationalStatus: active
 status: review
+# Owner, 21 Dec 2026: removed from the customer-facing pages for now (record, history and media kept).
+presentation: held
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "A mirrored room where light and reflections seem to extend in every direction."

@@ -1,0 +1,57 @@
+---
+/**
+ * Text entries in the catalogue: products without a photograph or drawing yet. Structure-style
+ * index rows (Attraction · Format · Enquire). The name links to the product's destination (its
+ * block on the category page) when it has one; never to a missing page.
+ * Held products appear only in preview, labelled, until the company confirms they are offered.
+ */
+import { ArrowRight } from '@lucide/astro';
+import DraftFlag from './DraftFlag.astro';
+import { contactHref } from '../lib/enquiry.ts';
+import type { Attraction } from '../lib/resolve.ts';
+
+interface Props {
+  items: Attraction[];
+  held?: Attraction[];
+  preview: boolean;
+}
+const { items, held = [], preview } = Astro.props;
+const formats = (a: Attraction) => (a.variants.length ? a.variants.map((v) => v.name).join(' · ') : undefined);
+---
+
+<ul class="border-t border-text">
+  {
+    items.map((a) => (
+      <li id={a.slug} class="grid scroll-mt-28 gap-x-6 gap-y-2 border-b border-line py-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] sm:items-baseline">
+        <h3 class="text-[1.0625rem] leading-snug font-semibold">
+          {a.destination === 'catalogue' ? a.name : <a href={a.href} class="decoration-1 underline-offset-4 hover:underline">{a.name}</a>}
+        </h3>
+        <div>
+          <p class="text-[0.9375rem] text-muted">{a.summary}</p>
+          {formats(a) && <p class="meta mt-1.5">{formats(a)}</p>}
+          <DraftFlag when={a.draft} class="mt-2 block w-fit" />
+        </div>
+        <a
+          href={contactHref({ intent: 'specification', source: 'attractions', item: a.slug })}
+          class="link inline-flex items-center gap-1.5 text-[0.9375rem] whitespace-nowrap"
+          data-track="specification_cta_click"
+          data-track-source="attractions"
+          aria-label={`Enquire about ${a.name}`}
+        >
+          Enquire <ArrowRight class="size-4" aria-hidden="true" />
+        </a>
+      </li>
+    ))
+  }
+  {
+    preview &&
+      held.map((a) => (
+        <li id={a.slug} class="border-b border-dashed border-line-strong py-4" data-review-note>
+          <p class="text-[0.875rem] text-muted">
+            <span class="font-semibold text-text">{a.name}</span> · held: shown in preview only until the company confirms it is offered.
+          </p>
+          <DraftFlag class="mt-2 block w-fit" label="Held · awaiting confirmation" />
+        </li>
+      ))
+  }
+</ul>

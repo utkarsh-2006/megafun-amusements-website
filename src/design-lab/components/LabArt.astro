@@ -1,0 +1,30 @@
+---
+/**
+ * DESIGN LAB ONLY. Inlines a drawing: lab drafts from src/design-lab/artwork/ or the site's
+ * existing drawings from src/assets/artwork/ (read-only). `fit` sizes it inside a box of a
+ * given ratio (for equal-height figure rows); otherwise it keeps its own proportions.
+ */
+const lab = import.meta.glob<string>('../artwork/*.svg', { query: '?raw', import: 'default', eager: true });
+const site = import.meta.glob<string>('../../assets/artwork/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: string;
+  source?: 'lab' | 'site';
+  label: string;
+  dark?: boolean;
+  class?: string;
+}
+const { name, source = 'lab', label, dark = false, class: cls = '' } = Astro.props;
+const files = source === 'lab' ? lab : site;
+const dir = source === 'lab' ? '../artwork' : '../../assets/artwork';
+const raw = (dark && files[`${dir}/${name}-dark.svg`]) || files[`${dir}/${name}.svg`];
+if (!raw) throw new Error(`Design lab: drawing "${name}" (${source}) not found`);
+const svg = raw
+  .replace(/<svg\b[^>]*>/, (tag) =>
+    tag
+      .replace(/ (width|height|data-surface)="[^"]*"/g, '')
+      .replace('<svg', `<svg role="img" aria-label="${label.replace(/"/g, '&quot;')}" focusable="false" preserveAspectRatio="xMidYMid meet"`),
+  );
+---
+
+<div class:list={['lab-art', cls]} data-lab-art={name}><Fragment set:html={svg} /></div>

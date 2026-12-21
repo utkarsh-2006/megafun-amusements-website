@@ -36,10 +36,10 @@ Every piece of copy and every factual claim on the site, with where it lives, wh
 | Page (URL) | SEO title | Meta description | H1 | H2 headings |
 |---|---|---|---|---|
 | `/` | Amusement Attractions Manufacturer & Turnkey Projects \| Mega Fun Amusements | Chennai-based amusement attractions manufacturer: immersive theatres, virtual reality attractions and amusement equipment, with turnkey solutions from concept to commissioning. | Amusement Attractions Manufacturer \| Innovative Entertainment Solutions \| Turnkey Projects | About Mega Fun Amusements · Our Attraction Portfolio · Planned around the venue · Engineering Expertise & Innovation · Complete Turnkey Amusement Solutions · Creating Memorable Entertainment Experiences · Have a venue or project in mind? |
-| `/attractions/` | Attractions \| Mega Fun Amusements | The attractions Mega Fun Amusements manufactures and supplies, grouped by format, with details for each attraction. | Attractions built around the guest experience | Immersive Theatre Systems · Virtual Reality Attractions · Illusion Experiences · Themed Indoor Attractions · Interactive Entertainment Machines · Not sure which attraction fits? |
+| `/attractions/` | Attractions \| Mega Fun Amusements | The attractions Mega Fun Amusements manufactures and supplies, grouped by format, with details for each attraction. | Our Attractions | Immersive Theatre Systems · Virtual Reality Attractions · Illusion Experiences · Themed Indoor Attractions · Interactive Entertainment Machines · Not sure which attraction fits? |
 | `/attractions/category/illusion-experiences/` | Illusion Experiences \| Mega Fun Amusements | Walk-in illusion rooms and photo installations that play with perspective, reflection and scale. | Illusion Experiences | Ames Room · Beuchet Chair · Face Swap Illusion · Head on a Platter · Infinite Hexagon · Infinite Room · Infinite Tunnel · Kaleidoscope Illusion · Mirror Maze · Tilt Room · Have a venue or project in mind? |
 | `/attractions/mirror-maze/` | Mirror Maze \| Mega Fun Amusements | A walk-through maze where mirrors multiply every path and reflection. | Mirror Maze | What guests experience · Planning and installation · Related attractions · Planning a venue with Mirror Maze? |
-| `/turnkey-engineering/` | Turnkey & Engineering \| Mega Fun Amusements | How Mega Fun Amusements delivers attraction projects, from concept and attraction selection to manufacturing, installation and commissioning. | A project partner from first idea to opening day | How a project runs · Technical capabilities · Where it’s made · Have a venue or project in mind? |
+| `/turnkey-engineering/` | Turnkey & Engineering \| Mega Fun Amusements | How Mega Fun Amusements helps plan attraction projects: choosing attractions, laying out the venue, and the stages from concept to opening. | Planning and developing attraction projects | Spatial Planning · How We Work (preview) · Engineering & Manufacturing (preview) · Have a venue or project in mind? |
 | `/updates/` | Updates & Gallery \| Mega Fun Amusements | Company updates, announcements and a photo gallery from Mega Fun Amusements. | Company updates | No updates published yet · Gallery · Have a venue or project in mind? |
 | `/contact/` | Contact \| Mega Fun Amusements | Contact Mega Fun Amusements: send an enquiry from this page, email, phone or WhatsApp us, and find our Chennai office. | Discuss a project, or just get in touch | Your enquiry · Office location |
 | `/privacy/` | Privacy \| Mega Fun Amusements | How the Mega Fun Amusements website handles information. | Privacy | Enquiries sent from the contact page · WhatsApp · Cookies · Analytics · Videos · Map · Hosting · Questions |
@@ -76,17 +76,29 @@ The closing tagline of your draft ("Mega Fun Amusements — Engineering Innovati
 ## 3. Other pages — body copy
 
 ### Attractions `/attractions/`
-- Lead: "What we manufacture and supply. Each group brings together attractions that share a format; open any attraction for how it works, its formats and what to plan for." ✍️ ("manufacture and supply" ⚠️ C1)
+- (20 Dec 2026, Phase 1) H1 "Our Attractions"; meta line "{n} attractions in {n} groups" (computed).
+- Statement: "Motion theatres, themed walkthroughs, illusion attractions, virtual reality equipment and shooting simulators, manufactured in Chennai and installed at the venue." ✍️ ("manufactured" ⚠️ C1; "in Chennai" — the company is Chennai-based [S1], where it manufactures is not separately confirmed ⚠️ C1; "installed at the venue" ⚠️ C2)
+- Group text is each category's `summary`; entry text is each product's `summary`. Entries without a page carry "Enquire about {name}" / "Enquire"; drawings carry "Illustration of how it works; not a photograph."
+- Superseded: the previous H1 "Attractions built around the guest experience" and its lead "What we manufacture and supply…".
 - Empty state (production today): "Our attraction catalogue is being prepared" / "Detailed attraction pages will appear here once product information and photographs are approved. Ask us about a specific attraction in the meantime." ✍️
 - The separate Gallery section was removed from attraction pages. Product photographs now sit with each product: the lead image plus a row of thumbnails under it, all opening in the image viewer.
 
-### Attraction detail `/attractions/{slug}/`
-Fixed headings ✍️: "What guests experience", "Available formats and variants", "Planning and installation", "Need full technical specifications?", "Suitable venues", "Where it's installed", "Related attractions". All product facts are in §4.
+### Attractions catalogue — presentation (21 Dec 2026)
+- Category order: Themed Indoor Attractions, Immersive Theatre Systems, Virtual Reality Attractions, Interactive Entertainment Machines, Illusion Experiences (last). Filters and the contact form's category list follow it.
+- No review or classification badges on screen (removed: "Awaiting approval", "Needs confirmation", "Principle diagram", "Not to scale", "Not a photograph", "Photograph(s)" caption suffixes, "Photographs awaiting supply"). They show only in reviewer mode on preview builds. Drawing classes: src/config/artwork.ts; captions that explain an illustrative drawing in words are unchanged (theatre plan, walkthrough layout, maze).
+- Features withheld until confirmed: see docs/COMPANY_FACTS_TO_CONFIRM.md (21 Dec 2026 note).
 
-### Turnkey & Engineering `/turnkey-engineering/`
-- H1 "A project partner from first idea to opening day" ✍️. Lead: "For venue owners and developers who want one accountable partner for their attractions. Below is each stage and capability we deliver, labelled by who delivers it." ✍️/⚠️
-- Sections from records: "How a project runs" (stages), "Technical capabilities", "Where it's made" (facility), "Current credentials" (when ≥2).
-- Empty state (production today): "Delivery details are being confirmed" ✍️
+### Attraction detail `/attractions/{slug}/`
+Phase 3 (21 Dec 2026, in review). Fixed headings ✍️: "What guests experience", "Photographs", "Film" ("Short clips of the {name}, without sound."), "Specifications" (only when the record has specifications), "Where it’s installed", "More {category}". Record column labels: Category, Format(s), Features, Suitable venues. Drawing section headings come from the drawing registry: "Seating and Room Layout" (Motion Theatre), "Form and Installation" (9D VR Egg, preview only until Q-EGG1), "Planning the Route" (Haunted House), "How It Works" (Mirror Maze, preview only until Q-ID1/Q-MM1). Drawing captions and classes: docs/ILLUSTRATION_CONCEPT_EXPANSION.md §13. Enquiry close: "Planning a venue with the {name}?"; when no specifications are published its lead is "Detailed specifications and installation requirements are shared on request, matched to your site. Tell us about the site, the audience and the timeline." (the first sentence is the earlier approved wording). Figure captions use each photograph's own caption. All product facts are in §4. *Superseded:* "Available formats and variants", "Planning and installation", "Need full technical specifications?".
+
+### Turnkey & Engineering `/turnkey-engineering/` (rebuilt 21 Dec 2026; plan: docs/TURNKEY_PAGE_PLAN.md; copy: `pageCopy.turnkey`)
+- H1 shown: "Planning and developing attraction projects" ✍️. Withheld original "One partner from first idea to opening day" (C2).
+- Lead: "We help venue owners and developers plan attraction projects: which attractions suit the space and its visitors, how they fit together, and how a project moves from the first idea to opening day." ✍️ (C7-type process description).
+- **Spatial Planning:** body paragraph plus four considerations (Attractions, Space, Audience, Circulation) ✍️. Fig. 1 `venue-concept-zoned` (conceptual; caption says "Not a real project, layout or scale").
+- **How We Work** (only when stage records are publishable; preview today): six stage records on the stage diagram, grouped Plan / Develop / Deliver (a reading aid, not a claim about who delivers). Lead shown: "Every attraction project moves through these six stages… Tell us where yours stands." ✍️. Withheld: "A project can join at any of them" (C2). Delivery-model tags are reviewer-only.
+- **Engineering & Manufacturing** (only when the company film or a confirmed capability can be shown; preview today, because the film is `rights: pending`): the YouTube compilation `showcase-compilation` (also on Home). Lead: "Engineering is easiest to judge in a finished attraction. This film was recorded inside several Mega Fun attractions." ✍️. "Seen in the film" links to Illusion Experiences, Haunted House and Jungle Safari, with notes taken from the record's text alternative. Withheld: in-house disciplines (C5) and FRP facility (C6). The capability records (disciplines, PLC/show control, FRP) are reviewer-only until confirmed. The two Motion Theatre clips no longer appear on this page.
+- SEO description shown: "How Mega Fun Amusements helps plan attraction projects…" Withheld: "delivers attraction projects" (C2).
+- Production today: Introduction, Spatial Planning and the enquiry. The "Delivery details are being confirmed" box is removed.
 
 ### Updates `/updates/` — two sections
 1. **Company updates**: H1 "Company updates"; lead "Dated announcements on new attractions, projects and company developments, followed by our photo gallery."; empty state "No updates published yet". No articles exist 🚫.
@@ -196,6 +208,8 @@ Mirror Maze no longer carries a secondary *Themed walkthroughs* tag, so it appea
 ---
 
 ## 7. Claims needing verification
+
+*21 Dec 2026: every claim below that is still open is gated sentence by sentence on all pages (src/lib/claims.ts); see the audit note in docs/COMPANY_FACTS_TO_CONFIRM.md for what visitors see instead. C1 and C2 remain visible pending the owner's decision.*
 
 | # | Claim | Appears in | Source | Status |
 |---|---|---|---|---|

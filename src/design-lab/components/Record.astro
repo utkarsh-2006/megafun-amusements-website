@@ -1,0 +1,42 @@
+---
+/**
+ * DESIGN LAB ONLY. The product record (Structure's metadata column): label above value, each
+ * value with its source. Only sourced values appear; anything awaiting confirmation is marked.
+ */
+export interface RecordRow {
+  label: string;
+  value: string;
+  /** Where the value comes from. */
+  source?: string;
+  /** Open question IDs; the value is then shown as provisional. */
+  pending?: string[];
+  /** The whole row is a review note (e.g. availability awaiting confirmation). */
+  review?: boolean;
+}
+interface Props {
+  rows: RecordRow[];
+  class?: string;
+}
+const { rows, class: cls = '' } = Astro.props;
+---
+
+<dl class:list={['lab-record', cls]}>
+  {
+    rows.map((r) => (
+      <div data-review={r.review || undefined}>
+        <dt>{r.label}</dt>
+        <dd>
+          {r.value}
+          {r.source && <small data-review>{r.source}</small>}
+          {r.pending && r.pending.length > 0 && (
+            <span class="mt-1.5 flex flex-wrap gap-1.5">
+              {r.pending.map((q) => (
+                <span class="lab-pending">Pending · {q}</span>
+              ))}
+            </span>
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
