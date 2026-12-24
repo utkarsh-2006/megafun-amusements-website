@@ -4,7 +4,7 @@
  * the visitor presses play (no third-party requests on page load). Without JS the
  * button is a plain link to the video on its host.
  */
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { Play } from '@lucide/astro';
 import type { Media } from '../lib/resolve.ts';
@@ -14,6 +14,11 @@ interface Props {
   poster?: ImageMetadata;
   posterAlt?: string;
   /**
+   * A page's own poster, shown in place of the film record's: `wide`, and a closer 16:9 crop
+   * (`narrow`) below 640px, where a labelled picture would be too small to read. Both undimmed.
+   */
+  cover?: { wide: ImageMetadata; narrow: ImageMetadata; sizes?: string };
+  /**
    * 'feature' (Turnkey & Engineering): a larger poster with a bottom scrim, and a labelled play
    * control ("Play film" and the film's title) at the lower left. Default: the centred play button.
    */
@@ -21,7 +26,7 @@ interface Props {
   /** Feature: the label beside the play control. */
   playLabel?: string;
 }
-const { media, poster, variant = 'default', playLabel = 'Play film' } = Astro.props;
+const { media, poster, cover, variant = 'default', playLabel = 'Play film' } = Astro.props;
 const ext = media.external!;
 const embed =
   ext.provider === 'youtube'
@@ -29,6 +34,8 @@ const embed =
     : `https://player.vimeo.com/video/${encodeURIComponent(ext.id)}?autoplay=1&dnt=1`;
 const watch = ext.provider === 'youtube' ? `https://www.youtube.com/watch?v=${encodeURIComponent(ext.id)}` : `https://vimeo.com/${encodeURIComponent(ext.id)}`;
 const title = media.caption ?? media.alt ?? 'Video';
+const coverSizes = cover?.sizes ?? '(min-width:1024px) 50vw, 100vw';
+const narrow = cover && (await getImage({ src: cover.narrow, widths: [480, 800, 1280], sizes: '100vw', format: 'webp' }));
 ---
 
 <div class="absolute inset-0 bg-ink-950" data-video data-embed={embed} data-title={title}>
@@ -51,7 +58,13 @@ const title = media.caption ?? media.alt ?? 'Video';
       </>
     ) : (
       <>
-        {poster && <Image src={poster} alt="" widths={[640, 1280]} sizes="(min-width:1024px) 60vw, 100vw" class="absolute inset-0 size-full object-cover opacity-80" />}
+        {cover && narrow && (
+          <picture>
+            <source media="(max-width: 639px)" srcset={narrow.srcSet.attribute} sizes="100vw" type="image/webp" />
+            <Image src={cover.wide} alt="" widths={[640, 960, 1280, 1920]} sizes={coverSizes} class="absolute inset-0 size-full object-cover" />
+          </picture>
+        )}
+        {!cover && poster && <Image src={poster} alt="" widths={[640, 1280]} sizes="(min-width:1024px) 60vw, 100vw" class="absolute inset-0 size-full object-cover opacity-80" />}
         <a href={watch} class="group absolute inset-0 flex items-center justify-center" data-video-play rel="noopener" target="_blank">
           <span class="flex size-20 items-center justify-center rounded-full bg-white/95 text-ink-900 shadow-lift transition-transform duration-300 group-hover:scale-105">
             <Play class="ml-1 size-8" aria-hidden="true" />

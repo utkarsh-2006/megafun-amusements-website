@@ -42,3 +42,24 @@ test('the page loads the viewer on request only, and only on the Motion Theatre 
   assert.match(page, /has3d \? <InstallationViewer/);
   for (const s of [800, 1280, 1920, 2560]) for (const e of ['avif', 'webp']) assert.ok(existsSync(`src/assets/installation/installation-${s}.${e}`));
 });
+
+test('every component has a real explanation and a point on the model to join it to', () => {
+  const parts = VIEWS.filter((v) => v.part);
+  assert.deepEqual(parts.map((v) => v.n), ['Seats', 'Lap belt', 'Hand grips', 'Motion base', 'Foot bar', 'Safety rail', 'Projection screen']);
+  for (const v of parts) {
+    assert.equal(v.at?.length, 3, `${v.n} needs a point`);
+    assert.ok(v.t.length > 80, `${v.n} needs more than a label`);
+  }
+  // Owner, 25 Dec 2026: notes explain the attraction, never what a camera angle leaves out.
+  for (const v of VIEWS) assert.doesNotMatch(JSON.stringify(v), /hidden|not shown|not visible/i, v.n);
+});
+
+test('what guests experience is written once per layout, under the viewer on the Motion Theatre page', () => {
+  const page = readFileSync('src/pages/attractions/[slug].astro', 'utf8');
+  const viewer = page.indexOf('<InstallationViewer fig');
+  const first = page.indexOf('What guests experience</h2>');
+  assert.ok(viewer > 0 && first > viewer && first < page.indexOf('{!has3d && <section'));
+  assert.doesNotMatch(page, /InstallationDetails/);
+  // On this page the email link stands under the experience text and the opening carries no actions.
+  assert.match(page, /!a\.retired && !has3d &&/);
+});

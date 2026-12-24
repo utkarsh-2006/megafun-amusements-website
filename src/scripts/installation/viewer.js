@@ -119,7 +119,7 @@ export async function createViewer(canvas, { url, home, limits = {}, noShadow = 
   const sm = mul(ortho(rad * 1.02, 1, rad * 4), look(mid.map((v, i) => v + L[i] * rad * 2), mid)); let shadowDirty = true, highlight = null;
   const rect = [mid[0], mid[2], (hi[0] - lo[0]) / 2, (hi[2] - lo[2]) / 2];
 
-  const cam = { ...home, target: [...home.target] }; let anim = null, vp = null, raf = 0, dead = false, frames = 0;
+  home = { shift: 0, ...home }; const cam = { ...home, target: [...home.target] }; let anim = null, vp = null, raf = 0, dead = false, frames = 0;
   const lim = { minDist: 1.5, maxDist: home.dist * 1.35, minPitch: -2, maxPitch: 72, ...limits };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const fix = () => { cam.pitch = clamp(cam.pitch, lim.minPitch, lim.maxPitch); cam.dist = clamp(cam.dist, lim.minDist, lim.maxDist); };
@@ -128,7 +128,7 @@ export async function createViewer(canvas, { url, home, limits = {}, noShadow = 
 
   function draw(now) {
     raf = 0; if (gl.isContextLost()) return;
-    if (anim) { const t = clamp((now - anim.t0) / anim.ms, 0, 1), e = 1 - (1 - t) ** 4; for (const k of ['yaw', 'pitch', 'dist']) cam[k] = anim.from[k] + (anim.to[k] - anim.from[k]) * e; cam.target = anim.from.target.map((v, i) => v + (anim.to.target[i] - v) * e); if (t < 1) ask(); else anim = null; }
+    if (anim) { const t = clamp((now - anim.t0) / anim.ms, 0, 1), e = 1 - (1 - t) ** 4; for (const k of ['yaw', 'pitch', 'dist', 'shift']) cam[k] = anim.from[k] + (anim.to[k] - anim.from[k]) * e; cam.target = anim.from.target.map((v, i) => v + (anim.to.target[i] - v) * e); if (t < 1) ask(); else anim = null; }
     const dpr = Math.min(devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (!w || !h) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.enable(gl.DEPTH_TEST);
@@ -136,6 +136,7 @@ export async function createViewer(canvas, { url, home, limits = {}, noShadow = 
       for (const d of solid) if (visible[d.group] && !(noShadow && noShadow.test(d.mesh))) { gl.bindVertexArray(d.vao); gl.drawElementsInstanced(gl.TRIANGLES, d.n, d.type, 0, d.inst); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
     const eye = eyeOf(), asp = w / h, fov = asp > 1.7 ? 19 : 2 * Math.atan(Math.tan(19 * Math.PI / 360) * 1.7 / asp) * 180 / Math.PI;      // narrow screens keep the whole width in view
     vp = mul(persp(clamp(fov, 19, 50) * Math.PI / 180, asp, .1, 60), look(eye, cam.target));
+    for (let c = 0; c < 16; c += 4) vp[c] += cam.shift * vp[c + 3];      // shift: moves the picture sideways (-1 to 1) without turning it, to leave room for a note
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.useProgram(main.p); const u = main.u; gl.uniformMatrix4fv(u.vp, false, vp); gl.uniformMatrix4fv(u.sm, false, sm); gl.uniform3fv(u.eye, eye); gl.uniform3fv(u.L, L); gl.uniform1i(u.sh, 0); { const t = (cam.yaw - lightYaw) * Math.PI / 180; gl.uniform2f(u.turn, Math.cos(t), Math.sin(t)); }
     for (const d of solid) { if (!visible[d.group]) continue; d.two ? gl.disable(gl.CULL_FACE) : gl.enable(gl.CULL_FACE); gl.uniform3fv(u.base, d.base); gl.uniform1f(u.metal, d.metal); gl.uniform1f(u.rough, d.rough); gl.uniform1f(u.hl, highlight && highlight(d) ? 1 : 0);
@@ -164,10 +165,11 @@ export async function createViewer(canvas, { url, home, limits = {}, noShadow = 
   const goal = () => (anim ? anim.to : cam);
   const api = {
     go(to, ms = 900) { const from = { ...cam, target: [...cam.target] }, t = { ...from, ...to }; t.yaw = from.yaw + ((((t.yaw - from.yaw) % 360) + 540) % 360) - 180; if (calm.matches || !ms) { Object.assign(cam, t); anim = null; } else anim = { from, to: t, t0: performance.now(), ms }; ask(); },
-    zoom(f) { api.go({ dist: clamp(goal().dist * f, lim.minDist, lim.maxDist), yaw: goal().yaw, pitch: goal().pitch, target: goal().target }, 260); },
-    turn(dy, dp) { const g = goal(); api.go({ yaw: g.yaw + dy, pitch: clamp(g.pitch + dp, lim.minPitch, lim.maxPitch), dist: g.dist, target: g.target }, 260); },
+    zoom(f) { api.go({ dist: clamp(goal().dist * f, lim.minDist, lim.maxDist), yaw: goal().yaw, pitch: goal().pitch, target: goal().target, shift: goal().shift }, 260); },
+    turn(dy, dp) { const g = goal(); api.go({ yaw: g.yaw + dy, pitch: clamp(g.pitch + dp, lim.minPitch, lim.maxPitch), dist: g.dist, target: g.target, shift: g.shift }, 260); },
     show(group, v) { visible[group] = v; shadowDirty = true; ask(); }, mark(fn) { highlight = fn; ask(); }, redraw: ask,
     project(p) { if (!vp) return null; const c = [0, 1, 3].map((r) => vp[r] * p[0] + vp[4 + r] * p[1] + vp[8 + r] * p[2] + vp[12 + r]); return c[2] <= 0 ? null : [(c[0] / c[2] * .5 + .5) * canvas.clientWidth, (.5 - c[1] / c[2] * .5) * canvas.clientHeight]; },
+    get yaw() { return cam.yaw; },
     get stats() { return { triangles, draws: draws.length, frames, cam: { ...cam }, error: gl.getError() }; },
     destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); on.forEach(([k, f]) => canvas.removeEventListener(k, f)); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };

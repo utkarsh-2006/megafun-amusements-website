@@ -119,14 +119,23 @@ From `lg` up, the ribbon SVG is placed in a percentage box inside the hero (`top
 
 ## Motion Theatre 3D viewer
 
-Only the Motion Theatre page has it (`has3d` in `src/pages/attractions/[slug].astro`). `InstallationViewer.astro` replaces the opening drawing with a render that opens into the 3D model; `InstallationDetails.astro` adds three close renders to About. The `motion-theatre` drawing stays on the record, because other pages and the catalogue fallback use it, and `theatre-sheet` stays on the page.
+Only the Motion Theatre page has it (`has3d` in `src/pages/attractions/[slug].astro`). `InstallationViewer.astro` replaces the opening drawing with a render that opens into the 3D model and explains its components. What guests experience and the record's facts follow directly under it, so this page has no separate About section. The `motion-theatre` drawing stays on the record, because other pages and the catalogue fallback use it, and `theatre-sheet` stays on the page.
 
 - `src/scripts/installation/viewer.js` is a small WebGL 2 viewer with no libraries (16 KB). It and the model load on the first press of "Explore in 3D" or of a view button. Nothing moves until a visitor asks.
 - `views.js` lists the views, their text, which groups each hides, and whether the screen shows. The first view is the complete installation.
+- **Component notes** (owner, 25 Dec 2026): a view with `part: true` is a component. Choosing one turns the model to it and shows one note, joined to the point `at` by a fine line. From 1024 px the note stands in the stage and the model steps aside (`shift`); below that it sits under the stage, the line drops to it, and the controls move to the top. The line is drawn only while the part is in the picture and seen from roughly the side it was shown from. Never show more than one note or line at once.
+- Notes explain the attraction and its parts. Never add notices about what a view hides or does not show (owner, 25 Dec 2026). Write notes from confirmed content only.
+- The page's opening has no actions; "Email about this attraction" stands under the experience text. The opening and that section share one grid (columns 1–6 and 7–12).
 - The model's top-level nodes are the groups (`RAILS`, `SKIRTS`, `SCREEN` and so on) that views and the screen button switch.
 - Behind the screen, the viewer reduces it to an outline so it never hides the seats.
-- Without JavaScript or WebGL 2, or if the model fails to load, the picture and caption remain. All panel text is laid out from the start, so opening the model moves nothing.
+- Without JavaScript or WebGL 2, or if the model fails to load, the picture remains and the component notes are listed as text. On small screens every note is laid out from the start, so opening the model moves nothing.
 - `tests/installation-viewer.test.ts` checks that the model, the views and the page agree. The master copies of `viewer.js` and `views.js` are in `3d-poc/motion-theatre-installation/50_web/viewer/`; change both together.
+
+## Hero scene
+
+`HeroScene.astro` places the approved Motion Theatre artwork (one transparent picture, `src/assets/hero/`) in the hero. From 1024 px it is absolutely positioned on the right, in front of the curve; it does not affect the panel's height. Below 1280 px it keeps to the bottom so the audience stays clear of the tagline; from 1280 px it is vertically centred. Below 1024 px a separate mobile picture is stacked under the button.
+
+With a mouse, `motion.ts` turns the whole picture as **one rigid plane** (at most 2.6° left/right, 1.8° up/down, 6 px of drift) and eases it back to rest when the pointer leaves. The pivot is the audience (`transform-origin: 20% 74%`), so the screen and T-Rex travel furthest without being separated. Never transform people, seats, screen or dinosaur individually. It does not run on touch, below 1024 px or under reduced motion, and the text is never transformed.
 
 ## Office map
 

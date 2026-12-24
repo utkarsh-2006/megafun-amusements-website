@@ -1,4 +1,4 @@
-export interface Pose { yaw: number; pitch: number; dist: number; target: number[] }
+export interface Pose { yaw: number; pitch: number; dist: number; target: number[]; shift?: number }
 export interface Viewer {
   go(to: Partial<Pose>, ms?: number): void;
   zoom(factor: number): void;
@@ -7,6 +7,7 @@ export interface Viewer {
   project(point: number[]): [number, number] | null;
   redraw(): void;
   destroy(): void;
+  readonly yaw: number;
   readonly stats: { triangles: number; draws: number; frames: number; cam: Pose; error: number };
 }
 export function createViewer(

@@ -29,6 +29,10 @@ expires: 2028-01-01             # if the licence or release expires
 
 The attraction page and its card switch from the placeholder to the real asset with no layout change, because every slot has a fixed aspect ratio. Recommended crops: attraction lead 4:3, card 4:3, hero tiles 4:5 and 3:4, project 3:2, case-study hero 21:9, news cover 16:9. Keep the subject centred, since frames crop with `object-cover`.
 
+## Hero artwork
+
+`src/assets/hero/` holds the approved Motion Theatre illustration, already compressed, with transparency: desktop 1000/1500/2000 px and mobile 750/1100 px wide, each as AVIF and WebP. `HeroScene.astro` serves these files as they are (Astro does not re-encode them). It is an illustration, not a photograph of a product, and its alt text says so. The masters and Blender sources are outside this repository, in `3d-poc/motion-theatre-hero/` (`50_final/v004/`); export with `scripts/v004/export_web.py`.
+
 ## Motion Theatre 3D installation
 
 `src/assets/installation/` holds the approved 32-seat model with its projection screen, exported from Blender:
@@ -37,7 +41,6 @@ The attraction page and its card switch from the placeholder to the real asset w
 |---|---|
 | `motion-theatre.glb` | The model for the viewer, 767 KB (481 KB gzipped). Loads only when a visitor asks for it. |
 | `installation-{800,1280,1920,2560}.{avif,webp}` | The complete installation, transparent. The page's opening picture. |
-| `from-the-seats.webp`, `seat.webp`, `motion-base.webp` | Renders shown in About. Astro makes the sizes. |
 
 These are renders, never photographs: they stay out of Photographs & Videos, and the captions say what they are. The seating follows photographs of one installed theatre. **The screen's size, distance and height, and the film on it, are visual estimates**, and the page says they are illustrative. Do not quote dimensions from the model. Sources, assumptions and Blender files are outside this repository, in `3d-poc/motion-theatre-installation/` (`00_docs/EVIDENCE.md`). To update: `scripts/v002/add_screen_glb.py` writes the GLB and `scripts/v002/site_assets.py` the pictures; copy both here.
 

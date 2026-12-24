@@ -4,11 +4,17 @@
  * The picture is the page's visual; the model (one GLB, about 0.8 MB) and the viewer code load only when a visitor
  * presses "Explore in 3D" or picks a view. Without JavaScript or WebGL 2 the picture and its caption remain.
  *
- * Presented as a plate, like Drawing.astro: sheet, title strip, caption. The controls and the longest description
+ * Components are explained inside the model: choosing one turns the model to it and shows one note, joined to the part
+ * by a fine line. From 1024px the note stands in the stage and the model moves aside for it; below that it sits directly
+ * under the stage and the line runs down to it. Nothing is annotated until a visitor chooses. Where the model cannot
+ * run, the component notes are listed as text, so no information depends on 3D.
+ *
+ * Presented as a plate, like Drawing.astro: sheet and title strip. The controls and, on small screens, the longest note
  * are laid out from the start, so opening the model moves nothing on the page.
  * Sources, assumptions and exports: docs/MEDIA_GUIDE.md → Motion Theatre 3D installation.
  */
 import type { ImageMetadata } from 'astro';
+import { X } from '@lucide/astro';
 import modelUrl from '../assets/installation/motion-theatre.glb?url';
 import { VIEWS } from '../scripts/installation/views.js';
 
@@ -24,11 +30,14 @@ const srcset = (ext: string) =>
     .sort((a, b) => a.width - b.width)
     .map((m) => `${m.src} ${m.width}w`)
     .join(', ');
+const all = VIEWS.map((v, i) => ({ ...v, i }));
+const groups = [{ label: 'Components', items: all.filter((v) => v.part) }, { label: 'Views', items: all.filter((v) => !v.part) }];
 const sizes = '(min-width: 90rem) 82rem, 94vw';
 ---
 
 <figure class="iv" data-installation data-model={modelUrl}>
   <div class="sheet">
+    <div class="body">
     <div class="stage3d" data-stage>
       <picture>
         <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
@@ -53,27 +62,34 @@ const sizes = '(min-width: 90rem) 82rem, 94vw';
         <button type="button" class="sq" aria-label="Zoom out" data-zoom="1.25">−</button>
       </div>
     </div>
+      <svg class="leader" aria-hidden="true" data-leader><polyline /></svg>
+      <div class="notes" data-notes>
+        {all.map((v) => (
+          <div class:list={['note', { on: v.i === 0, part: v.part }]} data-note>
+            <p class="name">{v.n}</p>
+            <p>{v.t}</p>
+          </div>
+        ))}
+        <button type="button" class="close" aria-label="Close the note" data-close><X aria-hidden="true" /></button>
+      </div>
+    </div>
     <div class="panel" data-panel>
-      <div>
-        <div class="views" role="group" aria-label="Views and components">
-          {VIEWS.map((v, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-view={i}>{v.n}</button>)}
+      {groups.map((g) => (
+        <div role="group" aria-label={g.label}>
+          <p class="meta" aria-hidden="true">{g.label}</p>
+          <div class="views">{g.items.map((v) => <button type="button" aria-pressed={v.i === 0 ? 'true' : 'false'} data-view={v.i}>{v.n}</button>)}</div>
         </div>
-        <p class="help">Drag to turn. Pinch, or hold Ctrl and scroll, to zoom. With the keyboard: arrow keys, plus, minus and Home.</p>
-      </div>
-      <div class="notes" aria-hidden="true">
-        {VIEWS.map((v, i) => <p class:list={{ on: i === 0 }} data-note><b>{v.n}</b>{v.t}</p>)}
-      </div>
+      ))}
+      <p class="help">Choose a component to read about it. Drag to turn. Pinch, or hold Ctrl and scroll, to zoom. With the keyboard: arrow keys, plus, minus and Home.</p>
       <p class="sr-only" aria-live="polite" data-live></p>
     </div>
     <div class="strip">
       {fig && <span class="fig">{fig}</span>}
-      <span class="title">Complete installation, 32-seat arrangement</span>
+      <span>Complete installation, 32-seat arrangement</span>
+      <span class="basis">3D model built from photographs. The screen’s size, its position and the film are illustrative.</span>
     </div>
   </div>
-  <figcaption>
-    A 3D model of one arrangement, built from photographs of an installed theatre. Seat numbers, tiers and room size differ from one installation to the next. The size and position of the screen are illustrative, and so is the film on it.
-  </figcaption>
-  <noscript><style is:inline>[data-installation] :is([data-start], [data-panel]) { display: none !important; }</style></noscript>
+  <noscript><style is:inline>[data-installation] :is([data-start], [data-panel], [data-note]:not(.part), [data-close]) { display: none !important; } [data-installation] [data-notes], [data-installation] .part { display: block !important; position: static !important; visibility: visible !important; width: auto !important; }</style></noscript>
 </figure>
 
 <script>
@@ -87,7 +103,11 @@ const sizes = '(min-width: 90rem) 82rem, 94vw';
     const toggle = q<HTMLButtonElement>('[data-screen]');
     const dot = q('[data-dot]');
     const live = q('[data-live]');
-    const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const box = q('[data-notes]');
+    const leader = q<HTMLElement>('[data-leader]');
+    const line = q('[data-leader] polyline');
+    const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')].sort((a, b) => Number(a.dataset.view) - Number(b.dataset.view));
+    const wide = matchMedia('(min-width: 64rem)');
     const notes = [...root.querySelectorAll<HTMLElement>('[data-note]')];
     let viewer: Viewer | undefined;
     let loading = false;
@@ -96,8 +116,7 @@ const sizes = '(min-width: 90rem) 82rem, 94vw';
 
     if (!document.createElement('canvas').getContext('webgl2')) {
       // The picture and its caption stay; nothing on screen promises a model that cannot run.
-      start.hidden = true;
-      q('[data-panel]').hidden = true;
+      root.classList.add('plain');
       continue;
     }
 
@@ -110,13 +129,34 @@ const sizes = '(min-width: 90rem) 82rem, 94vw';
       current = i;
       views.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
       notes.forEach((n, k) => n.classList.toggle('on', k === i));
+      box.classList.toggle('open', i > 0);
       live.textContent = `${VIEWS[i].n}. ${VIEWS[i].t}`;
+    };
+    // In the stage the note takes the right-hand side, so the model stands a little to the left of the middle.
+    const poseOf = (i: number) => ({ ...VIEWS[i].v, shift: wide.matches && (VIEWS[i].part || VIEWS[i].aside) ? -0.26 : 0 });
+    // One fine line from the note to the part: sideways in the stage, straight down to the text on small screens.
+    // It is only drawn while the part is in the picture and seen roughly from the side it was shown from.
+    const connect = (v: Viewer) => {
+      const { at, v: pose } = VIEWS[current];
+      const open = box.classList.contains('open');
+      const p = at && open ? v.project(at) : null;
+      const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+      const turned = Math.abs(((((v.yaw - pose.yaw) % 360) + 540) % 360) - 180);
+      const edge = wide.matches ? box.offsetLeft : w;
+      const seen = !!p && turned < 75 && p[0] > 12 && p[1] > 12 && p[1] < h - 12 && p[0] < edge - (wide.matches ? 40 : 12);
+      dot.style.display = seen ? 'block' : 'none';
+      leader.style.display = seen ? 'block' : 'none';
+      if (!p || !seen) return;
+      dot.style.transform = `translate(${p[0]}px, ${p[1]}px)`;
+      const y = box.offsetTop + 32;
+      const route = wide.matches ? [[edge, y], [edge - 28, y], p] : [p, [p[0], h]];
+      line.setAttribute('points', route.map((c) => c.map((n) => n.toFixed(1)).join()).join(' '));
     };
     const select = (i: number, jump = false) => {
       const view = VIEWS[i];
       for (const group of ['RAILS', 'SKIRTS']) viewer?.show(group, !view.hide?.includes(group));
       if (view.screen !== undefined) setScreen(view.screen);
-      viewer?.go(view.v, jump ? 0 : 900);
+      viewer?.go(poseOf(i), jump ? 0 : 900);
       label(i);
     };
     // Showing the screen returns to the view that contains it. Hiding it keeps the visitor's angle, except where the
@@ -132,7 +172,7 @@ const sizes = '(min-width: 90rem) 82rem, 94vw';
       viewer = undefined;
       root.classList.remove('live');
       canvas.tabIndex = -1;
-      dot.style.display = 'none';
+      dot.style.display = leader.style.display = 'none';
       start.disabled = false;
       start.textContent = 'Explore in 3D';
       select(0);
@@ -151,12 +191,7 @@ const sizes = '(min-width: 90rem) 82rem, 94vw';
           lightYaw: LIGHT_YAW,
           noShadow: /^FOOT_BAR/,
           onLost: backToPicture,
-          onFrame(v) {
-            const at = VIEWS[current].at;
-            const p = at && v.project(at);
-            dot.style.display = p ? 'block' : 'none';
-            if (p) dot.style.transform = `translate(${p[0]}px, ${p[1]}px)`;
-          },
+          onFrame: connect,
         });
         select(0, true);
         root.classList.add('live');
@@ -174,6 +209,15 @@ const sizes = '(min-width: 90rem) 82rem, 94vw';
     start.addEventListener('click', () => open(0, true));
     views.forEach((b, i) => b.addEventListener('click', () => (viewer ? select(i) : open(i, false))));
     toggle.addEventListener('click', toggleScreen);
+    q('[data-close]').addEventListener('click', () => {
+      box.classList.remove('open');
+      viewer?.go({ shift: 0 });
+      views[current].focus({ preventScroll: true });
+    });
+    canvas.addEventListener('keydown', (e) => {
+      if (e.key === 'Home') select(0);
+    });
+    wide.addEventListener('change', () => viewer?.go({ shift: box.classList.contains('open') ? poseOf(current).shift : 0 }, 0));
     root.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => viewer?.zoom(Number(b.dataset.zoom))));
   }
 </script>
@@ -209,25 +253,60 @@ const sizes = '(min-width: 90rem) 82rem, 94vw';
     background: var(--color-blue-700); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-blue-700); pointer-events: none;
   }
 
-  .panel { display: grid; gap: 1.25rem 3rem; padding: 1.25rem clamp(0.75rem, 3%, 2rem); border-top: 1px solid var(--color-line-strong); }
-  .panel[hidden] { display: none; }
-  .views { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .help { margin-top: 0.9rem; font-size: 0.875rem; line-height: 1.55; color: var(--color-muted); }
-  /* Every description shares one cell, so the panel is as tall as the longest from the start. */
-  .notes { display: grid; }
-  .notes p { grid-area: 1 / 1; visibility: hidden; max-width: 52ch; font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted); }
-  .notes .on { visibility: visible; }
-  .notes b { display: block; font-size: 1.0625rem; font-weight: 600; color: var(--color-text); }
+  /* Note and line. Small screens: under the stage, every note in one cell, so the panel never changes height. */
+  .body { position: relative; }
+  .leader { position: absolute; left: 0; top: 0; display: none; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+  .leader polyline { fill: none; stroke: var(--color-brand-blue); stroke-width: 1.5; }
+  .notes { display: grid; padding: 1.25rem clamp(0.75rem, 3%, 2rem) 0; }
+  .note { grid-area: 1 / 1; visibility: hidden; max-width: 60ch; font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted); }
+  .note.on { visibility: visible; }
+  .name { margin-bottom: 0.25rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; color: var(--color-text); }
+  .close { display: none; }
+
+  .panel { display: grid; gap: 1.25rem 3rem; padding: 1.25rem clamp(0.75rem, 3%, 2rem); }
+  .panel > *, .views { min-width: 0; }
+  .views { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.625rem; }
+  .help { font-size: 0.875rem; line-height: 1.55; color: var(--color-muted); }
+
+  /* No 3D: the picture, and the components explained as text. */
+  .plain :is(.start, .panel, .note:not(.part)) { display: none; }
+  .plain .notes { gap: 1.5rem 3rem; padding-bottom: 1.5rem; }
+  .plain .note { grid-area: auto; visibility: visible; }
 
   .strip {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; padding: 0.625rem clamp(0.75rem, 3%, 2rem);
     border-top: 1px solid var(--color-line-strong); font-size: 0.8125rem; line-height: 1.4; font-weight: 600; color: var(--color-text);
   }
   .fig { font-variant-numeric: tabular-nums; }
-  figcaption { max-width: 68ch; font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted); }
+  .basis { font-weight: 400; color: var(--color-muted); }
 
-  @media (min-width: 64rem) { .panel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
-  /* Phones: a taller stage, so there is room to turn the model. */
-  @media (max-width: 47.99rem) { .stage3d { aspect-ratio: 1; } .notes { order: -1; } }
-  @media (prefers-reduced-motion: reduce) { .stage3d img, canvas { transition: none; } }
+  /* Below the stage the line drops to the text, so the controls keep to the top. */
+  @media (max-width: 63.99rem) { .tools { top: 0.75rem; bottom: auto; } }
+  @media (min-width: 48rem) { .plain .notes { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 64rem) {
+    .basis { margin-left: auto; }
+    /* Header, model, note and buttons fit one screen together, so a note is never chosen out of sight. */
+    .stage3d { width: 100%; max-height: max(27rem, calc(100svh - 18.5rem)); }
+    .panel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); border-top: 1px solid var(--color-line-strong); }
+    .help { grid-column: 1 / -1; }
+    .iv:not(.plain) .notes {
+      position: absolute; top: clamp(1.5rem, 5%, 3rem); right: clamp(1.5rem, 3%, 2.5rem); display: none; width: 20rem;
+      padding: 1.25rem 1.25rem 1.375rem; background: #fff; border: 1px solid var(--color-line-strong);
+    }
+    .live:not(.plain) .notes.open { display: block; animation: note 0.35s both; }
+    .iv:not(.plain) .note { display: none; }
+    .iv:not(.plain) .note.on { display: block; }
+    .iv:not(.plain) .name { padding-right: 2rem; }
+    .close { position: absolute; top: 0.5rem; right: 0.5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--color-muted); cursor: pointer; }
+    .close:hover { color: var(--color-text); }
+    .close :global(svg) { width: 1.125rem; height: 1.125rem; }
+  }
+  @keyframes note { from { opacity: 0; } }
+  /* Phones: a taller stage, and each group of choices on one line that scrolls, so the model stays in sight. */
+  @media (max-width: 47.99rem) {
+    .stage3d { aspect-ratio: 1; }
+    .views { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * clamp(0.75rem, 3%, 2rem)); padding: 0.25rem clamp(0.75rem, 3%, 2rem); scrollbar-width: none; }
+    .views button { flex: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stage3d img, canvas { transition: none; } .live .notes.open { animation: none !important; } }
 </style>

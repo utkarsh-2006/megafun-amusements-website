@@ -7,6 +7,7 @@
  * - Missing files (preview only) render as a labelled development placeholder at 4:3.
  */
 import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { ImageOff } from '@lucide/astro';
 import VideoEmbed from './VideoEmbed.astro';
 import { imageFor, site } from '../lib/content.ts';
@@ -24,8 +25,10 @@ interface Props {
   tone?: 'light' | 'dark';
   /** 'width' (default): fill the parent's width. 'height': fill the parent's height (parent sets it). */
   fit?: 'width' | 'height';
+  /** External films only: this page's own poster (see VideoEmbed). */
+  cover?: { wide: ImageMetadata; narrow: ImageMetadata; sizes?: string };
 }
-const { media, sizes = '100vw', eager = false, class: cls = '', maxHeight, align = 'start', tone = 'light', fit = 'width' } = Astro.props;
+const { media, sizes = '100vw', eager = false, class: cls = '', maxHeight, align = 'start', tone = 'light', fit = 'width', cover } = Astro.props;
 const r = await site();
 const img = media && !media.placeholder && media.kind === 'image' ? imageFor(media) : undefined;
 const poster = media?.kind === 'video' && media.poster ? r.media.get(media.poster) : undefined;
@@ -70,7 +73,7 @@ const capStyle = maxHeight ? `max-height:${maxHeight}` : undefined;
     </div>
   ) : media?.kind === 'video' && media.external ? (
     <div class:list={['relative aspect-video overflow-hidden rounded-[var(--radius-photo)]', cls]}>
-      <VideoEmbed media={media} poster={posterImg} posterAlt={poster?.alt} />
+      <VideoEmbed media={media} poster={posterImg} posterAlt={poster?.alt} cover={cover} />
     </div>
   ) : (
     <div
