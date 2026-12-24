@@ -27,7 +27,7 @@ Identified from what the photographs show: theatre seating rows facing a screen,
 | 2-simulator.jpg | 1256 × 562 | 2.23 | Same theatre from the side | installation | P | motion-theatre-tiered-side |
 | IMG_20240523_104958.jpg | 3264 × 1472 | 2.22 | Close view along a row of leather seats | close-up | P | motion-theatre-seat-row |
 | simulator3.jpeg | 1024 × 768 | 1.33 | Compact theatre, black acoustic panels | wide | P, G | motion-theatre-compact |
-| simulator4.jpeg | 768 × 1024 | 0.75 | Same, along the aisle | wide | P | motion-theatre-compact-aisle |
+| simulator4.jpeg | 768 × 1024 | 0.75 | Same, along the aisle | wide | P | motion-theatre-compact-aisle (record kept; taken off the product page at the owner’s request, 25 Dec 2026) |
 | WhatsApp Image 2018-09-02 at 1.53.01 PM.jpeg | 864 × 1152 | 0.75 | Entrance signed “Xtreem 5D Theater” | context | held (21 Dec 2026: promotional signage, branding and identity unconfirmed, Q-MT5) | motion-theatre-5d-entrance |
 
 **Question:** is “Xtreem 5D Theater” Mega Fun's own branding or a client's? If it is a client's, confirm that the client is happy for it to be shown.

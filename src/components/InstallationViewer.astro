@@ -1,0 +1,233 @@
+---
+/**
+ * Motion Theatre: the complete installation as a picture that becomes an interactive 3D model on request.
+ * The picture is the page's visual; the model (one GLB, about 0.8 MB) and the viewer code load only when a visitor
+ * presses "Explore in 3D" or picks a view. Without JavaScript or WebGL 2 the picture and its caption remain.
+ *
+ * Presented as a plate, like Drawing.astro: sheet, title strip, caption. The controls and the longest description
+ * are laid out from the start, so opening the model moves nothing on the page.
+ * Sources, assumptions and exports: docs/MEDIA_GUIDE.md → Motion Theatre 3D installation.
+ */
+import type { ImageMetadata } from 'astro';
+import modelUrl from '../assets/installation/motion-theatre.glb?url';
+import { VIEWS } from '../scripts/installation/views.js';
+
+interface Props {
+  fig?: string;
+}
+const { fig } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/installation/installation-*.{avif,webp}', { eager: true });
+const srcset = (ext: string) =>
+  Object.entries(files)
+    .filter(([path]) => path.endsWith(ext))
+    .map(([, m]) => m.default)
+    .sort((a, b) => a.width - b.width)
+    .map((m) => `${m.src} ${m.width}w`)
+    .join(', ');
+const sizes = '(min-width: 90rem) 82rem, 94vw';
+---
+
+<figure class="iv" data-installation data-model={modelUrl}>
+  <div class="sheet">
+    <div class="stage3d" data-stage>
+      <picture>
+        <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+        <img
+          src={files['../assets/installation/installation-1280.webp'].default.src}
+          srcset={srcset('webp')}
+          sizes={sizes}
+          width="2560"
+          height="1440"
+          alt="3D render of a complete Motion Theatre installation: two blocks of black motion seats, four rows deep, on red carpeted tiers with a stair aisle between them, facing a large projection screen that shows a dinosaur in a jungle."
+          fetchpriority="high"
+          decoding="async"
+          draggable="false"
+        />
+      </picture>
+      <canvas tabindex="-1" role="img" aria-label="Interactive 3D model of the Motion Theatre installation. Arrow keys turn the model, plus and minus zoom, Home returns to the complete installation." data-canvas></canvas>
+      <span class="dot" aria-hidden="true" data-dot></span>
+      <button type="button" class="btn btn-primary start" data-start>Explore in 3D</button>
+      <div class="tools" data-tools>
+        <button type="button" data-screen>Hide the screen</button>
+        <button type="button" class="sq" aria-label="Zoom in" data-zoom="0.8">+</button>
+        <button type="button" class="sq" aria-label="Zoom out" data-zoom="1.25">−</button>
+      </div>
+    </div>
+    <div class="panel" data-panel>
+      <div>
+        <div class="views" role="group" aria-label="Views and components">
+          {VIEWS.map((v, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-view={i}>{v.n}</button>)}
+        </div>
+        <p class="help">Drag to turn. Pinch, or hold Ctrl and scroll, to zoom. With the keyboard: arrow keys, plus, minus and Home.</p>
+      </div>
+      <div class="notes" aria-hidden="true">
+        {VIEWS.map((v, i) => <p class:list={{ on: i === 0 }} data-note><b>{v.n}</b>{v.t}</p>)}
+      </div>
+      <p class="sr-only" aria-live="polite" data-live></p>
+    </div>
+    <div class="strip">
+      {fig && <span class="fig">{fig}</span>}
+      <span class="title">Complete installation, 32-seat arrangement</span>
+    </div>
+  </div>
+  <figcaption>
+    A 3D model of one arrangement, built from photographs of an installed theatre. Seat numbers, tiers and room size differ from one installation to the next. The size and position of the screen are illustrative, and so is the film on it.
+  </figcaption>
+  <noscript><style is:inline>[data-installation] :is([data-start], [data-panel]) { display: none !important; }</style></noscript>
+</figure>
+
+<script>
+  import { VIEWS, LIGHT_YAW } from '../scripts/installation/views.js';
+  import type { Viewer } from '../scripts/installation/viewer.js';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-installation]')) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const start = q<HTMLButtonElement>('[data-start]');
+    const toggle = q<HTMLButtonElement>('[data-screen]');
+    const dot = q('[data-dot]');
+    const live = q('[data-live]');
+    const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const notes = [...root.querySelectorAll<HTMLElement>('[data-note]')];
+    let viewer: Viewer | undefined;
+    let loading = false;
+    let current = 0;
+    let screenOn = true;
+
+    if (!document.createElement('canvas').getContext('webgl2')) {
+      // The picture and its caption stay; nothing on screen promises a model that cannot run.
+      start.hidden = true;
+      q('[data-panel]').hidden = true;
+      continue;
+    }
+
+    const setScreen = (on: boolean) => {
+      screenOn = on;
+      viewer?.show('SCREEN', on);
+      toggle.textContent = on ? 'Hide the screen' : 'Show the screen';
+    };
+    const label = (i: number) => {
+      current = i;
+      views.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      notes.forEach((n, k) => n.classList.toggle('on', k === i));
+      live.textContent = `${VIEWS[i].n}. ${VIEWS[i].t}`;
+    };
+    const select = (i: number, jump = false) => {
+      const view = VIEWS[i];
+      for (const group of ['RAILS', 'SKIRTS']) viewer?.show(group, !view.hide?.includes(group));
+      if (view.screen !== undefined) setScreen(view.screen);
+      viewer?.go(view.v, jump ? 0 : 900);
+      label(i);
+    };
+    // Showing the screen returns to the view that contains it. Hiding it keeps the visitor's angle, except where the
+    // screen itself was the subject; close-ups of a component are left as they are.
+    const seatingOnly = VIEWS.findIndex((v) => v.screen === false);
+    const toggleScreen = () => {
+      if (!screenOn) return VIEWS[current].screen === undefined ? setScreen(true) : select(0);
+      setScreen(false);
+      if (/^(Complete|Side)/.test(VIEWS[current].n)) label(seatingOnly);
+      else if (VIEWS[current].screen) select(seatingOnly);
+    };
+    const backToPicture = () => {
+      viewer = undefined;
+      root.classList.remove('live');
+      canvas.tabIndex = -1;
+      dot.style.display = 'none';
+      start.disabled = false;
+      start.textContent = 'Explore in 3D';
+      select(0);
+    };
+    const open = async (i: number, fromStart: boolean) => {
+      if (loading) return;
+      loading = true;
+      start.disabled = true;
+      start.textContent = 'Loading the model…';
+      try {
+        const { createViewer } = await import('../scripts/installation/viewer.js');
+        viewer = await createViewer(canvas, {
+          url: root.dataset.model!,
+          home: VIEWS[0].v,
+          backdrop: 'SCREEN',
+          lightYaw: LIGHT_YAW,
+          noShadow: /^FOOT_BAR/,
+          onLost: backToPicture,
+          onFrame(v) {
+            const at = VIEWS[current].at;
+            const p = at && v.project(at);
+            dot.style.display = p ? 'block' : 'none';
+            if (p) dot.style.transform = `translate(${p[0]}px, ${p[1]}px)`;
+          },
+        });
+        select(0, true);
+        root.classList.add('live');
+        canvas.tabIndex = 0;
+        if (fromStart) canvas.focus({ preventScroll: true });
+        if (i) select(i);
+      } catch (error) {
+        console.error(error);
+        start.disabled = false;
+        start.textContent = 'The model did not load. Try again';
+      }
+      loading = false;
+    };
+
+    start.addEventListener('click', () => open(0, true));
+    views.forEach((b, i) => b.addEventListener('click', () => (viewer ? select(i) : open(i, false))));
+    toggle.addEventListener('click', toggleScreen);
+    root.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) => b.addEventListener('click', () => viewer?.zoom(Number(b.dataset.zoom))));
+  }
+</script>
+
+<style>
+  .iv { margin: 0; display: grid; gap: 1rem; }
+  .sheet { background: #fff; border: 1px solid var(--color-line-strong); }
+  .stage3d {
+    position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9;
+    background: radial-gradient(62% 62% at 50% 60%, #f6f7f8, #d8dbdf 135%);
+  }
+  .stage3d img, canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .stage3d img { object-fit: contain; transition: opacity 0.5s; }
+  canvas { opacity: 0; pointer-events: none; touch-action: pan-y; cursor: grab; outline-offset: -4px; transition: opacity 0.5s; }
+  canvas:active { cursor: grabbing; }
+  .live canvas { opacity: 1; pointer-events: auto; }
+  .live .stage3d img { opacity: 0; }
+
+  .start { position: absolute; left: 50%; bottom: clamp(0.75rem, 3vw, 2rem); translate: -50% 0; }
+  .start:disabled { cursor: progress; opacity: 0.85; }
+  .live .start { display: none; }
+  .tools { position: absolute; right: 0.75rem; bottom: 0.75rem; display: none; gap: 0.375rem; }
+  .live .tools { display: flex; }
+  .tools button, .views button {
+    min-height: 2.75rem; padding: 0.375rem 1rem; border: 1px solid var(--color-line-strong); border-radius: 999px;
+    background: #fff; color: var(--color-text); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: border-color 0.2s;
+  }
+  .tools button:hover, .views button:hover { border-color: var(--color-text); }
+  .tools .sq { width: 2.75rem; padding: 0; font-size: 1.25rem; line-height: 1; }
+  .live .views button[aria-pressed='true'] { background: var(--color-ink-900); border-color: var(--color-ink-900); color: #fff; }
+  .dot {
+    position: absolute; left: 0; top: 0; display: none; width: 0.9rem; height: 0.9rem; margin: -0.45rem; border-radius: 50%;
+    background: var(--color-blue-700); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-blue-700); pointer-events: none;
+  }
+
+  .panel { display: grid; gap: 1.25rem 3rem; padding: 1.25rem clamp(0.75rem, 3%, 2rem); border-top: 1px solid var(--color-line-strong); }
+  .panel[hidden] { display: none; }
+  .views { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .help { margin-top: 0.9rem; font-size: 0.875rem; line-height: 1.55; color: var(--color-muted); }
+  /* Every description shares one cell, so the panel is as tall as the longest from the start. */
+  .notes { display: grid; }
+  .notes p { grid-area: 1 / 1; visibility: hidden; max-width: 52ch; font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted); }
+  .notes .on { visibility: visible; }
+  .notes b { display: block; font-size: 1.0625rem; font-weight: 600; color: var(--color-text); }
+
+  .strip {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; padding: 0.625rem clamp(0.75rem, 3%, 2rem);
+    border-top: 1px solid var(--color-line-strong); font-size: 0.8125rem; line-height: 1.4; font-weight: 600; color: var(--color-text);
+  }
+  .fig { font-variant-numeric: tabular-nums; }
+  figcaption { max-width: 68ch; font-size: 0.9375rem; line-height: 1.6; color: var(--color-muted); }
+
+  @media (min-width: 64rem) { .panel { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+  /* Phones: a taller stage, so there is room to turn the model. */
+  @media (max-width: 47.99rem) { .stage3d { aspect-ratio: 1; } .notes { order: -1; } }
+  @media (prefers-reduced-motion: reduce) { .stage3d img, canvas { transition: none; } }
+</style>

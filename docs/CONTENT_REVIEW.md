@@ -118,6 +118,13 @@ Describes how the site works: the enquiry card (what is sent when the visitor pr
 
 ---
 
+### Motion Theatre 3D model (25 Dec 2026, in review)
+
+Motion Theatre page only. Source for the seating: photographs and video of one installed theatre (`3d-poc/motion-theatre-installation/00_docs/EVIDENCE.md`).
+- Title strip: "Complete installation, 32-seat arrangement". Caption: "A 3D model of one arrangement, built from photographs of an installed theatre. Seat numbers, tiers and room size differ from one installation to the next. The size and position of the screen are illustrative, and so is the film on it." ✍️
+- View names and one description each: `src/scripts/installation/views.js` ✍️. They describe only what the photographs show. No dimensions.
+- About, three render captions: "The view between the rows. Each row stands higher than the one in front, so the screen stays in sight."; "Every seat has a lap belt, and grips to hold when the seats move."; "One block of four seats with its skirt removed. The motion base underneath moves the four seats together."; "Rendered from the 3D model above." ✍️
+
 ## 4. Products, classifications and categories
 
 All 17 records are `status: review`. Their text is paraphrased from [S1].

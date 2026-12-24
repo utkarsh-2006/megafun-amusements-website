@@ -117,6 +117,17 @@ contact card (src/scripts/contact.ts) ──POST JSON──▶ functions/api/enq
 
 From `lg` up, the ribbon SVG is placed in a percentage box inside the hero (`top 24% / left −3% / 106% × 83%`; 26% / 81% at `lg`) with `preserveAspectRatio="xMaxYMax meet"`. The whole curve therefore keeps the same proportions and stays inside the panel at any width-to-height ratio (browser zoom, 1280–2560 px screens). An off-canvas `leadIn` continues the tail to the left edge. Measured with the curve fully visible at 2133, 1920, 1536, 1440, 1366 and 1280 px widths, clearing the CTA by at least 34 px.
 
+## Motion Theatre 3D viewer
+
+Only the Motion Theatre page has it (`has3d` in `src/pages/attractions/[slug].astro`). `InstallationViewer.astro` replaces the opening drawing with a render that opens into the 3D model; `InstallationDetails.astro` adds three close renders to About. The `motion-theatre` drawing stays on the record, because other pages and the catalogue fallback use it, and `theatre-sheet` stays on the page.
+
+- `src/scripts/installation/viewer.js` is a small WebGL 2 viewer with no libraries (16 KB). It and the model load on the first press of "Explore in 3D" or of a view button. Nothing moves until a visitor asks.
+- `views.js` lists the views, their text, which groups each hides, and whether the screen shows. The first view is the complete installation.
+- The model's top-level nodes are the groups (`RAILS`, `SKIRTS`, `SCREEN` and so on) that views and the screen button switch.
+- Behind the screen, the viewer reduces it to an outline so it never hides the seats.
+- Without JavaScript or WebGL 2, or if the model fails to load, the picture and caption remain. All panel text is laid out from the start, so opening the model moves nothing.
+- `tests/installation-viewer.test.ts` checks that the model, the views and the page agree. The master copies of `viewer.js` and `views.js` are in `3d-poc/motion-theatre-installation/50_web/viewer/`; change both together.
+
 ## Office map
 
 `OfficeMap.astro` embeds `openstreetmap.org/export/embed.html` (free, no key) with a marker at `company.contact.location`, lazy-loaded (`loading="lazy"`), with a label chip, the written address, Google Maps directions and an OpenStreetMap link. A fallback panel with the same links sits behind the iframe and stays visible if the map fails to load. Coordinates come from the company's own map link and were cross-checked by OSM reverse geocoding (sources recorded in `company.ts`).
