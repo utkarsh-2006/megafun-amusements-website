@@ -6,7 +6,7 @@
  *   A Introduction          H1 (columns 1–7) and the page's one-sentence description (8–12),
  *                           then a ruled contents row (one cell per section shown).
  *   B Spatial Planning      ≥1280px: text column 1–3 beside the drawing sheet on 4–12
- *                           (PlanSheet: drawing, numbered zones, ruled title block).
+ *                           (VenueDrawing: the venue cutaway with its plan inset, and its caption).
  *   C How We Work           heading 1–5, lead 7–12, then the stage diagram across 1–12 (StageRibbon).
  *   D Engineering & Manufacturing  ≥1280px: the company film on 1–8, text and "Seen in the film"
  *                           on 9–12. Capability records reach visitors only once confirmed
@@ -22,12 +22,12 @@ import ModelTag from '../../components/ModelTag.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import EnquiryClose from '../../components/EnquiryClose.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
-import PlanSheet from '../../components/turnkey/PlanSheet.astro';
+import VenueDrawing from '../../components/VenueDrawing.astro';
 import StageRibbon from '../../components/turnkey/StageRibbon.astro';
 import DraftFlag from '../../components/DraftFlag.astro';
 import ReviewNotes from '../../components/ReviewNotes.astro';
 import { site, formatDate, imageFor } from '../../lib/content.ts';
-import { artwork, drawingWithheld } from '../../config/artwork.ts';
+import { presentationView } from '../../lib/presentation.ts';
 import { pageCopy } from '../../config/page-copy.ts';
 import { shown, withheldOf } from '../../lib/claims.ts';
 
@@ -59,7 +59,6 @@ const seen = copy.film.seen
   })
   .filter((x): x is { name: string; href: string; note: string } => !!x);
 const showEngineering = !!film || confirmed.length > 0;
-const plan = artwork.venueConceptZoned;
 
 const contents = [
   { id: 'spatial-planning', label: 'Spatial Planning' },
@@ -72,7 +71,6 @@ const review = [
   ...withheldOf('Search description', copy.seoDescription),
   ...withheldOf('How We Work · introduction', copy.stagesLead),
   ...withheldOf('Engineering & Manufacturing · introduction', copy.engineeringLead),
-  ...drawingWithheld(plan),
   ...pending.map((c) => ({ field: `Capability · ${c.name}`, original: c.description, claims: c.claims! })),
   ...stages.filter((s) => !s.deliveryModelConfirmed).slice(0, 1).map(() => ({ field: 'Stages · who delivers each', original: 'Delivery model tags (in-house / partner) on every stage', claims: [{ phrase: 'in-house', question: 'C2' }] })),
 ];
@@ -133,8 +131,8 @@ const review = [
             </dl>
           </div>
         </div>
-        <div class="col-span-4 sm:col-span-8 xl:col-span-9 xl:col-start-4" data-reveal>
-          <PlanSheet name={plan.name} fig="Fig. 1" />
+        <div class="col-span-4 sm:col-span-8 lg:col-span-12 xl:col-span-9 xl:col-start-4">
+          <VenueDrawing framed sizes="(min-width: 90rem) 960px, (min-width: 80rem) 68vw, 94vw" />
         </div>
       </div>
     </div>
@@ -192,7 +190,7 @@ const review = [
             {film && (
               <figure class="col-span-4 row-start-2 sm:col-span-8 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-1" data-reveal>
                 <div class="relative aspect-video overflow-hidden rounded-[var(--radius-photo)] bg-ink-950">
-                  <VideoEmbed media={film} poster={poster} posterAlt={posterRecord?.alt} variant="feature" />
+                  <VideoEmbed media={film} poster={poster} posterAlt={posterRecord?.alt} view={presentationView('motion-theatre', 'home')} variant="feature" />
                 </div>
                 <figcaption class="mt-3 text-[0.875rem] text-muted">{film.textAlternative}</figcaption>
                 <DraftFlag when={film.draft} class="mt-2" />

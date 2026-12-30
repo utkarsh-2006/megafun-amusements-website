@@ -1,0 +1,47 @@
+---
+/**
+ * The venue planning drawing (owner, 30 Dec 2026): one picture for the homepage's Turnkey section and for
+ * Turnkey & Engineering → Spatial Planning, with the caption that says what it is. Whole, at its own
+ * proportions. Phones get the same drawing with a larger title. Text: src/config/artwork.ts (`venuePlanning`).
+ */
+import { getImage } from 'astro:assets';
+import { artwork } from '../config/artwork.ts';
+import wide from '../assets/venue-planning/venue-planning.jpg';
+import phone from '../assets/venue-planning/venue-planning-phone.jpg';
+
+interface Props {
+  sizes: string;
+  /** A hairline frame, where the drawing stands as a sheet. */
+  framed?: boolean;
+}
+const { sizes, framed = false } = Astro.props;
+const art = artwork.venuePlanning;
+const make = (src: ImageMetadata, format: 'avif' | 'webp', widths: number[]) => getImage({ src, format, widths, quality: format === 'avif' ? 66 : 82 });
+const [phoneAvif, phoneWebp, avif, webp] = await Promise.all([
+  make(phone, 'avif', [480, 720, 960, 1280]),
+  make(phone, 'webp', [480, 720, 960, 1280]),
+  make(wide, 'avif', [640, 960, 1280, 1600, 2000, 2560]),
+  make(wide, 'webp', [640, 960, 1280, 1600, 2000, 2560]),
+]);
+const small = '(max-width: 40rem)';
+---
+
+<figure data-reveal data-art={art.name} data-basis={art.basis}>
+  <picture class="block">
+    <source media={small} type="image/avif" srcset={phoneAvif.srcSet.attribute} sizes="100vw" />
+    <source media={small} type="image/webp" srcset={phoneWebp.srcSet.attribute} sizes="100vw" />
+    <source type="image/avif" srcset={avif.srcSet.attribute} sizes={sizes} />
+    <img
+      src={webp.src}
+      srcset={webp.srcSet.attribute}
+      sizes={sizes}
+      width={wide.width}
+      height={wide.height}
+      alt={art.label}
+      loading="lazy"
+      decoding="async"
+      class:list={['block h-auto w-full', framed && 'border border-line-strong']}
+    />
+  </picture>
+  <figcaption class="meta mt-3">{art.note}</figcaption>
+</figure>

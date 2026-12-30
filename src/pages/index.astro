@@ -14,6 +14,7 @@ import showcaseWide from '../assets/showcase/motion-theatre-components.webp';
 import showcaseNarrow from '../assets/showcase/motion-theatre-components-narrow.webp';
 import PhotoRows, { type Cell } from '../components/PhotoRows.astro';
 import Artwork from '../components/Artwork.astro';
+import VenueDrawing from '../components/VenueDrawing.astro';
 import { artwork } from '../config/artwork.ts';
 import SectionHead from '../components/SectionHead.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -24,6 +25,7 @@ import DraftFlag from '../components/DraftFlag.astro';
 import Lightbox from '../components/Lightbox.astro';
 import { attractionHref, type Attraction } from '../lib/resolve.ts';
 import { site } from '../lib/content.ts';
+import { presentationView } from '../lib/presentation.ts';
 import { contactHref } from '../lib/enquiry.ts';
 import { company } from '../config/company.ts';
 import { homepage as h } from '../config/homepage.ts';
@@ -51,19 +53,21 @@ const groups = h.portfolio.groups.filter((g) => shown(g.text)).map((g) => {
   return { ...g, text: shown(g.text)!, thumbs, href, count: cats.reduce((n, c) => n + c.attractions.length, 0) };
 });
 
-// Portfolio photographs: one composed group of real installation photographs, two rows, each
-// photograph whole. Rows are chosen so their heights stay close (ratio sums ≈ 3.2 and 3.5).
+// Portfolio pictures: four attractions in two rows, each picture whole. They show the homepage presentation
+// pictures (owner, 28 Dec 2026; src/config/presentation.ts), or the photograph of an attraction without one.
+// Rows are chosen so their heights stay close (ratio sums ≈ 3.8 and 3.6).
 const leadOf = (slug: string) => {
   // A product's own photographs only (assigned with evidence); unassigned media never appear here.
   const a = r.attractions.find((x) => x.slug === slug && x.presentation !== 'held');
   const m = a?.photos[0];
   return a && m ? ({ a, m } as { a: Attraction; m: NonNullable<typeof m> }) : undefined;
 };
-const portfolioPicks = [['motion-theatre', '9d-vr-egg-2-seater', 'infinite-tunnel'], ['mirror-maze', 'jungle-safari']]
+const portfolioPicks = [['motion-theatre', 'infinity-tunnel'], ['mirror-maze', 'jungle-safari']]
   .map((row) => row.map(leadOf).filter((x) => !!x))
   .filter((row) => row.length > 0);
 const portfolioCells: Cell[] = portfolioPicks.flat().map(({ a, m }) => ({
   media: m,
+  view: presentationView(a.slug, 'home'),
   href: attractionHref(a),
   title: a.name,
   meta: r.categoryById.get(a.primaryCategory)?.name,
@@ -152,7 +156,7 @@ const review = [
     </div>
   </section>
 
-  <!-- ── Attraction portfolio: photographs, then the six families ─────────── -->
+  <!-- ── Attraction portfolio: pictures, then the families ─────────── -->
   <section class="wrap section" aria-labelledby="h-portfolio">
     <SectionHead id="h-portfolio" eyebrow="What we create" title={h.portfolio.heading} intro={h.portfolio.intro}>
       {r.attractions.length > 0 && <a href="/attractions/" class="link mt-6 inline-flex items-center gap-2">Browse all attractions <ArrowRight class="size-4" aria-hidden="true" /></a>}
@@ -236,10 +240,9 @@ const review = [
   <section aria-labelledby="h-turnkey">
     <div class="wrap section">
       <div class="grid-12 gap-y-10 lg:items-center">
-        <figure class="col-span-4 sm:col-span-8 lg:col-span-6" data-reveal>
-          <Artwork name={artwork.venueConcept.name} label={artwork.venueConcept.label} />
-          <figcaption class="meta mt-3">{artwork.venueConcept.note}</figcaption>
-        </figure>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <VenueDrawing sizes="(min-width: 90rem) 640px, (min-width: 64rem) 46vw, 94vw" />
+        </div>
         <div class="col-span-4 sm:col-span-8 lg:col-span-5 lg:col-start-8" data-reveal>
           <p class="meta">Turnkey delivery</p>
           <h2 id="h-turnkey" class="t-h2 mt-4">{h.turnkey.heading}</h2>

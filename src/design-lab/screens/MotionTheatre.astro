@@ -22,7 +22,7 @@ const a = r.attractionById.get('motion-theatre')!;
 const m = (id: string) => r.media.get(id);
 const trials = m('motion-bases-trials');
 const S1 = 'Source: company website';
-const related = ['9d-vr-egg-2-seater', 'haunted-house', 'mirror-maze'].map((s) => r.attractionById.get(s)).filter((x) => !!x);
+const related = ['haunted-house', 'jungle-safari', 'mirror-maze'].map((s) => r.attractionById.get(s)).filter((x) => !!x);
 ---
 
 <LabLayout title="5D–9D Motion Theatre" current="attractions/motion-theatre">

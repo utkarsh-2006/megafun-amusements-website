@@ -1,10 +1,12 @@
+# The full frame of the photograph the owner supplied as "tilt room2.png" (compared 27 Dec 2026), so it
+# shows the Tilt Room. The record id and file name keep the earlier "unassigned" label.
 kind: image
 rights: approved
 rightsConfirmedBy: "Owner (website approval, 21 Dec 2026)"
 rightsConfirmedOn: 2026-12-21
 file: "unassigned/leaning-pose.jpg"
 alt: "A guest leans at a steep angle against a wall of coloured triangles"
-caption: "An illusion experience"
+caption: "Tilt Room, a guest leaning at a steep angle"
 source: "Existing resized company photograph (media/gallery/illusion_house.png); blurred padding trimmed, photograph uncropped. No original supplied"
 gallery: true
 galleryOrder: 22

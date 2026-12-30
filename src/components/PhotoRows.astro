@@ -10,12 +10,16 @@
  * photographs are narrow enough to stay legible (two portraits); otherwise it stacks.
  */
 import Photo from './Photo.astro';
+import PresentationImage from './PresentationImage.astro';
 import DraftFlag from './DraftFlag.astro';
 import { ratioOf, chunkRows } from '../lib/media-layout.ts';
 import type { Media } from '../lib/resolve.ts';
+import type { PresentationView } from '../lib/presentation.ts';
 
 export interface Cell {
   media?: Media;
+  /** Presentation picture shown instead of the photograph (homepage). */
+  view?: PresentationView;
   href?: string;
   title?: string;
   meta?: string;
@@ -43,7 +47,7 @@ interface Props {
   minRatio?: number;
 }
 const { cells, rows: explicit, target = 3, basis = 1264, lightbox, titleLevel = 3, dark = false, class: cls = '', eagerFirst = false, minRatio = 0 } = Astro.props;
-const natural = await Promise.all(cells.map((c) => ratioOf(c.media)));
+const natural = await Promise.all(cells.map((c) => c.view?.ratio ?? ratioOf(c.media)));
 const ratios = natural.map((r) => Math.max(r, minRatio));
 const built = explicit
   ? explicit.map((idx) => {
@@ -76,7 +80,9 @@ const textCells = cells.some((c) => c.title || c.caption);
             const share = ratios[i] / (row.full ? row.sum : target);
             const sizes = `(min-width:1024px) ${Math.round(share * basis)}px, (min-width:640px) ${Math.round(share * 100)}vw, 100vw`;
             const narrow = natural[i] < ratios[i];
-            const body = narrow ? (
+            const body = c.view ? (
+              <PresentationImage view={c.view} sizes={sizes} />
+            ) : narrow ? (
               <div class="relative" style={`aspect-ratio:${ratios[i].toFixed(4)}`}>
                 <Photo media={c.media} sizes={sizes} fit="height" class="absolute inset-0" tone={dark ? 'dark' : 'light'} />
               </div>

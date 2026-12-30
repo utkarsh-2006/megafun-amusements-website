@@ -1,12 +1,11 @@
 /**
- * Venue plan — ILLUSTRATIVE. An indoor entertainment hall, roof off, with the outer forms of four
+ * Venue plan — ILLUSTRATIVE. An indoor entertainment hall, roof off, with the outer forms of three
  * Mega Fun attraction types placed in it and the visitor route between them (the accent). It shows
  * the idea of planning a whole venue (turnkey), not a real project, size or layout.
  * Forms follow the installation photographs: a motion theatre (seat rows facing a screen), a mirror
- * maze (a grid of mirror panels), the Infinite Tunnel (a corridor of arch frames) and a 9D VR egg
- * pair (two capsules on a base).
+ * maze (a grid of mirror panels) and the Infinity Tunnel (a corridor of arch frames).
  */
-import { createIso, depthSort, fit, painter, roles, composer, cylinderBox, TOKENS, ACCENT, save } from './common.mjs';
+import { createIso, depthSort, fit, painter, roles, composer, TOKENS, ACCENT, save } from './common.mjs';
 
 function draw(scheme, scope) {
   const paint = painter({ roles: roles({ ...TOKENS[scheme], accent: scheme === 'dark' ? '#c79bff' : ACCENT.violet }), mode: 'flat', scope });
@@ -51,7 +50,7 @@ function draw(scheme, scope) {
     const p = axis === 'x' ? { x: X0 + i * C, y: Y0 + j * C - 0.4, z: 1.2, w: len * C, d: 0.8, h: 9 } : { x: X0 + i * C - 0.4, y: Y0 + j * C, z: 1.2, w: 0.8, d: len * C, h: 9 };
     add(p, () => c.solid(k.slab(p)));
   }
-  // 3 Infinite Tunnel: a corridor of arch frames along y.
+  // 3 Infinity Tunnel: a corridor of arch frames along y.
   const tn = { x: 160, y: 14, z: 0, w: 18, d: 70, h: 1 };
   add(tn, () => c.solid(k.slab(tn)));
   for (let n = 0; n < 8; n++) {
@@ -63,16 +62,9 @@ function draw(scheme, scope) {
     const beam = { x: tn.x + 1, y, z: 12, w: tn.w - 2, d: 1.4, h: 1.4 };
     add(beam, () => c.solid(k.slab(beam)));
   }
-  // 4 9D VR egg pair: two capsules on one base.
-  const base = { x: 104, y: 92, z: 0, w: 30, d: 18, h: 3.4, r: 2 };
-  add(base, () => c.solid(k.slab(base)));
-  for (const x of [112, 126]) {
-    const egg = { x, y: 101, z: 3.4, radius: 6, h: 11 };
-    add(cylinderBox(egg), () => c.solid(k.cylinder(egg)) + c.path('etch', k.ring('z', [x, 101, 14.4], 3.6)));
-  }
 
   let body = c.parts(items, depthSort);
-  // Visitor route (the one accent): entrance door → past the theatre, maze, tunnel and VR → exit. On the floor, over the grid.
+  // Visitor route (the one accent): entrance door → past the theatre, maze and tunnel → exit. On the floor, over the grid.
   const route = [[2, D - 22], [82, D - 22], [82, 68], [154, 68], [154, 120], [96, 120], [96, D]];
   body += `<path ${paint.attrs('edges', 'on')} stroke-dasharray="5 5" stroke-width="1.6" d="M${route.map(([x, y]) => k.iso(x, y, 0.2).map((n) => n.toFixed(1)).join(' ')).join(' L')}"/>`;
   return c.svg(frame, body);

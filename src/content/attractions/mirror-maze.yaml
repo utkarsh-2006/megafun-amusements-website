@@ -2,19 +2,28 @@ name: "Mirror Maze"
 slug: mirror-maze
 operationalStatus: active
 status: published
-presentation: entry  # 21 Dec 2026, owner: consolidated into its category page (was profile)
+presentation: profile  # own page again (owner, 27 Dec 2026)
 illustrations: [mirror-maze]
 primaryCategory: illusion-experiences
 secondaryCategories: []
 summary: "A walk-through maze where mirrors multiply every path and reflection."
 experience:
   - "Guests find their way through corridors lined with mirrors, where reflections make the maze appear far larger than it is."
-features: []
+features:
+  - "Mirrors set between pointed arches"
+  - "Coloured lighting"
 variants: []
 suitableVenues: []
 media:
+  # The arch photographs and the walk clip show the Mirror Maze under other lights (owner, 27 Dec 2026).
+  # Each wide photograph is followed by two tall ones, so the rows fill.
   - "mirror-maze-green"
+  - "infinite-tunnel-magenta"
+  - "infinite-tunnel-red"
   - "mirror-maze-red"
+  - "infinite-tunnel-amber"
+  - "infinite-tunnel-green"
+  - "infinite-tunnel-walk"
 specifications:
   - label: "Minimum area"
     value: "600 sq ft"
@@ -24,5 +33,5 @@ specifications:
     value: "Below 1 kW"
     verified: true
     question: "Q-MM3"
-related: []
+related: [infinity-tunnel]
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17)"

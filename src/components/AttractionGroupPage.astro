@@ -1,0 +1,192 @@
+---
+/**
+ * Grouped attraction page (owner, 27 Dec 2026): several illusions presented together, in the
+ * product pages' language but with one section per attraction instead of one product per page.
+ *
+ *   1 Opening      category and name (cols 1–6) · statement and email link (cols 7–12), then the
+ *                  attractions on this page, each name leading to its section.
+ *   2 Attractions  one section each, in the group's order: name · summary, what guests experience and its
+ *                  own email link · its 3D figure (IllusionViewer). No photographs or drawings here.
+ *   3 More         the other illusion pages.
+ *   4 Photos       one gallery for the whole page (owner, 29 Dec 2026): the real photographs of all its
+ *                  attractions, in their order, whole and captioned.
+ *   5 Enquiry, then the footer.
+ *
+ * No drawings and no Specifications.
+ */
+import { ArrowDown, ArrowRight, Mail } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import DraftFlag from './DraftFlag.astro';
+import EmailLink from './EmailLink.astro';
+import EnquiryClose from './EnquiryClose.astro';
+import IllusionViewer from './IllusionViewer.astro';
+import Lightbox from './Lightbox.astro';
+import Photo from './Photo.astro';
+import ReviewNotes from './ReviewNotes.astro';
+import { site, imageFor } from '../lib/content.ts';
+import { ratioOf } from '../lib/media-layout.ts';
+import { attractionHref } from '../lib/resolve.ts';
+import { composeDraft } from '../lib/enquiry.ts';
+import { figures } from '../config/illusion-figures.ts';
+import { photoCopies } from '../config/attraction-groups.ts';
+
+interface Props {
+  slug: string;
+}
+const r = await site();
+const group = r.groups.find((g) => g.slug === Astro.props.slug)!;
+const category = r.categoryById.get(group.category)!;
+const categoryHref = category.hasPage ? `/attractions/category/${category.slug}/` : `/attractions/#${category.slug}`;
+const groupDraft = composeDraft('project', {}, { label: group.name, id: group.slug });
+
+let n = 0;
+const sections = group.attractions.map((a) => ({
+  a,
+  fig3d: a.slug in figures ? `Fig. ${++n}` : undefined,
+  draft: composeDraft('project', {}, { label: a.name, id: a.slug }),
+}));
+// One gallery closes the page: every photograph of its attractions, in their order.
+const photos = await Promise.all(
+  group.attractions.flatMap((a) => a.photos.filter((m) => !photoCopies.includes(m.id)).map(async (media) => ({ media, caption: media.caption ?? a.name, ratio: await ratioOf(media) }))),
+);
+const ratioSum = photos.reduce((sum, p) => sum + p.ratio, 0);
+
+// The other illusion pages: the other group first, then the category's product pages.
+const more = [
+  ...r.groups.filter((g) => g.category === group.category && g.slug !== group.slug).map((g) => ({ name: g.name, href: g.href, text: g.attractions.map((a) => a.name).join(', ') })),
+  ...category.attractions.filter((a) => a.hasPage).map((a) => ({ name: a.name, href: attractionHref(a), text: a.summary })),
+];
+const review = [...sections.flatMap(({ a }) => a.withheld.map((w) => ({ ...w, where: a.name }))), ...photos.flatMap((p) => p.media.withheld)];
+const cover = photos[0]?.media;
+---
+
+<Base title={group.name} description={group.seoDescription} pageType="attraction-group" ogImage={cover ? imageFor(cover)?.src : undefined}>
+  <!-- 1 Opening -->
+  <section class="border-b border-line" aria-labelledby="h-group">
+    <div class="wrap pt-8 pb-14 lg:pt-10 lg:pb-20">
+      <div class="gp-crumbs"><Breadcrumbs items={[{ label: 'Attractions', href: '/attractions/' }, { label: category.name, href: categoryHref }, { label: group.name }]} /></div>
+      <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-baseline-last">
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
+          <p class="meta" data-hero-line><a href={categoryHref} class="hover:text-text">{category.name}</a></p>
+          <h1 id="h-group" class="t-display mt-4 max-w-[14ch]" data-hero-line>{group.name}</h1>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7" data-hero-line>
+          <p class="t-statement">{group.summary}</p>
+          <p class="mt-6">
+            <EmailLink class="link" source="attraction" subject={groupDraft.subject} body={groupDraft.body} label="Email about these attractions">
+              <Mail slot="icon" class="mr-[0.5em] inline-block size-[1.1em] align-[-0.18em]" aria-hidden="true" />
+            </EmailLink>
+          </p>
+        </div>
+      </div>
+      <nav class="mt-14 lg:mt-20" aria-label="Attractions on this page" data-hero-line>
+        <ul class:list={['grid gap-x-6 border-t border-text sm:border-t-0', sections.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4']}>
+          {sections.map(({ a }) => (
+            <li class="border-b border-line sm:border-t sm:border-b-0 sm:border-t-text">
+              <a href={`#${a.slug}`} class="group flex items-center justify-between gap-4 py-4 text-[1.0625rem] font-semibold">
+                <span class="decoration-1 underline-offset-4 group-hover:underline">{a.name}</span>
+                <ArrowDown class="size-4 shrink-0 text-muted transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 2 The attractions -->
+  {
+    sections.map(({ a, draft, fig3d }, i) => (
+      <section id={a.slug} class:list={['scroll-mt-20 border-line', i > 0 && 'border-t', i % 2 === 0 && 'bg-white']} aria-labelledby={`h-${a.slug}`}>
+        <div class="wrap section">
+          <div class="grid-12 gap-y-6" data-reveal>
+            <h2 id={`h-${a.slug}`} class="t-h2 col-span-4 sm:col-span-8 lg:col-span-5">{a.name}</h2>
+            <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7">
+              <p class="t-statement">{a.summary}</p>
+              {a.experience.length > 0 && (
+                <div class="mt-8 border-t border-line pt-[0.85rem]">
+                  <h3 class="meta">What guests experience</h3>
+                  <div class="mt-3 max-w-[52ch] space-y-4 leading-[1.7]">{a.experience.map((p) => <p>{p}</p>)}</div>
+                </div>
+              )}
+              <DraftFlag when={a.draft} label="Draft — awaiting approval" class="mt-4" />
+              <p class="mt-6">
+                <EmailLink class="link" source="attraction" subject={draft.subject} body={draft.body} label={`Email about ${a.name}`}>
+                  <Mail slot="icon" class="mr-[0.5em] inline-block size-[1.1em] align-[-0.18em]" aria-hidden="true" />
+                </EmailLink>
+              </p>
+            </div>
+          </div>
+          {fig3d && <div class="mt-12 lg:mt-16"><IllusionViewer slug={a.slug} fig={fig3d} /></div>}
+        </div>
+      </section>
+    ))
+  }
+
+  <!-- 3 The other illusion pages -->
+  {
+    more.length > 0 && (
+      <section class="border-t border-line" aria-labelledby="h-more">
+        <div class="wrap section-tight grid-12 gap-y-6">
+          <h2 id="h-more" class="t-h3 col-span-4 sm:col-span-8 lg:col-span-3" data-reveal>More {category.name}</h2>
+          <ul class="col-span-4 border-t border-text sm:col-span-8 lg:col-span-9 lg:col-start-4" data-reveal>
+            {more.map((m) => (
+              <li class="group relative flex items-start gap-6 border-b border-line py-5">
+                <div class="min-w-0 flex-1 sm:grid sm:grid-cols-2 sm:gap-6">
+                  <h3 class="text-[1.125rem] leading-snug font-semibold tracking-[-0.01em] lg:text-[1.25rem]">
+                    <a href={m.href} class="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">{m.name}</a>
+                  </h3>
+                  <p class="mt-1 text-[0.95rem] text-muted sm:mt-0.5">{m.text}</p>
+                </div>
+                <ArrowRight class="mt-1 size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-text" aria-hidden="true" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 4 Photos: one gallery for the whole page -->
+  {
+    photos.length > 0 && (
+      <section class="border-t border-line bg-white" aria-labelledby="h-photos" data-photos>
+        <div class="wrap section">
+          <h2 id="h-photos" class="t-h2" data-reveal>Photos</h2>
+          <div class="after-head gp-row" data-reveal>
+            {photos.map(({ media, caption, ratio }) => (
+              <figure style={`--r:${ratio.toFixed(4)}`}>
+                <div class="relative" data-lightbox-item data-gallery={group.slug} data-caption={caption}>
+                  <Photo media={media} sizes={`(min-width:1024px) ${Math.round((ratio / ratioSum) * 1264)}px, ${Math.round(ratio * 280)}px`} />
+                </div>
+                <figcaption class="mt-3 text-[0.9rem] text-muted">{caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <ReviewNotes items={review} />
+
+  <!-- 5 Enquiry -->
+  <div class="pt-3">
+    <EnquiryClose source="category" item={category.slug} title="Planning an illusion attraction?" lead="Tell us which illusions interest you, and about the venue and the space. We will prepare a draft email you can review and send." />
+  </div>
+  <Lightbox />
+</Base>
+
+<style>
+  /* The trail takes three lines on the narrowest phones once the font arrives: its room is kept, so nothing moves. */
+  @media (max-width: 335.98px) { .gp-crumbs { min-height: 5rem; } }
+  /*
+   * The photographs share one height, each at its own proportions (whole, portrait or landscape). One row
+   * across the page from 1024px; below that they wrap, and no photograph is drawn taller than 17.5rem.
+   */
+  .gp-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2rem 1rem; }
+  .gp-row > figure { flex: var(--r) 1 calc(13rem * var(--r)); max-width: calc(17.5rem * var(--r)); min-width: 0; }
+  @media (max-width: 639.98px) { .gp-row > figure { flex-basis: calc(12rem * var(--r)); } }
+  @media (min-width: 1024px) { .gp-row { flex-wrap: nowrap; gap: 1.5rem; } .gp-row > figure { max-width: none; } }
+</style>

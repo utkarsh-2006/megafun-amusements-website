@@ -4,7 +4,6 @@
  *
  * Every drawing here is DRAFT / CONCEPTUAL and is captioned as such in the lab:
  * - ames-room            Principle diagram (class B). Textbook Ames-room geometry; not a Mega Fun build.
- * - vr-egg               Drawn from photographs (class A). Outer form from 1-egg.jpg / 2-egg.jpg; no dimensions, no internals.
  * - theatre-seating-plan Drawn from photographs (class A). Two seat blocks either side of a central stair,
  *                        as in 1-simulator.jpg / 4-simulator.jpg; seat count "as drawn", no dimensions.
  * - mirror-maze-typical  Principle diagram (class B). A typical triangular-grid mirror maze; the company's
@@ -99,50 +98,6 @@ function amesRoom(scheme) {
   // Guests as seen: far (left) tiny, near (right) giant — both appear to stand against the back wall.
   g += guest(805, bw.b, 92, c, { stroke: c.magenta, fill: c.magentaFill });
   g += guest(985, bw.b, 232, c, { stroke: c.magenta, fill: c.magentaFill });
-  return g;
-}
-
-/* ── 2. 9D VR Egg: front and side elevations, from the photographs. Class A. ─────────────── */
-function egg(cx, bottom, w, h) {
-  // Egg outline: wider at the bottom, narrower top (cubic approximation).
-  const x0 = cx - w / 2, x1 = cx + w / 2, top = bottom - h;
-  return `M${f(cx)} ${f(top)} C${f(cx + w * 0.42)} ${f(top)} ${f(x1)} ${f(top + h * 0.42)} ${f(x1)} ${f(top + h * 0.66)} C${f(x1)} ${f(bottom - h * 0.06)} ${f(cx + w * 0.3)} ${f(bottom)} ${f(cx)} ${f(bottom)} C${f(cx - w * 0.3)} ${f(bottom)} ${f(x0)} ${f(bottom - h * 0.06)} ${f(x0)} ${f(top + h * 0.66)} C${f(x0)} ${f(top + h * 0.42)} ${f(cx - w * 0.42)} ${f(top)} ${f(cx)} ${f(top)} Z`;
-}
-function base(x0, x1, c) {
-  let g = '';
-  // Floor plate (chequer plate in the photographs), plinth with a bellows band, top deck.
-  g += `<rect x="${x0 - 30}" y="600" width="${x1 - x0 + 60}" height="16" rx="8" stroke="${c.ink}" stroke-width="1.6" fill="${c.fill}"/>`;
-  g += `<rect x="${x0}" y="470" width="${x1 - x0}" height="130" rx="18" stroke="${c.ink}" stroke-width="2"/>`;
-  for (let y = 498; y <= 566; y += 17) g += `<line x1="${x0 + 2}" y1="${y}" x2="${x1 - 2}" y2="${y}" stroke="${c.line}" stroke-width="1.2"/>`;
-  g += `<rect x="${x0 - 8}" y="456" width="${x1 - x0 + 16}" height="14" rx="4" stroke="${c.ink}" stroke-width="1.6"/>`;
-  return g;
-}
-function vrEgg(scheme) {
-  const c = SCHEMES[scheme];
-  let g = '';
-  g += `<line x1="40" y1="616" x2="1160" y2="616" stroke="${c.faint}" stroke-width="1"/>`;
-  g += `<line x1="660" y1="90" x2="660" y2="600" stroke="${c.faint}" stroke-width="1"/>`;
-  // FRONT ELEVATION: two capsules side by side on one base.
-  g += base(120, 560, c);
-  for (const cx of [235, 445]) {
-    g += `<path d="${egg(cx, 456, 196, 318)}" stroke="${c.ink}" stroke-width="2.2" fill="${c.surface}"/>`;
-    // Opening (front face) with its ring light; seat back inside.
-    g += `<ellipse cx="${cx}" cy="${456 - 168}" rx="72" ry="118" stroke="${c.violet}" stroke-width="3.2"/>`;
-    g += `<ellipse cx="${cx}" cy="${456 - 168}" rx="64" ry="110" stroke="${c.line}" stroke-width="1"/>`;
-    g += `<path d="M${cx - 44} ${456 - 92} Q${cx} ${456 - 76} ${cx + 44} ${456 - 92}" stroke="${c.line}" stroke-width="1.2"/>`;
-    g += `<path d="M${cx - 40} ${456 - 210} Q${cx} ${456 - 236} ${cx + 40} ${456 - 210}" stroke="${c.line}" stroke-width="1.2"/>`;
-  }
-  // SIDE ELEVATION: one capsule seen side-on (the second is hidden behind it); opening faces left.
-  const sx = 900;
-  g += base(780, 1020, c);
-  g += `<path d="${egg(sx, 456, 236, 318)}" stroke="${c.ink}" stroke-width="2.2" fill="${c.surface}"/>`;
-  // The opening seen edge-on: a slanted chord from upper front to lower front, lit.
-  g += `<path d="M${sx - 52} ${456 - 296} Q${sx - 118} ${456 - 190} ${sx - 78} ${456 - 26}" stroke="${c.violet}" stroke-width="3.2"/>`;
-  // Seat profile inside (dashed: hidden by the shell).
-  g += `<path d="M${sx - 70} ${456 - 70} H${sx + 10} Q${sx + 36} ${456 - 70} ${sx + 40} ${456 - 110} L${sx + 52} ${456 - 236}" stroke="${c.line}" stroke-width="1.2" stroke-dasharray="5 5"/>`;
-  // Round side light on the shell (visible in 1-egg.jpg).
-  g += `<circle cx="${sx + 70}" cy="${456 - 150}" r="22" stroke="${c.violet}" stroke-width="2.4"/>`;
-  g += `<circle cx="${sx + 70}" cy="${456 - 150}" r="13" stroke="${c.line}" stroke-width="1"/>`;
   return g;
 }
 
@@ -262,7 +217,6 @@ function mirrorMaze(scheme) {
 }
 
 save('ames-room', '40 50 1140 520', amesRoom('light'));
-save('vr-egg', '40 80 1140 560', vrEgg('light'));
 save('theatre-seating-plan', '80 50 1040 720', seatingPlan('light'));
 save('theatre-seating-plan', '80 50 1040 720', seatingPlan('dark'), 'dark');
 save('mirror-maze-typical', '50 15 1150 540', mirrorMaze('light'));

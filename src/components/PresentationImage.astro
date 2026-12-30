@@ -1,0 +1,33 @@
+---
+/**
+ * A presentation picture (src/config/presentation.ts), whole and at its own proportions, like Photo: AVIF with WebP for older
+ * browsers, a size for every screen, width and height set so nothing moves while it loads, and lazy loading.
+ */
+import { Picture } from 'astro:assets';
+import type { PresentationView } from '../lib/presentation.ts';
+
+interface Props {
+  view: PresentationView;
+  sizes: string;
+  /** Fills a positioned frame of another shape (a film's thumbnail); decorative there, as the play control names the film. */
+  fill?: boolean;
+}
+const { view, sizes, fill = false } = Astro.props;
+const widths = [360, 480, 640, 800, 960, 1280, 1600, 2000].filter((w) => w <= view.image.width);
+---
+
+<div class={fill ? 'absolute inset-0' : 'flex'} data-natural={fill ? undefined : ''} data-presentation>
+  <Picture
+    src={view.image}
+    alt={fill ? '' : view.alt}
+    formats={['avif']}
+    fallbackFormat="webp"
+    widths={widths}
+    sizes={sizes}
+    quality={62}
+    loading="lazy"
+    decoding="async"
+    pictureAttributes={{ class: fill ? 'block size-full' : 'block w-full' }}
+    class={fill ? 'size-full object-cover' : 'block h-auto w-full max-w-full rounded-[var(--radius-photo)] bg-mist'}
+  />
+</div>

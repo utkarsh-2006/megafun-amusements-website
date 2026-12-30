@@ -11,7 +11,7 @@ test('parseContext keeps only whitelisted intent/source and slug-shaped items', 
 });
 
 test('contactHref never carries non-slug items', () => {
-  assert.equal(contactHref({ intent: 'specification', source: 'attraction', item: 'the-walk-vr' }), '/contact/?intent=specification&source=attraction&item=the-walk-vr#enquiry');
+  assert.equal(contactHref({ intent: 'specification', source: 'attraction', item: 'tilt-room' }), '/contact/?intent=specification&source=attraction&item=tilt-room#enquiry');
   assert.equal(contactHref({ intent: 'project', item: 'Jane Doe' }), '/contact/?intent=project#enquiry');
   assert.equal(contactHref({}), '/contact/');
 });

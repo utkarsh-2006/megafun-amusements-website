@@ -1,0 +1,12 @@
+---
+/** /attractions/spatial-perspective-illusions/ — grouped attraction page (src/config/attraction-groups.ts); built only when a member is listed. */
+import AttractionGroupPage from '../../../components/AttractionGroupPage.astro';
+import { site } from '../../../lib/content.ts';
+
+const SLUG = 'spatial-perspective-illusions';
+export async function getStaticPaths() {
+  return (await site()).groups.some((g) => g.slug === 'spatial-perspective-illusions') ? [{ params: { index: undefined } }] : [];
+}
+---
+
+<AttractionGroupPage slug={SLUG} />

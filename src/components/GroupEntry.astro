@@ -1,0 +1,92 @@
+---
+/**
+ * Entry for a grouped attraction page, on the catalogue and on the category page (owner, 27 Dec
+ * 2026): the group's name and summary, then one row with every member's own photograph, whole, at
+ * equal height, each with its name. The heading leads to the page, each photograph to its section.
+ * Members keep their `#{slug}` id, so earlier links to a single illusion still land on it.
+ * Below 640px the photographs pair up where two fit side by side.
+ */
+import { ArrowRight } from '@lucide/astro';
+import Photo from './Photo.astro';
+import PresentationImage from './PresentationImage.astro';
+import DraftFlag from './DraftFlag.astro';
+import { ratioOf } from '../lib/media-layout.ts';
+import { presentationView } from '../lib/presentation.ts';
+import type { AttractionGroup } from '../lib/resolve.ts';
+
+interface Props {
+  group: AttractionGroup;
+  /** Spans the page's full width (category page) instead of catalogue columns 4–12. */
+  wide?: boolean;
+  /** Main catalogue: show the presentation pictures instead of the photographs. */
+  rendered?: boolean;
+  class?: string;
+}
+const { group, wide = false, rendered = false, class: cls = '' } = Astro.props;
+const items = await Promise.all(
+  group.attractions.map(async (a) => {
+    const view = rendered ? presentationView(a.slug, 'catalogue') : undefined;
+    return { a, view, media: a.photos[0], r: view?.ratio ?? (a.photos[0] ? await ratioOf(a.photos[0]) : 1) };
+  }),
+);
+const total = items.reduce((n, x) => n + x.r, 0);
+const basis = wide ? 1264 : 942;
+// Phone rows: photographs share a row while it stays about two photographs wide at most.
+const rows: (typeof items)[] = [];
+for (const x of items) {
+  const last = rows.at(-1);
+  if (last && last.reduce((n, y) => n + y.r, 0) + x.r <= 2.1) last.push(x);
+  else rows.push([x]);
+}
+const phoneShare = (x: (typeof items)[number]) => x.r / rows.find((row) => row.includes(x))!.reduce((n, y) => n + y.r, 0);
+const sizesOf = (x: (typeof items)[number]) => `(min-width:1024px) ${Math.round((x.r / total) * basis)}px, (min-width:640px) ${Math.round((x.r / total) * 100)}vw, ${Math.round(phoneShare(x) * 100)}vw`;
+const words = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
+---
+
+<article id={group.slug} class:list={['scroll-mt-28', cls]} aria-labelledby={`h-${group.slug}`} data-group-entry>
+  <div class="border-t border-text pt-6 lg:grid lg:grid-cols-2 lg:items-end lg:gap-x-6">
+    <div>
+      <h3 id={`h-${group.slug}`} class="t-h3"><a href={group.href} class="decoration-1 underline-offset-4 hover:underline">{group.name}</a></h3>
+      <p class="mt-3 max-w-[48ch] text-muted">{group.summary}</p>
+    </div>
+    <p class="mt-4 lg:mt-0 lg:text-right">
+      <a href={group.href} class="link inline-flex items-center gap-2 font-semibold">
+        View all {words[group.attractions.length] ?? group.attractions.length} attractions <ArrowRight class="size-4" aria-hidden="true" />
+      </a>
+    </p>
+  </div>
+  <div class="ge-rows mt-8">
+    {rows.map((row) => (
+      <div class="ge-row">
+        {row.map((x) => (
+          <figure id={x.a.slug} class="group relative min-w-0 scroll-mt-28" style={`--r:${x.r.toFixed(4)}`}>
+            {(x.view || x.media) && (
+              <div class="transition-opacity duration-300 group-hover:opacity-90">
+                {x.view ? <PresentationImage view={x.view} sizes={sizesOf(x)} /> : <Photo media={x.media} sizes={sizesOf(x)} />}
+              </div>
+            )}
+            <figcaption class="mt-3">
+              <h4 class="text-[1rem] leading-snug font-semibold tracking-[-0.01em] lg:text-[1.125rem]">
+                <a href={x.a.href} class="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">{x.a.name}</a>
+              </h4>
+              <DraftFlag when={x.a.draft} class="mt-2 block w-fit" />
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    ))}
+  </div>
+</article>
+
+<style>
+  /* Equal-height photographs: width in proportion to each one's aspect ratio, never cropped. */
+  .ge-rows { display: grid; gap: 1.75rem; }
+  .ge-row { display: flex; gap: 1rem; align-items: flex-start; }
+  .ge-row > figure { flex: var(--r) 1 0%; }
+  @media (min-width: 640px) {
+    .ge-rows { display: flex; align-items: flex-start; }
+    .ge-rows { gap: 1rem; }
+    .ge-row { display: contents; }
+  }
+  @media (min-width: 1024px) { .ge-rows { gap: 1.5rem; } }
+</style>

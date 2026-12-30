@@ -11,7 +11,6 @@ import System from '../../design-lab/screens/System.astro';
 import Home from '../../design-lab/screens/Home.astro';
 import Catalogue from '../../design-lab/screens/Catalogue.astro';
 import MotionTheatre from '../../design-lab/screens/MotionTheatre.astro';
-import Egg from '../../design-lab/screens/Egg.astro';
 import Turnkey from '../../design-lab/screens/Turnkey.astro';
 import Illustrations from '../../design-lab/screens/Illustrations.astro';
 
@@ -19,8 +18,8 @@ export async function getStaticPaths() {
   if (!previewMode) return [];
   // The lab is drawn from the real product records; fixture libraries (build:thin/full) skip it.
   const r = await site();
-  if (!r.attractionById.has('motion-theatre') || !r.attractionById.has('9d-vr-egg-2-seater')) return [];
-  return [undefined, 'home', 'attractions', 'attractions/motion-theatre', 'attractions/9d-vr-egg', 'turnkey', 'illustrations'].map((screen) => ({ params: { screen } }));
+  if (!r.attractionById.has('motion-theatre')) return [];
+  return [undefined, 'home', 'attractions', 'attractions/motion-theatre', 'turnkey', 'illustrations'].map((screen) => ({ params: { screen } }));
 }
 const screen = Astro.params.screen ?? '';
 ---
@@ -29,6 +28,5 @@ const screen = Astro.params.screen ?? '';
 {screen === 'home' && <Home />}
 {screen === 'attractions' && <Catalogue />}
 {screen === 'attractions/motion-theatre' && <MotionTheatre />}
-{screen === 'attractions/9d-vr-egg' && <Egg />}
 {screen === 'turnkey' && <Turnkey />}
 {screen === 'illustrations' && <Illustrations />}

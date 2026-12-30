@@ -54,12 +54,14 @@ test('every component has a real explanation and a point on the model to join it
   for (const v of VIEWS) assert.doesNotMatch(JSON.stringify(v), /hidden|not shown|not visible/i, v.n);
 });
 
-test('what guests experience is written once per layout, under the viewer on the Motion Theatre page', () => {
+test('all product pages share one composition', () => {
+  // Owner, 25 Dec 2026: the same opening, order and facts on every product page; nothing here depends on the product.
   const page = readFileSync('src/pages/attractions/[slug].astro', 'utf8');
-  const viewer = page.indexOf('<InstallationViewer fig');
-  const first = page.indexOf('What guests experience</h2>');
-  assert.ok(viewer > 0 && first > viewer && first < page.indexOf('{!has3d && <section'));
-  assert.doesNotMatch(page, /InstallationDetails/);
-  // On this page the email link stands under the experience text and the opening carries no actions.
-  assert.match(page, /!a\.retired && !has3d &&/);
+  const at = (s: string) => {
+    assert.equal(page.split(s).length, 2, `${s} must appear once`);
+    return page.indexOf(s);
+  };
+  const order = [at('id="h-product"'), at('<p class="t-statement">{a.summary}'), at('label="Email about this attraction"'), at('<JungleViewer fig'), at('<InstallationViewer fig'), at('What guests experience</h2>'), at('<dl class="facts facts-split'), at('id="h-media"')];
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.doesNotMatch(page, /InstallationDetails|Prefer email|Request specifications|h-specs|btn btn-/);
 });

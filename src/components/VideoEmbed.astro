@@ -7,7 +7,9 @@
 import { Image, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { Play } from '@lucide/astro';
+import PresentationImage from './PresentationImage.astro';
 import type { Media } from '../lib/resolve.ts';
+import type { PresentationView } from '../lib/presentation.ts';
 
 interface Props {
   media: Media;
@@ -25,8 +27,10 @@ interface Props {
   variant?: 'default' | 'feature';
   /** Feature: the label beside the play control. */
   playLabel?: string;
+  /** Feature: a presentation picture shown in place of the film record's poster. */
+  view?: PresentationView;
 }
-const { media, poster, cover, variant = 'default', playLabel = 'Play film' } = Astro.props;
+const { media, poster, cover, variant = 'default', playLabel = 'Play film', view } = Astro.props;
 const ext = media.external!;
 const embed =
   ext.provider === 'youtube'
@@ -42,7 +46,8 @@ const narrow = cover && (await getImage({ src: cover.narrow, widths: [480, 800, 
   {
     variant === 'feature' ? (
       <>
-        {poster && <Image src={poster} alt="" widths={[640, 960, 1280].filter((w) => w <= poster.width)} sizes="(min-width:1280px) 64vw, 100vw" class="absolute inset-0 size-full object-cover" />}
+        {view && <PresentationImage view={view} sizes="(min-width:1280px) 64vw, 100vw" fill />}
+        {!view && poster && <Image src={poster} alt="" widths={[640, 960, 1280].filter((w) => w <= poster.width)} sizes="(min-width:1280px) 64vw, 100vw" class="absolute inset-0 size-full object-cover" />}
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/20 to-transparent" aria-hidden="true" />
         <a href={watch} class="group absolute inset-0 flex items-end p-5 sm:p-8" data-video-play rel="noopener" target="_blank">
           <span class="flex items-center gap-4">

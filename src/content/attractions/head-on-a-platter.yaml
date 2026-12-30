@@ -8,7 +8,8 @@ secondaryCategories: []
 summary: "A classic photo illusion: a guest’s head appears served on a plate."
 experience:
   - text: "A hidden mirror arrangement conceals the guest’s body so only the head appears, resting on a platter."
-    verified: true
+    # The company’s text says “hidden compartments”, not mirrors (27 Dec 2026).
+    verified: false
     visitor: "The guest’s body is hidden from view, so only the head appears, resting on a platter."
     claims:
       - { phrase: "mirror arrangement", question: "Q-HP1" }
@@ -16,8 +17,8 @@ features: []
 variants: []
 suitableVenues: []
 media:
-  - "head-on-a-platter-table"
   - "head-on-a-platter-photo"
+  - "head-on-a-platter-table"
 specifications: []
 related: []
 sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17). Two \"update\" pages on the existing site (/55, /56); confirm it is an active product."

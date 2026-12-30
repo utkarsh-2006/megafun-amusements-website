@@ -45,7 +45,7 @@ Source of every description: the existing site, read 17 Nov 2026. "Words" counts
 | Haunted House | 6, confirmed | 0 | ~30 | 2 | Yes (conceptual circulation plan) | Strong imagery, thin text | **Profile page, photo-led**, once text is extended |
 | Jungle Safari | 6, confirmed | 1 | ~25 | 1 | Yes (conceptual environment plan) | Strong imagery, thin text | **Profile page, photo-led**, once text is extended |
 | Mirror Maze | 4 (two sets; confirm both are the maze) | 0 | ~30 | 0 (2 unverified specs) | Yes (principle plan) | Good imagery, thin text | **Profile page, photo-led**, after identity check |
-| Infinite Tunnel | 4 (confirm not the Infinite Room) | 1 | ~25 | 0 | Yes (exists) | Good imagery, thin text | **Profile page, photo-led**, after identity check |
+| Infinity Tunnel | 4 (confirm not the Infinite Room) | 1 | ~25 | 0 | Yes (exists) | Good imagery, thin text | **Profile page, photo-led**, after identity check |
 | 9D VR Egg — 2 Seats | 2, confirmed | 0 | ~30 | 3 | Yes (external form, from photos) | Moderate | **Profile page, photo + drawing** |
 | Head on a Platter | 1 (low-resolution legacy file) | 0 | ~25 | 0 | Yes (principle section) | Weak | **Illustrated entry** now; profile page if the original photograph arrives |
 | Tilt Room | 0 confirmed (1 probable, unassigned) | 0 | ~30 | 0 | Yes (principle section) | Weak | **Illustrated entry**; photo + drawing profile if the photo is confirmed |
@@ -71,7 +71,7 @@ Result: **6 profile pages** (5 photo-led and 1 photo-plus-drawing), **7 illustra
 | O4 | Motion Theatre | The feature "three degrees of freedom" is shown although it is unconfirmed (open question since Dec). | 0 |
 | O5 | 9D VR Egg | The source text on the existing site says "six seats" for the two-seat model. | 0 |
 | O6 | Home, Engineering section | Uses the same motion-bases trial clip you are removing from Turnkey. You did not mention Home; **decision needed** whether that clip stays there. | 0 decision |
-| O7 | Attraction pages | The Film sections (Motion Theatre, Infinite Tunnel, Jungle Safari) sit after the photographs. They do not interrupt; keep them unless the showcase video replaces them (Phase 7). | 7 |
+| O7 | Attraction pages | The Film sections (Motion Theatre, Infinity Tunnel, Jungle Safari) sit after the photographs. They do not interrupt; keep them unless the showcase video replaces them (Phase 7). | 7 |
 | O8 | Artwork | `motion-theatre.svg` is about 147 KB, above the 40 KB target in the illustration rules. | 2 |
 | O9 | Interactive Entertainment Machines | One product only (Hunter), with no photographs or drawing: a one-line category. | 1 (catalogue handles it) |
 | O10 | Home | Company copy is still the owner's draft (flagged in preview). Unchanged; listed for completeness. | none (your approval) |
@@ -313,7 +313,7 @@ Each phase is described under the same headings: Objective, Pages and components
 6. **Film**, if any; then related attractions (profile tiles and entries); then the enquiry close.
 
 **Two variants, from the same components.**
-- **Photo-led** (Motion Theatre, Haunted House, Jungle Safari, Mirror Maze, Infinite Tunnel):
+- **Photo-led** (Motion Theatre, Haunted House, Jungle Safari, Mirror Maze, Infinity Tunnel):
   - the lead image group is 2–3 photographs;
   - the numbered set is 4–8 photographs;
   - one Plate drawing.
@@ -361,7 +361,7 @@ Each phase is described under the same headings: Objective, Pages and components
      - the discipline text on columns 9–12 (hydraulics, pneumatics, mechatronics, electronics, automation, control and animatronics, from the homepage copy).
    - **b. Attraction geometry.** A row of three Explainer cards at equal height:
      - Mirror Maze principle plan;
-     - Infinite Tunnel reflection geometry (existing);
+     - Infinity Tunnel reflection geometry (existing);
      - Haunted House guest-circulation diagram (new).
 
      Each card has one line on what the drawing shows.

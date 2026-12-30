@@ -1,0 +1,21 @@
+name: "Infinity Tunnel"
+slug: infinity-tunnel
+operationalStatus: active
+status: published
+presentation: profile  # own page (owner, 27 Dec 2026)
+primaryCategory: illusion-experiences
+secondaryCategories: []
+summary: "A walk through a dark, round tunnel whose wall turns around you, covered in glowing colour."
+experience:
+  - "Guests cross a straight, still walkway with a handrail on each side. All around them the wall of the tunnel turns, carrying hundreds of small coloured marks through the dark."
+features:
+  - "Rotating, patterned lining"
+  - "Still walkway with handrails"
+variants: []
+suitableVenues: []
+media:
+  - "infinite-tunnel-photo"
+  - "tunnel-ride"
+specifications: []
+related: [mirror-maze]
+sourceNote: "Existing site www.megafunamusements.com (read 2026-11-17). Published as an \"update\" on the existing site; confirm it is an active product. Text rewritten 27 Dec 2026 (owner): no mirrors; it describes only what the photograph and the film show."

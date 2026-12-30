@@ -161,7 +161,7 @@ Each entry gives: subject · style · placement · what it communicates · refer
 
 **Greatest visual impact:** 2 (the homepage image), 1 (consistency across the whole catalogue) and 4 (the one place the brand device becomes a drawing).
 
-**Develop first:** 3 and 4 (no inputs needed; they prove the line language), then 2, then a pilot of 1 on three attractions with good photos (motion theatre, 9D VR egg, infinite tunnel). Review those six drawings together on one sheet before producing the rest.
+**Develop first:** 3 and 4 (no inputs needed; they prove the line language), then 2, then a pilot of 1 on three attractions with good photos (motion theatre, 9D VR egg, infinity tunnel). Review those six drawings together on one sheet before producing the rest.
 
 ## 5. Production workflow
 
@@ -190,8 +190,8 @@ Four drawings were made, chosen for impact and because each needs no invented in
 | Drawing | Concept | Grounded in | Where | Static or animated |
 |---|---|---|---|---|
 | `motion-theatre` (light + dark) | Product plate (concept 1, pilot) and theatre section (6) combined | Installation photographs (seat blocks either side of a lit stair, individual seat bases, wall fans, screen). Outer form only. | Motion Theatre page (Drawing section); Turnkey Technical section (dark); Home fallback when the trial clip is unavailable | Static |
-| `facing-mirrors` | Illusion geometry (3) | The product record ("facing mirrors and lighting") and exact reflection geometry: the light path is unfolded at each mirror. | Infinite Tunnel page | Static |
-| `venue-plan` (light + dark) | Venue plan (2) | Labelled as an illustration, not a project. Footprints follow the photographed forms. | Home, Turnkey section | Static |
+| `facing-mirrors` | Illusion geometry (3) | The product record ("facing mirrors and lighting") and exact reflection geometry: the light path is unfolded at each mirror. | Design lab only. Removed from the Infinity Tunnel, which has no mirrors (27 Dec 2026) | Static |
+| `venue-plan` (light + dark) | Venue plan (2) | Labelled as an illustration, not a project. Footprints follow the photographed forms. | Design lab only. Home and Turnkey show `venue-planning` (30 Dec 2026; docs/MEDIA_GUIDE.md) | Static |
 | `ribbon-construction` (light + dark) | Track-ribbon construction (4) | The exact Bézier path of `Ribbon.astro`, with its real anchors and tangent handles. | Turnkey & Engineering header | Curve draws in once on load; static under reduced motion |
 
 Each drawing carries a visible note on what it is and is not, plus an accessible description.
@@ -257,7 +257,7 @@ Columns: subject · type · what the visitor should understand · placement · w
 | # | Subject | Type, class | Visitor understands | Placement | Photo relation | References | Cx | Motion | Pri |
 |---|---|---|---|---|---|---|---|---|---|
 | E1 | Motion Theatre | Isometric cutaway, A | The arrangement of a motion theatre: tiers, seats on bases, screen | Motion Theatre profile; Turnkey (dark) | Accompanies | Done | L | Static | Keep; reduce the file size |
-| E2 | Infinite Tunnel | Plan principle, B | Why two facing mirrors create an endless tunnel | Tunnel profile; Turnkey geometry row | Accompanies | Done | M | Static | Keep |
+| E2 | Infinity Tunnel | Plan principle, B | Why two facing mirrors create an endless tunnel | Withdrawn from the Infinity Tunnel (no mirrors; owner, 27 Dec 2026) | — | Done | M | Static | Generic only |
 | E3 | Venue plan | Isometric plan, B | How several attractions share one hall, with a guest route | Home turnkey section | Neither (concept) | Done | L | Static | Keep |
 | E4 | Ribbon construction | Bézier construction, D | Brand drawn with engineering precision | Turnkey header | n/a | Done | M | Draws once | Keep |
 
@@ -313,7 +313,7 @@ Going beyond this would start repeating subjects.
 
 | Presentation | Products |
 |---|---|
-| Photo-led profile (photographs plus one Plate drawing) | Motion Theatre (E1, B1, B2), Haunted House (B3), Jungle Safari (B4), Mirror Maze (A6), Infinite Tunnel (E2) |
+| Photo-led profile (photographs plus one Plate drawing) | Motion Theatre (E1, B1, B2), Haunted House (B3), Jungle Safari (B4), Mirror Maze (A6), Infinity Tunnel (E2) |
 | Photo plus drawing profile | 9D VR Egg (A7). Later, once photos are confirmed: Head on a Platter (A5), Tilt Room (A3), Infinite Hexagon (A4) |
 | Illustrated catalogue entry (no page) | Ames Room (A1), Beuchet Chair (A2), Tilt Room (A3), Infinite Hexagon, Kaleidoscope, Infinite Room (A4), Head on a Platter (A5) |
 | Text catalogue entry (no page) | Face Swap Illusion, 9D VR 6-seat, The Walk VR, Hunter Shooting Simulator |

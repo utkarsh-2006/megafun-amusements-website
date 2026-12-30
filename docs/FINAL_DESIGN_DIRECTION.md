@@ -423,7 +423,7 @@ Earlier sections above are unchanged. These revisions are proposals for your rev
 | R4 | §11 motion note, §4 | Animation limited to a one-time draw-in on two drawings (venue plan route, ribbon construction), using GSAP DrawSVG or a CSS dash offset in `motion.ts`; everything else static. | One authored moment rather than scattered effects; matches the motion rules. |
 | R5 | §12 | Unpadded originals are being sourced. Decide the catalogue ratio **after** they arrive: if most are landscape, use 4:3 for the whole catalogue (Structure's ratio); if mixed, keep 1:1. Apply to all tiles at once. | Avoids committing to 1:1 only because of the padded files. |
 | R6 | §14 step 9 (QA) | Name the tools: Playwright Test screenshots at 375/768/1024/1440/1920 in Chromium, Firefox and WebKit; axe-core in the same tests; Lighthouse and performance traces through the Chrome DevTools MCP (statistics and CrUX off); Impeccable `detect` offline; SVGO for every drawing. | Turns "check alignment and quality" into repeatable checks that catch regressions. |
-| R7 | §14 step 8 (artwork) | Order: illusion geometry and ribbon construction first (no inputs needed; they prove the line language), then the venue plan, then a pilot of three product plates (motion theatre, 9D VR egg, infinite tunnel), reviewed together on one contact sheet before the rest. | De-risks the collection early and cheaply. |
+| R7 | §14 step 8 (artwork) | Order: illusion geometry and ribbon construction first (no inputs needed; they prove the line language), then the venue plan, then a pilot of three product plates (motion theatre, 9D VR egg, infinity tunnel), reviewed together on one contact sheet before the rest. | De-risks the collection early and cheaply. |
 
 ---
 

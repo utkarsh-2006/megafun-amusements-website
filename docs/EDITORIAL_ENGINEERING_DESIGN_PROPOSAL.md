@@ -409,7 +409,7 @@ Each row lists: subject · drawing style · placement · what it communicates ·
 | # | Subject | Style, class | Placement | Communicates | Reference needed | Method | Cx | Motion | Pri |
 |---|---|---|---|---|---|---|---|---|---|
 | E1 | Motion Theatre cutaway | Isometric, A | Motion Theatre profile; Turnkey stage | Tiers, seats on bases, screen | Done (reduce 147 KB to ≤ 40 KB) | Kernel | L | Static | Keep |
-| E2 | Facing mirrors | Plan, B | Infinite Tunnel entry; Turnkey geometry row | Why two mirrors make a tunnel | Done | Ortho SVG | M | Static | Keep |
+| E2 | Facing mirrors | Plan, B | Infinity Tunnel entry; Turnkey geometry row | Why two mirrors make a tunnel | Done | Ortho SVG | M | Static | Keep |
 | E3 | Venue plan | Isometric, D | Home turnkey section | Several attractions in one hall, with a guest route | Done | Kernel | L | Route draws once | Keep |
 | E4 | Ribbon construction | Bézier construction, D | Turnkey header | Brand drawn with precision | Done | Ortho SVG | M | Draws once | Keep |
 | A1 | Ames Room | Plan + view from the viewpoint, B | Drawing entry; profile with a photo later | Why one guest looks giant | None beyond the textbook geometry the illusion requires | Ortho SVG | M | Static (optional toggle) | 1 |

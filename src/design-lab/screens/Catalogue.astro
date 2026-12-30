@@ -16,17 +16,15 @@ import { lab, presentationLabel } from '../data.ts';
 import type { Attraction } from '../../lib/resolve.ts';
 
 const r = await site();
-const pageOf: Record<string, string> = { 'motion-theatre': '/design-lab/attractions/motion-theatre/', '9d-vr-egg-2-seater': '/design-lab/attractions/9d-vr-egg/' };
+const pageOf: Record<string, string> = { 'motion-theatre': '/design-lab/attractions/motion-theatre/' };
 const enquire = (a: Attraction) => contactHref({ intent: 'project', source: 'attraction', item: a.slug });
 
 /* Rows are composed by hand per group so photo and drawing entries share one row height:
    the drawing tile's ratio is chosen to close each row (photographs are never cropped). */
 const rowsByGroup: Record<string, (string | [string, number])[][]> = {
   'immersive-theatres': [['motion-theatre']],
-  'virtual-reality': [['9d-vr-egg-2-seater']],
-  'illusion-experiences': [['mirror-maze', 'head-on-a-platter'], [['ames-room', 1.4], ['infinite-tunnel', 1.6]]],
+  'illusion-experiences': [['mirror-maze', 'head-on-a-platter'], [['ames-room', 1.4], 'infinity-tunnel']],
   'themed-walkthroughs': [['haunted-house', 'jungle-safari']],
-  'interactive-games': [],
 };
 const TARGET = 3; // sum of ratios that fills a full row → one row height for the whole catalogue
 
@@ -75,7 +73,7 @@ const counts = Object.values(lab).reduce<Record<string, number>>((n, e) => ((n[e
           <h1 id="h-cat" class="t-display mt-4">Our Attractions</h1>
         </div>
         <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pb-2">
-          <p class="lab-statement">Motion theatres, themed walkthroughs, illusion attractions, virtual reality equipment and shooting simulators, manufactured in Chennai and installed at the venue.</p>
+          <p class="lab-statement">Motion theatres, themed walkthroughs and illusion attractions, manufactured in Chennai and installed at the venue.</p>
         </div>
       </div>
       <nav class="mt-14 overflow-x-auto lg:mt-20" aria-label="Filter by family">

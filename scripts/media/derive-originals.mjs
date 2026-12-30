@@ -32,8 +32,6 @@ export const photos = [
   ['simulator3.jpeg', 'attractions/motion-theatre/compact-theatre.jpg'],
   ['simulator4.jpeg', 'attractions/motion-theatre/compact-aisle.jpg'],
   ['WhatsApp Image 2018-09-02 at 1.53.01 PM.jpeg', 'attractions/motion-theatre/5d-entrance.jpg'],
-  ['1-egg.jpg', 'attractions/9d-vr-egg-2-seater/egg-pair.jpg'],
-  ['2-egg.jpg', 'attractions/9d-vr-egg-2-seater/egg-booth.jpg'],
   ['1-mirror.jpg', 'attractions/infinite-tunnel/magenta.jpg'],
   ['2-mirror.jpg', 'attractions/infinite-tunnel/red.jpg'],
   ['IMG-20240127-WA0127.jpg', 'attractions/infinite-tunnel/amber.jpg'],
@@ -62,17 +60,15 @@ export const photos = [
   // Supplied 21 Dec 2026 (same folder; docs/ORIGINAL_MEDIA_INVENTORY.md §6). Small web-sized PNGs:
   // flattened on white (their alpha is fully opaque), never enlarged.
   ['theatre1.png', 'attractions/motion-theatre/red-seat-rows.jpg'],
-  ['ames room.png', 'attractions/ames-room/two-guests.jpg'],
+  // Solid black edges around the supplied picture are trimmed; the photograph stays whole.
+  ['ames room.png', 'attractions/ames-room/two-guests.jpg', { left: 0, width: 500, height: 274 }],
   ['beuchet chair.png', 'attractions/beuchet-chair/guest-and-chair.jpg'],
   ['clone room.png', 'attractions/clone-room/repeated-guest.jpg'],
-  ['face swap.png', 'attractions/face-swap-illusion/slatted-mirror.jpg'],
+  ['face swap.png', 'attractions/face-swap-illusion/slatted-mirror.jpg', { left: 2, width: 264 }],
   ['headplatter.png', 'attractions/head-on-a-platter/platter-table.jpg'],
   ['infiitetunnel.png', 'attractions/infinite-tunnel/light-tunnel.jpg'],
-  ['kalieidoscope.png', 'attractions/kaleidoscope-illusion/mirror-facets.jpg'],
+  ['kalieidoscope.png', 'attractions/kaleidoscope-illusion/mirror-facets.jpg', { left: 0, top: 6, width: 500 }],
   ['tilt room2.png', 'attractions/tilt-room/leaning-guest.jpg'],
-  // Promotional artwork (not photographs of an installation): shown as such, never in photo galleries.
-  ['walkvr1.png', 'attractions/the-walk-vr/promotional.jpg'],
-  ['huntingsimulator.png', 'attractions/hunter-shooting-simulator/promotional.jpg'],
 ];
 
 /** Posters for YouTube videos: a frame of the matching local footage [source, poster name, time s]. */
@@ -104,7 +100,8 @@ for (const [file, dest, trim] of photos) {
   let img = sharp(from).rotate();
   if (trim) {
     const { height } = await sharp(from).metadata();
-    img = img.extract({ left: trim.left, top: 0, width: trim.width, height });
+    const top = trim.top ?? 0;
+    img = img.extract({ left: trim.left, top, width: trim.width, height: trim.height ?? height - top });
   }
   if (file.endsWith('.png')) img = img.flatten({ background: '#ffffff' });
   const info = await img
