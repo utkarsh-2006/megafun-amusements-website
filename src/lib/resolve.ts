@@ -7,6 +7,7 @@
  * where src/lib/content.ts passes collection entries in.
  */
 import { gates as defaultGates, type Gates } from '../config/gates.ts';
+import { attractionGroups, type AttractionGroupConfig } from '../config/attraction-groups.ts';
 import { shown as visibleText, shownList, withheldOf, withheldList, type ClaimText, type ClaimRef, type Withheld } from './claims.ts';
 
 type Editorial = 'draft' | 'review' | 'published' | 'archived';
@@ -201,10 +202,11 @@ export type Attraction = Out<Omit<AttractionData, 'summary' | 'experience' | 'fe
   hasPage: boolean;
   /**
    * Where links to this product lead (owner, 21 Dec 2026): its own page (`page`); otherwise its
+   * section on a grouped page (`group`, `/attractions/{group}/#{slug}`; 27 Dec 2026); otherwise its
    * block on its category page (`category`, `/attractions/category/{c}/#{slug}`); otherwise its
    * catalogue entry (`catalogue`). Use `attractionHref()`; never build product URLs by hand.
    */
-  destination: 'page' | 'category' | 'catalogue';
+  destination: 'page' | 'group' | 'category' | 'catalogue';
   href: string;
   /** Photographs with a real file (placeholders and promotional artwork excluded): the ones that count, shown as photographs. */
   photos: Media[];
@@ -222,6 +224,8 @@ export type Attraction = Out<Omit<AttractionData, 'summary' | 'experience' | 'fe
   retired: boolean;
 };
 export type Category = Out<Omit<CategoryData, 'summary' | 'description'>> & { summary: string; description: string; withheld: Withheld[]; attractions: Attraction[]; secondary: Attraction[]; hasPage: boolean };
+/** A page presenting several attractions together (src/config/attraction-groups.ts). Only groups with a listed member exist. */
+export type AttractionGroup = Omit<AttractionGroupConfig, 'members'> & { href: string; attractions: Attraction[] };
 export type Venue = Out<VenueData> & {
   attractions: Attraction[];
   projects: Project[];
@@ -246,6 +250,8 @@ export interface Resolved {
   attractionById: Map<string, Attraction>;
   categories: Category[];
   categoryById: Map<string, Category>;
+  /** Grouped attraction pages that have at least one listed member, members in display order. */
+  groups: AttractionGroup[];
   venues: Venue[];
   venueById: Map<string, Venue>;
   solutionsLive: boolean;
@@ -309,7 +315,7 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
       seen.set(e.slug, e.id);
     }
   };
-  uniqueSlugs('attraction', raw.attractions.map((e) => ({ id: e.id, slug: e.data.slug })), ['category']);
+  uniqueSlugs('attraction', raw.attractions.map((e) => ({ id: e.id, slug: e.data.slug })), ['category', ...attractionGroups.map((x) => x.slug)]);
   uniqueSlugs('category', raw.categories.map((e) => ({ id: e.id, slug: e.data.slug })));
   uniqueSlugs('venue', raw.venues.map((e) => ({ id: e.id, slug: e.data.slug })));
   uniqueSlugs('case study', raw.projects.map((e) => ({ id: e.id, slug: e.data.slug })), ['by-attraction', 'by-venue']);
@@ -447,6 +453,17 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
     const c = categoryById.get(a.primaryCategory);
     if (c?.hasPage) Object.assign(a, { destination: 'category', href: `/attractions/category/${c.slug}/#${a.slug}` });
   }
+  // Grouped pages: their members lead to their section there instead (owner, 27 Dec 2026).
+  const groups: AttractionGroup[] = attractionGroups
+    .map(({ members, ...group }) => ({
+      ...group,
+      href: `/attractions/${group.slug}/`,
+      attractions: members
+        .map((id) => attractionById.get(id))
+        .filter((a): a is Attraction => !!a && a.operationalStatus === 'active' && a.presentation === 'entry' && a.primaryCategory === group.category),
+    }))
+    .filter((group) => group.attractions.length > 0 && categoryById.has(group.category));
+  for (const group of groups) for (const a of group.attractions) Object.assign(a, { destination: 'group', href: `${group.href}#${a.slug}` });
   // Live attractions whose primary category record is hidden would be orphaned on the index.
   for (const a of active) if (!categoryById.has(a.primaryCategory)) warnings.push(`attraction "${a.id}": primary category "${a.primaryCategory}" is not published`);
 
@@ -563,6 +580,7 @@ export function resolve(raw: RawContent, opts: Options): Resolved {
     attractionById,
     categories,
     categoryById,
+    groups,
     venues,
     venueById,
     solutionsLive,
@@ -595,7 +613,7 @@ export function relatedAttractions(r: Resolved, a: Attraction, max = 3): Attract
   return out.slice(0, max);
 }
 
-/** URL of an attraction: its page, its block on its category page, or its catalogue entry. */
+/** URL of an attraction: its page, its section on a grouped page, its block on its category page, or its catalogue entry. */
 export function attractionHref(a: Pick<Attraction, 'href'>): string {
   return a.href;
 }

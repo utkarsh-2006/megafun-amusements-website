@@ -22,6 +22,8 @@ The 12-column `grid-12` inside `.wrap` (1360 px frame), as on every page:
 - **Supporting rows** (planning considerations, stages): equal column spans (4 × 3, 6 × 2), so every edge falls on a column line.
 - **Section spacing:** the site's `.section` padding, with `after-head` between a section's head and its body.
 
+> **Update, 30 Dec 2026 (owner):** the Spatial Planning drawing below (`venue-concept`, `PlanSheet`, numbered zones and key) is replaced by the venue planning cutaway, shown by `VenueDrawing.astro` with one caption. See docs/MEDIA_GUIDE.md → Venue planning drawing.
+
 ## Section order
 
 | | Section | Visual | Content (visitor text only, claim gate applies) |

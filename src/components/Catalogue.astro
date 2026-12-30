@@ -11,13 +11,17 @@
  *   widths follow each image's ratio; a short last row keeps the same height. A lone visual sits
  *   beside the group's text entries (or its own description) instead of shrinking to a sliver.
  * - Text entries: an index list (Attraction · Format · Enquire), never a link to a missing page.
+ * - Attractions presented together on a grouped page (owner, 27 Dec 2026) appear once, inside that
+ *   group's entry (GroupEntry), after the group's individual entries.
  * Every product appears exactly once.
  */
-import { ArrowRight } from '@lucide/astro';
 import CatalogueEntry, { type EntryKind } from './CatalogueEntry.astro';
 import DraftFlag from './DraftFlag.astro';
+import GroupEntry from './GroupEntry.astro';
 import TextList from './CatalogueTextList.astro';
 import { ratioOf } from '../lib/media-layout.ts';
+import { presentationView } from '../lib/presentation.ts';
+import { site } from '../lib/content.ts';
 import type { Attraction, Category } from '../lib/resolve.ts';
 
 interface Props {
@@ -34,25 +38,31 @@ const ROW = 3; // ratio sum that fills a full row: one row height across the cat
 const BASIS = 942; // px width of columns 4–12 at the 1360 px frame
 const formats = (a: Attraction) => (a.variants.length ? a.variants.map((v) => v.name).join(' · ') : undefined);
 
-// Photo-led catalogue (owner, 21 Dec 2026): a product's own photograph, else the company's
+// The main catalogue shows each attraction's presentation picture (owner, 28 Dec 2026); category pages do not.
+const viewOf = (a: Attraction) => (current ? undefined : presentationView(a.slug, 'catalogue'));
+// Otherwise photo-led (owner, 21 Dec 2026): a product's own photograph, else the company's
 // promotional artwork for it; otherwise a clean text entry. Drawings never appear here: they
 // explain products on the pages the entries lead to.
 const imageOf = (a: Attraction) => a.photos[0] ?? a.promotional[0];
 function kindOf(a: Attraction): EntryKind | undefined {
   if (a.presentation === 'held') return undefined;
-  return imageOf(a) ? 'photo' : undefined;
+  return viewOf(a) || imageOf(a) ? 'photo' : undefined;
 }
 
+const countOf = (c: Category) => c.attractions.filter((a) => a.presentation !== 'held').length;
+const grouped = (await site()).groups;
 const groups = await Promise.all(
   categories.map(async (c) => {
-    const members = c.attractions;
+    const members = c.attractions.filter((a) => a.destination !== 'group');
+    const sets = grouped.filter((x) => x.category === c.id);
     const visuals = (
       await Promise.all(
         members.map(async (a) => {
           const kind = kindOf(a);
           if (!kind) return undefined;
-          const ratio = await ratioOf(imageOf(a)!);
-          return { a, kind, ratio };
+          const view = viewOf(a);
+          const ratio = view?.ratio ?? (await ratioOf(imageOf(a)!));
+          return { a, kind, ratio, view };
         }),
       )
     )
@@ -66,7 +76,9 @@ const groups = await Promise.all(
     let row: typeof visuals = [];
     let sum = 0;
     for (const v of visuals) {
-      if (row.length && sum + v.ratio > ROW * 1.2) {
+      // Beside grouped entries, two individual entries share one row instead of leaving two short ones.
+      const pair = sets.length > 0 && visuals.length === 2;
+      if (row.length && !pair && sum + v.ratio > ROW * 1.2) {
         rows.push(row);
         row = [];
         sum = 0;
@@ -76,12 +88,11 @@ const groups = await Promise.all(
     }
     if (row.length) rows.push(row);
     const lone = visuals.length === 1 ? visuals[0] : undefined;
-    return { c, rows, texts, held, lone, count: members.length - held.length, draft: c.draft || members.some((a) => a.draft) };
+    return { c, rows, texts, held, lone, sets, count: countOf(c), draft: c.draft || c.attractions.some((a) => a.draft) };
   }),
 );
 const total = groups.reduce((n, g) => n + g.count, 0);
 const filterHref = (c: Category) => (c.hasPage ? `/attractions/category/${c.slug}/` : `/attractions/#${c.slug}`);
-const countOf = (c: Category) => c.attractions.filter((a) => a.presentation !== 'held').length;
 const rowWidth = (r: { ratio: number }[]) => {
   const s = r.reduce((n, x) => n + x.ratio, 0);
   return s >= ROW * 0.9 ? undefined : `width:${((s / ROW) * 100).toFixed(3)}%`;
@@ -113,7 +124,7 @@ const sizesFor = (ratio: number, rowSum: number) => {
 
   <div class="mt-4">
     {
-      groups.map(({ c, rows, texts, held, lone, count, draft }) => (
+      groups.map(({ c, rows, texts, held, lone, sets, count, draft }) => (
         <section id={c.slug} class="scroll-mt-28 border-t border-line first:border-t-0" aria-labelledby={`h-${c.slug}`} data-group={c.slug} data-count={count}>
           <div class="grid-12 gap-y-8 py-14 lg:py-20">
             <div class="col-span-4 sm:col-span-8 lg:col-span-3">
@@ -123,11 +134,6 @@ const sizesFor = (ratio: number, rowSum: number) => {
                   {count} {count === 1 ? 'attraction' : 'attractions'}
                 </p>
                 <p class="mt-4 max-w-[34ch] text-[0.95rem] text-muted">{c.summary}</p>
-                {c.hasPage && !current && (
-                  <a href={`/attractions/category/${c.slug}/`} class="link mt-4 inline-flex items-center gap-2 text-[0.9375rem]">
-                    {c.name} overview <ArrowRight class="size-4" aria-hidden="true" />
-                  </a>
-                )}
                 <DraftFlag when={draft} label="Awaiting approval" class="mt-4 block w-fit" />
               </div>
             </div>
@@ -136,7 +142,7 @@ const sizesFor = (ratio: number, rowSum: number) => {
               {lone ? (
                 <div class:list={['grid gap-y-10 sm:items-start sm:gap-x-5 lg:gap-x-6', lone.ratio < 1 ? 'sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]' : 'sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]']}>
                   <div class:list={[lone.ratio < 1 && 'max-w-[18rem] sm:max-w-none']}>
-                    <CatalogueEntry a={lone.a} kind={lone.kind} ratio={lone.ratio} formats={formats(lone.a)} bare={texts.length === 0} sizes={lone.ratio < 1 ? '(min-width:1024px) 300px, (min-width:640px) 33vw, 18rem' : '(min-width:1024px) 620px, (min-width:640px) 66vw, 100vw'} />
+                    <CatalogueEntry a={lone.a} view={lone.view} kind={lone.kind} ratio={lone.ratio} formats={formats(lone.a)} bare={texts.length === 0} sizes={lone.ratio < 1 ? '(min-width:1024px) 300px, (min-width:640px) 33vw, 18rem' : '(min-width:1024px) 620px, (min-width:640px) 66vw, 100vw'} />
                   </div>
                   <div>
                     {texts.length === 0 && (
@@ -157,20 +163,22 @@ const sizesFor = (ratio: number, rowSum: number) => {
                         return (
                           <div class="cat-row" style={rowWidth(r)}>
                             {r.map((v) => (
-                              <CatalogueEntry a={v.a} kind={v.kind} ratio={v.ratio} formats={formats(v.a)} sizes={sizesFor(v.ratio, s)} />
+                              <CatalogueEntry a={v.a} view={v.view} kind={v.kind} ratio={v.ratio} formats={formats(v.a)} sizes={sizesFor(v.ratio, s)} />
                             ))}
                           </div>
                         );
                       })}
                     </div>
                   )}
+                  {/* Only held products: the whole list is a review note, or its top line would show above nothing. */}
                   {(texts.length > 0 || (held.length > 0 && preview)) && (
-                    <div class:list={[rows.length > 0 && 'mt-14 lg:mt-20']}>
+                    <div class:list={[rows.length > 0 && 'mt-14 lg:mt-20']} data-review-note={texts.length === 0 ? '' : undefined}>
                       <TextList items={texts} held={held} preview={preview} />
                     </div>
                   )}
                 </>
               )}
+              {sets.map((g, i) => <GroupEntry group={g} rendered={!current} class={rows.length > 0 || texts.length > 0 || i > 0 ? 'mt-16 lg:mt-20' : ''} />)}
             </div>
           </div>
         </section>

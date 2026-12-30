@@ -27,7 +27,7 @@ Identified from what the photographs show: theatre seating rows facing a screen,
 | 2-simulator.jpg | 1256 × 562 | 2.23 | Same theatre from the side | installation | P | motion-theatre-tiered-side |
 | IMG_20240523_104958.jpg | 3264 × 1472 | 2.22 | Close view along a row of leather seats | close-up | P | motion-theatre-seat-row |
 | simulator3.jpeg | 1024 × 768 | 1.33 | Compact theatre, black acoustic panels | wide | P, G | motion-theatre-compact |
-| simulator4.jpeg | 768 × 1024 | 0.75 | Same, along the aisle | wide | P | motion-theatre-compact-aisle |
+| simulator4.jpeg | 768 × 1024 | 0.75 | Same, along the aisle | wide | P | motion-theatre-compact-aisle (record kept; taken off the product page at the owner’s request, 25 Dec 2026) |
 | WhatsApp Image 2018-09-02 at 1.53.01 PM.jpeg | 864 × 1152 | 0.75 | Entrance signed “Xtreem 5D Theater” | context | held (21 Dec 2026: promotional signage, branding and identity unconfirmed, Q-MT5) | motion-theatre-5d-entrance |
 
 **Question:** is “Xtreem 5D Theater” Mega Fun's own branding or a client's? If it is a client's, confirm that the client is happy for it to be shown.
@@ -39,9 +39,9 @@ Identified from what the photographs show: theatre seating rows facing a screen,
 | 1-egg.jpg | 2610 × 4640 | 0.56 | Two egg capsules with blue light rings on a lit base | close-up | H, C (lead), P, G | 9d-vr-egg-pair |
 | 2-egg.jpg | 1280 × 960 | 1.33 | Installed in a themed “9D Zone” booth with a kiosk | installation | P, G | 9d-vr-egg-booth |
 
-### Infinite Tunnel (`infinite-tunnel`)
+### Mirror Maze arches (media IDs still begin `infinite-tunnel-`)
 
-Arched light frames repeating to a vanishing point, consistent with the record (“facing mirrors and lighting”). **Question:** please confirm these show the Infinite Tunnel and not the Infinite Room.
+Pointed arch frames repeating to a vanishing point. First filed under the Infinity Tunnel; they show the Mirror Maze (owner, 27 Dec 2026) and are captioned so.
 
 | Source file | Original size | Ratio | Shows | Use | Media ID |
 |---|---|---|---|---|---|
@@ -95,15 +95,17 @@ The product still needs a second photograph (the page gate needs two). **Request
 
 ## 2. Photographs kept unassigned (identity uncertain)
 
-They appear only in the gallery, under “Illusion Experiences”, and are not named as any product.
+The leaning and hexagonal-room photographs were identified on 27 Dec 2026 as the Tilt Room and the Clone Room (they are larger frames of the pictures the owner supplied under those names) and are used on those attractions; their media IDs are unchanged. The rest appear only in the gallery, under “Illusion Experiences”, and are not named as any product.
 
 | Source | Size used | Shows | Probably | Media ID |
 |---|---|---|---|---|
 | 5-mirror.jpg | 1472 × 3264 | Red light lines repeated by facing mirrors | Infinite Room or Infinite Hexagon | illusion-unassigned-red-reflections |
-| media/gallery/illusion_house.png (trimmed) | 808 × 1080 | A guest leaning steeply against a wall of coloured triangles | Tilt Room | illusion-unassigned-leaning |
-| media/gallery/mirror_illusion.png (trimmed) | 798 × 1080 | A guest repeated in a mirrored room with a hexagonal ceiling light | Infinite Hexagon or Kaleidoscope | illusion-unassigned-hexagon-room |
+| media/gallery/illusion_house.png (trimmed) | 808 × 1080 | A guest leaning steeply against a wall of coloured triangles | **Tilt Room** (identified) | illusion-unassigned-leaning |
+| media/gallery/mirror_illusion.png (trimmed) | 798 × 1080 | A guest repeated in a mirrored room with a hexagonal ceiling light | **Clone Room** (identified) | illusion-unassigned-hexagon-room |
 
-Not used: `media/gallery/infinity_tunnel.png`. It is a hexagonal light tunnel (Infinite Hexagon or Infinite Tunnel) and no original was supplied.
+The black edges baked into the Ames Room, Face Swap and Kaleidoscope files are trimmed in the web copies (27 Dec 2026, `scripts/media/derive-originals.mjs`); nothing of the photographs is removed.
+
+Not used: `media/gallery/infinity_tunnel.png`. It is a hexagonal light tunnel (Infinite Hexagon or Infinity Tunnel) and no original was supplied.
 
 ## 3. Photographs not used, and why
 
@@ -127,7 +129,7 @@ Each clip was viewed at three points (15%, 50%, 85%). Durations are original len
 |---|---|---|---|---|---|
 | Motion bases during trials.mp4 | 848 × 478, 35 s | 2–18 s | Motion seats under test, haze effect | Home (Engineering), Turnkey (Technical), Motion Theatre page, gallery | motion-bases-trials |
 | WhatsApp Video 2025-09-28 at 12.18.13_c5f6ef9d.mp4 | 848 × 478, 71 s | 4–18 s | Tiered theatre (seats in film) running before opening | Turnkey (stages), Motion Theatre page, gallery | motion-theatre-installation |
-| WhatsApp Video 2024-12-14 at 9.19.21 AM.mp4 | 720 × 1280, 48 s | 1–13 s | Walking into the Infinite Tunnel, red/blue lighting | Infinite Tunnel page, gallery | infinite-tunnel-walk |
+| WhatsApp Video 2024-12-14 at 9.19.21 AM.mp4 | 720 × 1280, 48 s | 1–13 s | Walking into the Mirror Maze, red/blue lighting | Illusion Experiences page, gallery | infinite-tunnel-walk |
 | croco 3.wmv | 640 × 480, 9 s | whole | Animatronic crocodile moving its jaws and head | Jungle Safari page, gallery | jungle-crocodile-animatronic |
 
 Total for the four clips: 8.7 MB.
@@ -136,12 +138,12 @@ Total for the four clips: 8.7 MB.
 
 | Source | Shows | Reason |
 |---|---|---|
-| WhatsApp Video 2025-03-22 at 4.04.35 PM.mp4 | Infinite Tunnel walk | Byte-identical duplicate of the 2024-12-14 clip |
+| WhatsApp Video 2025-03-22 at 4.04.35 PM.mp4 | Mirror Maze walk | Byte-identical duplicate of the 2024-12-14 clip |
 | Motion bases testing during trials.mp4, Motion bases without public.mp4 | Motion seats under test | Same scene as the clip used; the second shows identifiable people |
 | WhatsApp Video 2023-11-16 at 12.43.14 PM.mp4 | Underside of a motion platform, actuators and wiring | Genuine engineering footage, but dark and unsteady. A steadier take of this would be the strongest engineering clip on the site. |
 | WhatsApp Video 2025-03-22 at 4.04.38 PM.mp4 | Tunnel, then a green mirror maze with visitors | Identifiable people |
 | maze vertical video.mp4 | Red arches, green laser mirror maze | Usable later; kept in reserve |
-| GRS tunnel ride.mp4, tunnel ride.mp4 | Star-field tunnel ride | Product not in the catalogue; **question:** is this a current product? |
+| GRS tunnel ride.mp4, tunnel ride.mp4 | The Infinity Tunnel | References for its 3D figure; the first is on YouTube (`tunnel-ride`) |
 | WhatsApp Video 2018-05-22, 2018-09-03 | Egyptian-themed dark walkthrough | Product not in the catalogue; **question** |
 | WhatsApp Video 2019-02-15 | Themed religious diorama | Product or project not in the catalogue; **question** |
 | VID_20230412_114603.mp4 (4K, 1.2 GB), 16.09.23.mp4, jungle video with bg.mp4 | Jungle walkthrough | Mostly too dark; the 4K file could yield a good clip with grading |
@@ -160,7 +162,7 @@ Thirteen new image files in the same folder (file dates 21 Dec 2026) and four Yo
 | clone room.png | 500 × 500 | 1.00 | One guest repeated in a mirrored room with a hexagonal ceiling light | photograph | Clone Room (new record, Q-CR1) | clone-room-photo | same |
 | face swap.png | 281 × 500 | 0.56 | A guest seen through horizontal mirror strips | photograph | Face Swap Illusion | face-swap-illusion-photo | same |
 | headplatter.png | 400 × 500 | 0.80 | A guest's head on a yellow platter on a glass-sided table | photograph | Head on a Platter | head-on-a-platter-table | same (now its catalogue image) |
-| infiitetunnel.png | 500 × 281 | 1.78 | A round tunnel of short coloured light lines | photograph | Infinite Tunnel | infinite-tunnel-photo | same |
+| infiitetunnel.png | 500 × 281 | 1.78 | A round tunnel of short coloured light lines | photograph | Infinity Tunnel | infinite-tunnel-photo | same |
 | kalieidoscope.png | 500 × 400 | 1.25 | A face repeated in triangular mirror facets | photograph | Kaleidoscope Illusion | kaleidoscope-illusion-photo | same |
 | tilt room2.png | 400 × 500 | 0.80 | A guest leaning steeply against a wall of coloured triangles | photograph | Tilt Room | tilt-room-photo | same |
 | walkvr1.png | 1536 × 1024 | 1.50 | Illustrated woman in a VR headset on a plank above a city, "The Walk VR" | **promotional artwork** | The Walk VR | the-walk-vr-promotional | Catalogue image; VR page explanation (captioned as promotional artwork); never in photo galleries |
@@ -173,7 +175,7 @@ Videos (YouTube, uploaded from the owner's channel; titles read from YouTube and
 | Video | YouTube title | Shows | Placed on | Poster (local frame) | Media ID |
 |---|---|---|---|---|---|
 | https://youtu.be/CzwWG6vVGuM | megafunamusementsrides v2 | Compilation: blue-lit mirrored arches, a horror walkthrough figure, a jungle dinosaur | Home (company-wide showcase, Engineering section, replaces the motion-bases clip there) | WhatsApp Video 2025-03-22 at 4.04.38 PM.mp4 @ 19.7 s (blue arches, no people) | showcase-compilation |
-| https://youtu.be/vaSDc_ABI-o | GRS tunnel ride | A walkway through a tunnel of coloured light lines | Illusion Experiences · Photographs & Videos (category level; Q-ID3) | GRS tunnel ride.mp4 @ 29.8 s | tunnel-ride |
+| https://youtu.be/vaSDc_ABI-o | GRS tunnel ride | A walkway through a tunnel of coloured light lines | Illusion Experiences · Photographs & Videos (Infinity Tunnel) | GRS tunnel ride.mp4 @ 29.8 s | tunnel-ride |
 | https://youtu.be/ZL6PBo58dl4 | megafunamusementshh v1 | Horror house figures and scenes in red and blue light | Haunted House · Photographs & Videos | video full.mp4 @ 30.4 s | horror-house-walkthrough |
 | https://youtu.be/E4ibbq0g-Lg | megafunamusementsjs v1 | Jungle scenes: animal figures among foliage under coloured light | Jungle Safari · Photographs & Videos | jungle video with bg.mp4 @ 55.3 s | jungle-safari-walkthrough |
 

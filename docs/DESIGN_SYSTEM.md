@@ -85,6 +85,7 @@ Buttons: `.btn` plus `.btn-primary` (deep purple), `.btn-light`, `.btn-outline` 
 | `data-draw` | Ribbon stroke draws on load (2.2 s) |
 | `data-draw-scroll` / `data-progress` | Scrubbed with section scroll |
 | `data-parallax="0.1"` | Subtle drift |
+| `data-hero-stage` / `data-hero-scene` | The hero artwork turns slightly towards a mouse as one rigid plane and returns to rest (desktop pointers only) |
 | `data-reveal` | Batched fade and rise once, when scrolled into view |
 
 - Reduced motion: GSAP is never downloaded and content renders statically.

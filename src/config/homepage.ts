@@ -19,7 +19,7 @@ export const homepage = {
   seo: {
     title: 'Amusement Attractions Manufacturer & Turnkey Projects | Mega Fun Amusements',
     description:
-      'Chennai-based amusement attractions manufacturer: immersive theatres, virtual reality attractions and amusement equipment, with turnkey solutions from concept to commissioning.',
+      'Chennai-based amusement attractions manufacturer: immersive theatres, themed indoor attractions and illusion experiences, with turnkey solutions from concept to commissioning.',
   },
 
   /** Descriptive H1 (rendered as the hero's top line; the large hero line is a visual tagline). */
@@ -70,26 +70,6 @@ export const homepage = {
         title: 'Illusion Experiences',
         text: 'Mirror mazes, infinite rooms, infinity tunnels and other illusion attractions.',
         categories: ['illusion-experiences'],
-      },
-      {
-        title: 'Virtual Reality Attractions',
-        text: {
-          text: "The Walk VR, 9D VR equipment, VR simulators and interactive virtual reality experiences.",
-          verified: true,
-          visitor: "The Walk VR and other headset-based virtual reality experiences.",
-          claims: [{ phrase: "9D VR equipment", question: "Q-EGG1 / Q-6S" }, { phrase: "VR simulators", question: "C4" }],
-        },
-        categories: ['virtual-reality'],
-      },
-      {
-        title: 'Interactive Entertainment Machines',
-        text: {
-          text: "Hunter shooting games and specialised amusement and arcade attractions that bring interactive entertainment into leisure environments.",
-          verified: true,
-          visitor: "Hunter shooting games and other interactive amusement equipment for leisure environments.",
-          claims: [{ phrase: "arcade attractions", question: "C4" }],
-        },
-        categories: ['interactive-games'],
       },
     ],
   },

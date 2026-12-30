@@ -11,7 +11,7 @@
  *   walkthrough attraction  the approved indicative walkthrough: themed rooms joined by doorways,
  *                           one route from entrance to exit (haunted-route); props are plain blocks
  *   mirror maze             a typical panel grid (mirror-maze principle drawing)
- *   VR area                 egg capsule pairs on plinths (9D VR Egg photographs)
+ *   infinity tunnel         a round tube on a platform between two low side walls (photographs)
  *   illusion rooms          an Ames-room floor outline, a tilt room and a hexagonal mirror room
  *                           (principle drawings)
  * Not drawn: dimensions, structure sizes, services, sensors, motion bases or any equipment the
@@ -54,7 +54,7 @@ function draw(scheme, scope, { zoned = false } = {}) {
       [2, 2, 104, 92], // motion theatre
       [116, 2, 216, 80], // walkthrough
       [227, 3, 297, 97], // mirror maze
-      [222, 114, 297, 202], // VR area
+      [222, 114, 297, 202], // infinity tunnel
       [2, 106, 104, 209], // illusion rooms
     ];
     if (zoned) g += `<path ${paint.attrs('left')} d="${zones.map(([x0, y0, x1, y1]) => k.panel('z', [x0, y0, 0], x1 - x0, y1 - y0, 0)).join('')}"/>`;
@@ -124,29 +124,24 @@ function draw(scheme, scope, { zoned = false } = {}) {
     solid(b);
   }
 
-  // ── Zone 4 · VR area (front right): three egg capsule pairs on plinths, a queue rail. ──────
-  // Egg profile as in vr-egg.mjs (narrower at the top), cut into thin slices.
-  const hull = (P0) => { const p = [...P0].sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = []; for (const q of p) { while (lo.length > 1 && cr(lo.at(-2), lo.at(-1), q) <= 0) lo.pop(); lo.push(q); } for (const q of p.reverse()) { while (up.length > 1 && cr(up.at(-2), up.at(-1), q) <= 0) up.pop(); up.push(q); } return [...lo.slice(0, -1), ...up.slice(0, -1)]; };
-  const eggSlices = [...Array(9)].map((_, i) => { const t0 = 0.12 + (i / 9) * 0.86, t1 = 0.12 + ((i + 1) / 9) * 0.86, th = (t) => t * Math.PI, z = (t) => 3.2 + (12.5 * (1 - Math.cos(th(t)))) / 2; return { r: 6.4 * Math.sin(th((t0 + t1) / 2)) * (1 - 0.16 * ((1 - Math.cos(th(t0))) / 2)), z: z(t0) - z(0.12) + 3.2, h: z(t1) - z(t0) }; });
-  // One plinth with its capsule pair, drawn once at the origin and placed three times with <use>.
-  const pair = (() => {
-    const base = { x: 0, y: 0, z: 0, w: 34, d: 16, h: 3.2, r: 1.5 };
-    let g = c.solid(k.slab(base));
-    for (const x of [9, 25]) {
-      // Egg form (photographs): a tapering stack, its opening edged with light (accent).
-      // Silhouette: hull of the projected egg profile (as vr-egg.mjs), one tone, one outline, a mid seam.
-      const pts = [];
-      for (let n = 0; n <= 24; n++) { const th = (n / 24) * Math.PI, z = 3.2 + (16 * (1 - Math.cos(th))) / 2, r = 6 * Math.sin(th) * (1 - 0.16 * ((1 - Math.cos(th)) / 2)); for (let a = 0; a < 36; a++) pts.push(k.iso(x + r * Math.cos((a / 36) * 2 * Math.PI), 8 + r * Math.sin((a / 36) * 2 * Math.PI), z)); }
-      const d = 'M' + hull(pts).map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L') + 'Z';
-      g += `<path ${paint.attrs('right')} d="${d}"/>` + `<path ${paint.attrs('edges')} d="${d}"/>`;
-      g += c.path('edges', k.ring('y', [x, 8 + 5.4, 11.5], 3.2), 'on');
-    }
-    return `<g id="${paint.id('pair')}">${g}</g>`;
-  })();
-  for (const y of [124, 152, 180]) {
-    const at = k.iso(236, y, 0);
-    add({ x: 236, y, z: 0, w: 34, d: 16, h: 15 }, () => `<use href="#${paint.id('pair')}" transform="translate(${(at[0] - o0[0]).toFixed(1)} ${(at[1] - o0[1]).toFixed(1)})"/>`);
-  }
+  // ── Zone 4 · Infinity tunnel (front right): a round tube guests walk through, a queue rail. ──
+  // Outer form only (photographs): the tube on its platform, a low wall each side, steps at each end.
+  const tx = 262, tr = 8, ty0 = 126, ty1 = 188, tz = 1.6;
+  solid({ x: tx - 14, y: ty0 - 2, z: 0, w: 28, d: ty1 - ty0 + 4, h: tz });
+  for (const x of [tx - 13, tx + 12]) solid({ x, y: ty0, z: tz, w: 1, d: ty1 - ty0, h: x < tx ? 9 : 4 });
+  const tube = { x: tx, y: ty0, z: tz + tr, radius: tr, length: ty1 - ty0, axis: 'y' };
+  add({ x: tx - tr, y: ty0, z: tz, w: 2 * tr, d: ty1 - ty0, h: 2 * tr }, () => {
+    let g = c.tubed(k.tube(tube));
+    // Lit bands around the tube (upper right side only: the half that faces the viewer).
+    const bands = [];
+    for (let y = ty0 + 8; y < ty1 - 2; y += 8) bands.push('M' + [...Array(25)].map((_, i) => { const a = ((-45 + i * 7.5) * Math.PI) / 180; return k.iso(tx + tr * Math.cos(a), y, tz + tr + tr * Math.sin(a)).map((v) => v.toFixed(1)).join(' '); }).join('L'));
+    g += c.path('etch', bands.join(''));
+    // The mouth: nested rings receding down the tube, edged with light (accent).
+    g += c.path('edges', k.ring('y', [tx, ty1, tz + tr], tr - 1.2), 'on');
+    for (const r of [5, 3.4, 2.1]) g += c.path('etch', k.ring('y', [tx, ty1, tz + tr], r));
+    return g;
+  });
+  for (const i of [0, 1]) solid({ x: tx - 5, y: ty1 + 2 + i * 2, z: 0, w: 10, d: 2, h: 1.1 - i * 0.5 });
   for (let y = 118; y <= 194; y += 8) add({ x: 226, y, z: 0, w: 0.8, d: 0.8, h: 4 }, () => c.solid(k.slab({ x: 226, y, z: 0, w: 0.8, d: 0.8, h: 4 })));
   add({ x: 226, y: 118, z: 4, w: 0.8, d: 76, h: 0.4 }, () => c.path('etch', k.seg(k.iso(226.4, 118, 4), k.iso(226.4, 194, 4))));
 
@@ -194,12 +189,12 @@ function draw(scheme, scope, { zoned = false } = {}) {
   const dash = (pts) => `<path ${paint.attrs('edges', 'on')} stroke-dasharray="6 5" d="${P(pts, 0.3)}"/>`;
   body += dash([[154, 214], [154, 100], [50, 100], [50, 88]]); // spine to the theatre
   body += dash([[154, 100], [126, 100], [126, 22], [130, 19], [200, 19], [200, 86], [200, 100], [154, 100]]); // walkthrough loop
-  body += dash([[154, 126], [214, 126], [214, 160], [230, 160]]); // VR area
+  body += dash([[154, 126], [214, 126], [214, 204], [262, 204], [262, 195]]); // infinity tunnel
   body += dash([[200, 100], [262, 100], [262, 96]]); // mirror maze
   body += dash([[154, 100], [112, 100], [112, 123], [104, 123]]); // illusion rooms
   body += dash([[78, 92], [78, 100]]); // theatre exit back to the concourse
   // Arrowheads at each zone's door.
-  for (const [x, y, dx, dy] of [[50, 90, 0, -1], [262, 97, 0, -1], [228, 160, 1, 0], [105, 123, -1, 0]]) {
+  for (const [x, y, dx, dy] of [[50, 90, 0, -1], [262, 97, 0, -1], [262, 194, 0, -1], [105, 123, -1, 0]]) {
     const tip = k.iso(x, y, 0.3), l = k.iso(x - dx * 4 + dy * 2.2, y - dy * 4 + dx * 2.2, 0.3), r = k.iso(x - dx * 4 - dy * 2.2, y - dy * 4 - dx * 2.2, 0.3);
     body += `<path ${paint.attrs('edges', 'on')} d="M${l.join(' ')}L${tip.join(' ')}L${r.join(' ')}"/>`;
   }
@@ -211,11 +206,11 @@ function draw(scheme, scope, { zoned = false } = {}) {
     2: at(54, 30, 22), // motion theatre
     3: at(166, 22, 20), // walkthrough
     4: at(262, 30, 20), // mirror maze
-    5: at(253, 152, 26), // VR area
+    5: at(262, 150, 26), // infinity tunnel
     6: at(52, 128, 18), // illusion rooms
     7: at(154, 190, 1), // visitor route
   };
-  return { svg: nonScaling(c.svg(frame, body, { defs: seatDef + pair })), callouts: anchors(vb, callouts) };
+  return { svg: nonScaling(c.svg(frame, body, { defs: seatDef })), callouts: anchors(vb, callouts) };
 }
 
 /** Drop consecutive duplicate points the kernel writes at every corner (same geometry, smaller file). */

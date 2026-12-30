@@ -2,6 +2,8 @@
 
 Nothing below is published in production until confirmed, except the contact email and phone. Those are the company's currently published channels and must work from day one. Sources: brief v0.3 §9 and the existing site www.megafunamusements.com (read 17 Nov 2026).
 
+**Discontinued (owner, 28 Dec 2026):** 9D VR Egg — 2 Seats, 9D VR Simulator — 6 Seats, The Walk VR and Hunter Shooting Simulator, with the categories Virtual Reality Attractions and Interactive Entertainment Machines, are removed from the site and the content model. Every old address redirects to `/attractions/` (`discontinued` in `src/config/redirects.ts`; `tests/routes.test.ts` guards it). Do not reuse their slugs. The removed files are archived in `3d-poc/_discontinued-products-2026-12-28/`. Questions about them below (Q-EGG, Q-6S, Q-WV, Q-HU) are closed.
+
 ## Owner approval, 21 Dec 2026 (website publication)
 
 The owner confirmed that every company fact, technical claim, product description, engineering capability, service description and specification currently on the website is approved by the company. This closes C1–C11 (including C1, C2, C5 and C6) and every product-specific question (Q-…) for wording already on the site; each claim object now carries `verified: true` and shows its original text. Company descriptor, email, phone and address are `confirmed: true`. Drawing conditions Q-ID1, Q-MM1 and Q-EGG1 are cleared. The questions and claim phrases below are kept as the audit history.
@@ -34,7 +36,7 @@ For every attraction: confirm it is **currently offered**, its name, summary, gu
 Specific questions:
 - **5D Theatre** and **5D/6D/7D/9D Theatres** are two near-identical pages on the old site. They are merged here as "5D–9D Motion Theatre" with variants 5D, 6D, 7D and 9D. Is that right?
 - **9D VR 6-Seater** and **9D VR Egg 2-Seater** both show "Availability: False" on the old site. Are they active? *(20 Dec 2026: the egg's seat count is settled by its photographs: two one-seat capsules on one base. The "six seats" text on the old site is copied from the 6-seater. Availability is still open: Q-EGG1, Q-6S below.)*
-- **Illusion attractions** (Tilt Room, Kaleidoscope, Infinite Tunnel/Room/Hexagon, Head on a Platter, Face Swap, Ames Room, Beuchet Chair) appear only as "updates" on the old site. Are they products Mega Fun builds and supplies?
+- **Illusion attractions** (Tilt Room, Kaleidoscope, Infinity Tunnel, Infinite Room/Hexagon, Head on a Platter, Face Swap, Ames Room, Beuchet Chair) appear only as "updates" on the old site. Are they products Mega Fun builds and supplies?
 - "Motion-based attractions" (hydraulic motion platforms, flying theatres) and "VR simulators" are named in the old About text, but no product pages exist. Should they be added?
 - *(21 Dec 2026, owner: **customer-copy claim audit.** Every customer-visible sentence with a claim awaiting confirmation is now rewritten from verified facts or withheld, in every build; the original wording, its phrase and question stay in the record (src/lib/claims.ts; reviewer mode lists them per page). Rewritten or withheld:*
   - *Haunted House summary and experience (sensors, lighting/sound/figure effects: Q-HH3); walkthrough drawing caption, "Sensor point" callout and screen-reader description (Q-HH3).*
@@ -47,7 +49,7 @@ Specific questions:
   - */attractions/ introduction and search description (manufactured in Chennai: Q-MFG1; installed at the venue: Q-MFG2; manufactures: C1).*
   - *Home portfolio (5D and 7D, simulation theatres, hydraulic platforms, flying theatres, VR simulators, 9D VR equipment, arcade attractions: Q-MT1, C4, Q-EGG1/Q-6S) and engineering (in-house disciplines: C5; FRP facility: C6).*
   - *Turnkey: in-house/partner tags (C2, C5, C6) and the engineering-disciplines, FRP and PLC capability records (C5, C6, Q-HH3) show to reviewers only.*
-  - *Updates gallery introduction ("Installed Mega Fun attractions": Q-ID2b); the arch photographs and walk clip detached from Infinite Tunnel and captioned without the product name (Q-ID1).*
+  - *Updates gallery introduction ("Installed Mega Fun attractions": Q-ID2b); the arch photographs and walk clip detached from Infinity Tunnel and captioned without the product name (Q-ID1).*
   - *Still shown, for the owner to decide: the company positioning C1 ("manufacturer") and C2 (turnkey delivery of every stage) in the Home heading, title, search description, About and Turnkey sections, the Turnkey page's description and stage list, and "What we make" on the empty /attractions/ page.*
   - *Kept because the footage shows it: motion seats that pitch and roll and haze in the trial clips; the moving (animatronic) crocodile.*
 - *(21 Dec 2026, owner: technical and factual product **features** are now claims with a `verified` flag, withheld on every page until confirmed, like specifications. Withheld today: Haunted House "Sensor-triggered effects", "PLC-controlled show sequence" (Q-HH3); Motion Theatre "three degrees of freedom" (Q-MT2), "Polarised 3D projection" (Q-MT7), "Smoke, snow and bubble effects" (Q-MT4); 9D VR Egg and 9D VR 6-seater "Electric motion base" (Q-EGG2, Q-6S); Hunter "Omni-directional motion control", "Environmental effects" (Q-HU1); Jungle Safari "Dinosaur, crocodile, gorilla and tiger scenes" (Q-JS4); The Walk VR "Single-guest walk-through format" (Q-WV2). Still shown as descriptive: egg-shaped capsule, two seats (settled by photographs), six seats, VR headset. Not yet gated: summaries and experience paragraphs, which repeat some of these points (e.g. sensors, polarised glasses, formats); confirming the questions above settles them.)*
@@ -102,7 +104,7 @@ The Contact card now sends enquiries through a Cloudflare Pages Function, Turnst
 See `docs/ORIGINAL_MEDIA_INVENTORY.md` for the full list. In short:
 - Rights confirmation for every photograph and clip now on the site. All are `rights: pending`, so preview shows them and production does not.
 - Is "Xtreem 5D Theater" Mega Fun's branding or a client's? Is "Haunted Hospital" the product name or one installation?
-- Do the arch-tunnel photographs show the Infinite Tunnel (not the Infinite Room)? Are both sets of maze photographs the Mirror Maze?
+- Do the arch-tunnel photographs show the Infinity Tunnel (not the Infinite Room)? Are both sets of maze photographs the Mirror Maze?
 - Identify three illusion photographs that are not tied to a product yet (probably Tilt Room, Infinite Hexagon and Infinite Room).
 - Which three movements does the motion seating base provide? This is needed for a motion-seat drawing. *(The "3DOF" claim itself is company-sourced: the old site says "3DOF Movements in Motion Base".)*
 - Are the star-field tunnel ride, the Egyptian-themed walkthrough and the religious diorama (videos only) current products or projects?
@@ -115,11 +117,11 @@ Full evidence, recommendations and per-product detail: `docs/ATTRACTION_CONTENT_
 
 | ID | Question | Current reading (confidence) |
 |---|---|---|
-| Q-ID1 | Are the magenta, red, amber and green arch photographs and the blue walk clip (now mapped to the **Infinite Tunnel**) actually the **Mirror Maze**? | Same arch frames, decals and triangular floor grid as the maze panoramas: probably the maze (medium–high) |
-| Q-ID2 | Leaning-man photograph: Tilt Room? Hexagonal mirror chamber photograph: Kaleidoscope or Infinite Room? Hexagonal light tunnel in a workshop (`infinity_tunnel.png`, unused): Infinite Hexagon? | Tilt Room (medium); Kaleidoscope or Infinite Room (low–medium); Infinite Hexagon (medium) |
+| Q-ID1 | Are the magenta, red, amber and green arch photographs and the blue walk clip (now mapped to the **Infinity Tunnel**) actually the **Mirror Maze**? | **Answered, 27 Dec 2026 (owner): the Mirror Maze.** Captions corrected. |
+| Q-ID2 | Leaning-man photograph: Tilt Room? Hexagonal mirror chamber photograph: Kaleidoscope or Infinite Room? Hexagonal light tunnel in a workshop (`infinity_tunnel.png`, unused): Infinite Hexagon? | **Partly answered, 27 Dec 2026:** the leaning and chamber photographs are larger frames of the pictures the owner supplied as Tilt Room and Clone Room. Workshop light tunnel: Infinite Hexagon (medium), still open |
 | Q-ID2b | The platter, leaning and hexagon-chamber photographs were taken in one illusion venue. Is it a Mega Fun installation, may it be named, and may the person shown appear? | — |
-| Q-ID3 | Is the "GRS tunnel ride" film (walkway through a tunnel of coloured light lines) the **Infinite Tunnel**, or a different product? It is shown on the Illusion Experiences page without a product name until confirmed. | Looks like the same light tunnel as `infiitetunnel.png` (medium) |
-| Q-CR1 | **Clone Room** (added from the owner's 21 Dec list and photograph): is it a separate product from the Infinite Hexagon and Kaleidoscope, and is it currently offered? | — |
+| Q-ID3 | Is the "GRS tunnel ride" film (walkway through a tunnel of coloured light lines) the **Infinity Tunnel**, or a different product? It is shown on the Illusion Experiences page without a product name until confirmed. | **Answered, 27 Dec 2026: the Infinity Tunnel** (the owner approved it as the reference for the 3D model). Named on the site. |
+| Q-CR1 | **Clone Room** (added from the owner's 21 Dec list and photograph): is it a separate product from the Infinite Hexagon and Kaleidoscope, and is it currently offered? | **Answered, 27 Dec 2026 (owner):** listed as its own attraction, separate from the Kaleidoscope |
 | Q-MM4 | `6-mirror.jpg` (stone-coloured pointed arches, red carpet): is this a Mega Fun installation? It closely resembles a well-known mirror maze abroad; held, not shown. | — |
 | Q-JS5 | `Jungle_101.png` (photo-real T-rex among sunlit palms): is this a Mega Fun figure? It differs from every Jungle Safari photograph; held, not shown. | — |
 | Q-ID3 | Star-field tunnel ride, Egyptian walkthrough, religious diorama (videos only): current products or past projects? | — |
@@ -132,7 +134,7 @@ Full evidence, recommendations and per-product detail: `docs/ATTRACTION_CONTENT_
 | Q-EGG1 | 9D VR Egg — 2 Seats | False | Offered today? |
 | Q-6S | 9D VR Simulator — 6 Seats | False | Offered today? If yes, one photograph or brochure image. Recommended: hold until answered. |
 | Q-MT1 | 5D–9D Motion Theatre | "5D Theatre" True; "5D/6D/7D/9D Theatres" False | Which formats are offered, and what does each add? |
-| — | Nine illusion products (Ames, Beuchet, Tilt, Kaleidoscope, Infinite Tunnel/Room/Hexagon, Head on a Platter, Face Swap) | Listed only as "updates" | Still open from November: are they current products? |
+| — | Nine illusion products (Ames, Beuchet, Tilt, Kaleidoscope, Infinity Tunnel, Infinite Room/Hexagon, Head on a Platter, Face Swap) | Listed only as "updates" | Still open from November: are they current products? |
 
 ### Product facts needed for a good presentation
 
@@ -143,15 +145,15 @@ Full evidence, recommendations and per-product detail: `docs/ATTRACTION_CONTENT_
 | Q-JS1–3 | Jungle Safari | Which scenes are animatronic and which effects are used; confirm 800 sq ft and 415 V 6 kVA; are the dinosaur scenes part of this product |
 | Q-MM1–3 | Mirror Maze | Triangular or rectangular grid; are the pointed-arch and round-arch mazes two designs on offer; confirm 600 sq ft and below 1 kW |
 | Q-EGG2–4 | 9D VR Egg | How the base moves; footprint and power; is the kiosk part of the product |
-| Q-IT1 | Infinite Tunnel | Walk-through corridor or viewing portal; typical length |
-| Q-HP1–3 | Head on a Platter | **Mechanism: the old site says "hidden compartments", our record says mirrors.** Which is it? Original photo file; permission for the person shown |
-| Q-TR1–2 | Tilt Room | Typical size and tilt angle; do rolling-ball or water effects feature (our record says objects "roll uphill"; the old site does not) |
+| Q-IT1 | Infinity Tunnel | It is a walk-through (its film shows it). Still open: typical length and other sizes; what the outside looks like. The 3D figure estimates both |
+| Q-HP1–3 | Head on a Platter | **Mechanism: the old site says "hidden compartments", our record says mirrors.** Which is it? Until answered the site says only that the body is hidden (27 Dec 2026). Original photo file; permission for the person shown |
+| Q-TR1–2 | Tilt Room | Typical size and tilt angle; do rolling-ball or water effects feature (our record says objects "roll uphill"; the old site does not; withheld from visitors since 27 Dec 2026) |
 | Q-IH1 | Infinite Hexagon | Look-in frame or walk-through; size. (Old site: "an endless hexagonal tunnel"; our record wrongly says "chamber".) |
 | Q-AR1–2 | Ames Room | Typical size; any photograph |
 | Q-BC1 | Beuchet Chair | Any photograph |
-| Q-KA1 | Kaleidoscope | Form and mirror arrangement |
+| Q-KA1 | Kaleidoscope | Form and mirror arrangement. Do guests walk in, or look through an opening as in the photograph? "Walk-in" withheld since 27 Dec 2026 |
 | Q-IR1 | Infinite Room | Form and size; any photograph |
-| Q-FS1 | Face Swap | How the mirrors are arranged; any photograph |
+| Q-FS1 | Face Swap | How the mirrors are arranged. The photograph shows horizontal strips; is that how guests always see it? |
 | Q-WV1 | The Walk VR | Physical set-up (plank prop, fans) and footprint; any photograph |
 | Q-HU1 | Hunter | Form, number of players, what moves, which effects; any photograph |
 | Q-MT7 | Motion Theatre | Is the projection polarised 3D in every format (claim from the old site; withheld until confirmed) |
@@ -164,7 +166,7 @@ Full evidence, recommendations and per-product detail: `docs/ATTRACTION_CONTENT_
 
 1. The **original files** of the three legacy illusion photographs (platter, leaning, hexagon chamber) and of `infinity_tunnel.png`.
 2. One photograph each of: Ames Room, Beuchet Chair, Kaleidoscope, Infinite Room, Face Swap, The Walk VR, Hunter, and the 9D VR 6-seat (if offered).
-3. A photograph of the actual Infinite Tunnel, if Q-ID1 shows the current set is the maze.
+3. A larger photograph of the Infinity Tunnel (the one on the site is 500 px wide), and one of its outside.
 4. A brighter Jungle Safari gorilla scene and a brighter Haunted House clip, if any exist.
 5. FRP facility photographs (open since November).
 

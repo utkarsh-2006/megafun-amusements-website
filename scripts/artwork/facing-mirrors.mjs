@@ -1,6 +1,6 @@
 /**
- * Infinite Tunnel — the optics, as a plan. The product record states that facing mirrors and
- * lighting create the endless tunnel; this is the standard geometry of two parallel mirrors:
+ * Two facing mirrors, as a plan: a generic principle, never attached to a product. (It once stood for
+ * the Infinity Tunnel, which has no mirrors.) This is the standard geometry of two parallel mirrors:
  * a lit frame between them is reflected again and again, each image one mirror-spacing further
  * away. Nothing about the attraction's construction (sizes, materials, number of frames) is
  * shown or implied. 2-D, orthographic plan.

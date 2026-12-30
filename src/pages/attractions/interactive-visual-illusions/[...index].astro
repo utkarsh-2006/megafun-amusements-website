@@ -1,0 +1,12 @@
+---
+/** /attractions/interactive-visual-illusions/ — grouped attraction page (src/config/attraction-groups.ts); built only when a member is listed. */
+import AttractionGroupPage from '../../../components/AttractionGroupPage.astro';
+import { site } from '../../../lib/content.ts';
+
+const SLUG = 'interactive-visual-illusions';
+export async function getStaticPaths() {
+  return (await site()).groups.some((g) => g.slug === 'interactive-visual-illusions') ? [{ params: { index: undefined } }] : [];
+}
+---
+
+<AttractionGroupPage slug={SLUG} />

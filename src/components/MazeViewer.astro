@@ -1,0 +1,100 @@
+---
+/**
+ * Mirror Maze: one figure. The page shows a still picture; the mirror room loads only when the visitor asks for it. Inside is the main
+ * view (drag to look, step forward to walk); the view from above shows the layout and leads back inside. Reflections are computed live.
+ */
+import type { ImageMetadata } from 'astro';
+import modelUrl from '../assets/mirror-maze/mirror-maze.bin.gz?url';
+
+interface Props {
+  fig?: string;
+}
+const { fig } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/mirror-maze/*.{avif,webp}', { eager: true });
+const set = (ext: string) =>
+  Object.entries(files)
+    .filter(([path]) => path.endsWith(ext))
+    .map(([, m]) => m.default)
+    .sort((a, b) => a.width - b.width)
+    .map((m) => `${m.src} ${m.width}w`)
+    .join(', ');
+const sizes = '(min-width: 90rem) 82rem, (min-width: 48rem) 94vw, 178vw';
+---
+
+<figure class="maze" data-maze data-model={modelUrl}>
+  <div class="sheet">
+    <div class="stage3d">
+      <picture class="shot">
+        <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+        <img src={files['../assets/mirror-maze/inside-1280.webp'].default.src} srcset={set('webp')} sizes={sizes} width="2560" height="1440" alt="3D render inside the Mirror Maze: a visitor photographs their own reflection, while green pointed arches repeat into the distance on every side." fetchpriority="high" decoding="async" draggable="false" />
+      </picture>
+      <canvas tabindex="-1" role="img" aria-label="Inside the mirror room." data-canvas></canvas>
+      <button type="button" class="btn btn-primary start" data-start>Explore in 3D</button>
+      <div class="tools">
+        <button type="button" class="step" data-step>Step forward</button>
+        <button type="button" data-above>View from above</button>
+      </div>
+      <p class="message" role="status" data-message></p>
+    </div>
+    <div class="strip">
+      {fig && <span class="fig">{fig}</span>}
+      <span>Mirror Maze</span>
+      <span class="basis">Illustrative layout, drawn from photographs.</span>
+    </div>
+  </div>
+  <noscript><style is:inline>[data-maze] [data-start] { display: none !important; }</style></noscript>
+</figure>
+
+<script>
+  import { mountMaze } from '../scripts/mirror-maze/interaction.js';
+  document.querySelectorAll<HTMLElement>('[data-maze]').forEach((root) => mountMaze(root));
+</script>
+
+<style>
+  .maze { margin: 0; }
+  .sheet { background: #fff; border: 1px solid var(--color-line-strong); }
+  .stage3d { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 9; background: rgb(6 8 24); }
+  .shot, .shot img, canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .shot img { object-fit: cover; }
+  .shot { z-index: 1; }
+  canvas { z-index: 2; opacity: 0; pointer-events: none; touch-action: none; cursor: grab; outline-offset: -4px; transition: opacity 0.5s; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline-color: #fff; }
+  .top canvas { cursor: default; touch-action: auto; }
+  .live canvas { opacity: 1; pointer-events: auto; }
+  .live .shot { visibility: hidden; transition: visibility 0s 0.6s; }
+
+  .start { position: absolute; z-index: 4; left: 50%; bottom: clamp(0.75rem, 2vw, 1.25rem); translate: -50% 0; white-space: nowrap; }
+  .start:disabled { cursor: progress; opacity: 0.85; }
+  :is(.live, .plain) .start { display: none; }
+  .tools { position: absolute; z-index: 4; left: 50%; bottom: clamp(0.75rem, 2vw, 1.25rem); translate: -50% 0; display: none; gap: 0.5rem; white-space: nowrap; }
+  .live .tools { display: flex; }
+  .top .step { display: none; }
+  .tools button {
+    min-height: 2.75rem; padding: 0.375rem 1.125rem; border: 1px solid var(--color-line-strong); border-radius: 999px;
+    background: #fff; color: var(--color-text); font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: border-color 0.2s;
+  }
+  .tools button:hover { border-color: var(--color-text); }
+  .tools button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .message { position: absolute; z-index: 5; left: 50%; top: clamp(0.75rem, 2vw, 1.25rem); translate: -50% 0; width: max-content; max-width: calc(100% - 1.5rem); padding: 0.5rem 1rem; border-radius: 1.375rem; background: var(--color-ink-900); color: #fff; font-size: 0.875rem; line-height: 1.4; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .live .message.on { opacity: 1; }
+
+  .strip {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; padding: 0.625rem clamp(0.75rem, 3%, 2rem);
+    border-top: 1px solid var(--color-line-strong); font-size: 0.8125rem; line-height: 1.4; font-weight: 600; color: var(--color-text);
+  }
+  .fig { font-variant-numeric: tabular-nums; }
+  .basis { font-weight: 400; color: var(--color-muted); }
+  @media (min-width: 48rem) { .start { left: auto; right: 1rem; translate: none; } }
+  @media (min-width: 64rem) {
+    .basis { margin-left: auto; }
+    /* Header and figure fit one screen together. */
+    .stage3d { width: 100%; max-height: max(27rem, calc(100svh - 13rem)); }
+  }
+  @media (max-width: 47.99rem) {
+    .stage3d { aspect-ratio: 1; }
+    .tools { gap: 0.375rem; }
+    .tools button { padding-inline: 0.875rem; font-size: 0.8125rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .maze, .maze * { transition: none !important; } }
+</style>

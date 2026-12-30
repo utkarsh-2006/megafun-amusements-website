@@ -22,13 +22,12 @@ export const lab: Record<string, LabEntry> = {
   'haunted-house': { presentation: 'profile', lead: 'haunted-house-facade', pending: ['Q-HH1'], note: 'Six photographs; description to extend' },
   'jungle-safari': { presentation: 'profile', lead: 'jungle-safari-tiger', pending: ['Q-JS1'], note: 'Six photographs and a clip; description to extend' },
   'mirror-maze': { presentation: 'profile', lead: 'mirror-maze-green', pending: ['Q-ID1', 'Q-MM1'], note: 'Photographs; may also include the arch-tunnel set' },
-  '9d-vr-egg-2-seater': { presentation: 'profile', lead: '9d-vr-egg-pair', pending: ['Q-EGG1'], note: 'Two photographs; still offered?' },
   'head-on-a-platter': { presentation: 'candidate', lead: 'head-on-a-platter-photo', pending: ['Q-HP1', 'Q-HP2'], note: 'One photograph; mechanism and original file to confirm' },
-  'infinite-tunnel': {
-    presentation: 'drawing',
-    drawing: { name: 'facing-mirrors', source: 'site', cls: 'Principle diagram', draft: false },
-    pending: ['Q-ID1'],
-    note: 'Its photographs may show the Mirror Maze',
+  'infinity-tunnel': {
+    presentation: 'candidate',
+    lead: 'infinite-tunnel-photo',
+    pending: [],
+    note: 'One photograph, one film and a 3D figure',
   },
   'ames-room': {
     presentation: 'drawing',
@@ -42,9 +41,6 @@ export const lab: Record<string, LabEntry> = {
   'kaleidoscope-illusion': { presentation: 'text', pending: ['Q-KA1'], note: 'Form unknown; no drawing until confirmed' },
   'infinite-room': { presentation: 'text', pending: ['Q-IR1'], note: 'Form unknown; no drawing until confirmed' },
   'face-swap-illusion': { presentation: 'text', pending: ['Q-FS1'], note: 'Mirror arrangement unknown' },
-  'the-walk-vr': { presentation: 'text', pending: ['Q-WV1'], note: 'No photograph yet' },
-  'hunter-shooting-simulator': { presentation: 'text', pending: ['Q-HU1'], note: 'No photograph yet' },
-  '9d-vr-6-seater': { presentation: 'hold', pending: ['Q-6S'], note: 'Held until the company confirms it is offered' },
 };
 
 export const presentationLabel: Record<Presentation, string> = {
@@ -61,7 +57,6 @@ export const screens = [
   { slug: 'home', label: 'Home' },
   { slug: 'attractions', label: 'Attractions' },
   { slug: 'attractions/motion-theatre', label: 'Motion Theatre' },
-  { slug: 'attractions/9d-vr-egg', label: '9D VR Egg' },
   { slug: 'turnkey', label: 'Turnkey & Engineering' },
   { slug: 'illustrations', label: 'Illustrations (batch A)' },
 ] as const;

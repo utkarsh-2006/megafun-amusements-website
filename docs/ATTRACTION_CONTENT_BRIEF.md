@@ -58,9 +58,9 @@ Products that do not meet all four still appear in the catalogue, with an enquir
 
 ## 3. Verification results
 
-### V1. The "Infinite Tunnel" photographs and clip appear to show the Mirror Maze. Confidence: medium–high.
+### V1. The "Infinity Tunnel" photographs and clip appear to show the Mirror Maze. Confidence: medium–high.
 
-The four photographs and the walk clip mapped to the Infinite Tunnel show the **same installation** as the Mirror Maze panoramas (`IMG_20250707_120034/120041`). The evidence:
+The four photographs and the walk clip mapped to the Infinity Tunnel show the **same installation** as the Mirror Maze panoramas (`IMG_20250707_120034/120041`). The evidence:
 - **Arch profile:** identical moulded pointed arch frames, with the same raised keystone panel.
 - **Decals:** the same scattered square, cross and circle decals on the frames.
 - **Floor:** the floor is divided into **triangles by zig-zag LED strips**. A triangular grid is how mirror mazes are laid out; a single straight tunnel would not need one.
@@ -68,13 +68,13 @@ The four photographs and the walk clip mapped to the Infinite Tunnel show the **
 - **Clip:** the walk clip (`infinite-tunnel-walk`) shows the same frames under blue light.
 - **Fifth photograph:** the unassigned red photograph (`5-mirror.jpg`) is the same arches again, shot sideways through reflections.
 
-S1 describes the Infinite Tunnel as mirrors and LED lighting that guests "walk through or view". That does not settle the form.
+S1 describes the Infinity Tunnel as mirrors and LED lighting that guests "walk through or view". That does not settle the form.
 
 **Consequences, if the company confirms the reading:**
 - **Mirror Maze** gains 4 photographs and 1 clip and becomes the strongest illusion profile.
-- **Infinite Tunnel** has no photograph of its own. It becomes an illustrated entry, or a photo + drawing profile if V2b's photograph turns out to be it.
+- **Infinity Tunnel** has no photograph of its own. It becomes an illustrated entry, or a photo + drawing profile if V2b's photograph turns out to be it.
 
-**Question Q-ID1:** are the magenta, red, amber and green arch photographs, and the blue walk clip, from the Mirror Maze or from a separate Infinite Tunnel product?
+**Question Q-ID1:** are the magenta, red, amber and green arch photographs, and the blue walk clip, from the Mirror Maze or from a separate Infinity Tunnel product?
 
 ### V2. Three unassigned illusion photographs, plus one unused legacy image
 
@@ -82,7 +82,7 @@ S1 describes the Infinite Tunnel as mirrors and LED lighting that guests "walk t
 |---|---|---|---|---|
 | `illusion-unassigned-leaning` (legacy `illusion_house.png`) | A man leans forward at a steep angle, hands out, against a wall of coloured triangles. Blue floor. | **Tilt Room** | Medium | The pose is the standard tilt-room photograph. The room's tilt cannot be measured from the photo; it could also be a posed shot in a level room. |
 | `illusion-unassigned-hexagon-room` (legacy `mirror_illusion.png`) | A guest in a small six-sided chamber of floor-to-ceiling mirror panels. Hexagonal ceiling light ring; hexagonal blue table. | **Kaleidoscope Illusion** or **Infinite Room** | Low–medium | S1 calls the Infinite Hexagon "an endless hexagonal tunnel", which this is not. A walk-in mirror chamber fits "kaleidoscope" (S1: "specially arranged mirrors… multiplied patterns") or "infinite room". |
-| (V2b) Legacy `infinity_tunnel.png`, **not used on the site** | A free-standing hexagonal frame. Through it, a lit hexagonal mirror tunnel recedes endlessly. Photographed in a workshop (roof sheeting visible). | **Infinite Hexagon** ("an endless hexagonal tunnel", S1) | Medium | The wording in S1 matches. It could also be an Infinite Tunnel model. It is a strong photograph, and the workshop setting is evidence of in-house fabrication. |
+| (V2b) Legacy `infinity_tunnel.png`, **not used on the site** | A free-standing hexagonal frame. Through it, a lit hexagonal mirror tunnel recedes endlessly. Photographed in a workshop (roof sheeting visible). | **Infinite Hexagon** ("an endless hexagonal tunnel", S1) | Medium | The wording in S1 matches. It could also be an Infinity Tunnel model. It is a strong photograph, and the workshop setting is evidence of in-house fabrication. |
 | `illusion-unassigned-red-reflections` (`5-mirror.jpg`) | The pointed arches of V1, repeated through reflections, shot sideways. | **Mirror Maze** (same installation as V1) | Medium–high | Same frames and decals. |
 
 **Further observation:** the leaning photograph, the hexagon chamber and the Head on a Platter photograph were all taken in **one illusion venue**.
@@ -161,7 +161,7 @@ Key:
 | 3 | Jungle Safari | **Profile, photo-led** | Extended description, Q-JS1, rights | High | 6 photos + animatronic clip; S1 area and power data |
 | 4 | Mirror Maze | **Profile, photo-led** | Q-ID1, Q-MM1 (grid), rights | High for the class; medium for which photos belong | 4 photos (8 if V1 is confirmed) + clip; S1 area and power data |
 | 5 | 9D VR Egg — 2 Seats | **Profile, photo + drawing** | Q-EGG (offered today?), corrected seat wording, rights | Medium (availability unknown) | 2 clear photos showing form and seating; sourced "electric motion base"; drawing A7 is drawable from the photos |
-| 6 | Infinite Tunnel | **Undecided: wait for Q-ID1.** If the arch photos are the maze: **Illustrated entry** (existing drawing E2), or **Profile, photo + drawing** if `infinity_tunnel.png` is this product | Q-ID1, Q-ID2 | Medium | The current photos probably belong to the maze (V1) |
+| 6 | Infinity Tunnel | **Undecided: wait for Q-ID1.** If the arch photos are the maze: **Illustrated entry** (existing drawing E2), or **Profile, photo + drawing** if `infinity_tunnel.png` is this product | Q-ID1, Q-ID2 | Medium | The current photos probably belong to the maze (V1) |
 | 7 | Head on a Platter | **Illustrated entry now; profile candidate (photo + drawing)** | The original photograph (current one is 808 × 1080 legacy), Q-HP1 mechanism, current offer, permission for the person shown | Medium | One clear photograph that explains the illusion by itself; principle drawable once the mechanism is confirmed |
 | 8 | Tilt Room | **Illustrated entry; profile candidate (photo + drawing)** if the leaning photo is confirmed and a description is supplied | Q-ID2 | Medium | S1 "built at an angle"; probable photo; principle is drawable (A3) |
 | 9 | Infinite Hexagon | **Illustrated entry; profile candidate (photo + drawing)** if `infinity_tunnel.png` is confirmed | Q-ID2; correct the record wording (V6) | Medium | S1 "endless hexagonal tunnel"; a probable photo exists |
@@ -177,13 +177,13 @@ Key:
 **Totals:**
 - 5 profiles are recommended outright (rows 1–5).
 - 3 are profile candidates that could become profiles as soon as one answer arrives (Head on a Platter, Tilt Room, Infinite Hexagon).
-- Infinite Tunnel waits on Q-ID1.
+- Infinity Tunnel waits on Q-ID1.
 - 2 are illustrated entries (Ames Room, Beuchet Chair).
 - 5 are text entries, or 6 if the 6-seat is confirmed. Kaleidoscope and Infinite Room are text entries only until their form is known.
 - 1 is a hold.
 
 **Changes from the plan's §1.2 table, and why:**
-- **Infinite Tunnel:** moved from "profile, photo-led" to *undecided*. Its photographs probably show the Mirror Maze (V1).
+- **Infinity Tunnel:** moved from "profile, photo-led" to *undecided*. Its photographs probably show the Mirror Maze (V1).
 - **Infinite Room and Kaleidoscope:** moved from illustrated entry to *text entry for now*. Their walk-in form is not documented, so a "mirrored polygon" drawing would show an assumed shape. That is what your point 4 rules out.
 - **Head on a Platter, Tilt Room, Infinite Hexagon:** now named as *profile candidates with one photograph*, following your point 3.
 - **Head on a Platter:** its principle drawing (A5) is now blocked on the mechanism question (V6).
@@ -312,7 +312,9 @@ Current text is the record wording (R), so the company only needs to correct and
   - **Q-EGG3:** footprint and power, if known?
   - **Q-EGG4:** is the kiosk part of the product (ticketing or operator console)?
 
-### 6. Infinite Tunnel (`infinite-tunnel`)
+### 6. Infinity Tunnel (`infinity-tunnel`)
+**Superseded, 27 Dec 2026 (owner):** a walk-through with a turning, patterned wall and no mirrors. Q-ID1 is answered (the arch photographs are the Mirror Maze). Current text: docs/CONTENT_REVIEW.md §8b. The notes below are history.
+
 **Current text:** "A tunnel of mirrors and light that appears to stretch on without end." / "Facing mirrors and lighting create a tunnel that seems to continue endlessly ahead of the guest."
 
 - **Sufficient:**

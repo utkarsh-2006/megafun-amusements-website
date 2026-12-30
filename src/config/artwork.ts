@@ -66,39 +66,56 @@ export const artwork = {
   facingMirrors: {
     name: 'facing-mirrors',
     basis: 'principle',
-    title: 'Why the tunnel never ends',
+    title: 'Facing mirrors',
     label: 'Plan diagram: two facing mirrors with a lit arch frame between them. A sightline from the viewer bounces between the mirrors, so the frame appears again and again, each image one mirror-spacing further away.',
-    note: 'The geometry of two facing mirrors, which the Infinite Tunnel uses with light. A diagram of the principle, not of the attraction’s construction or dimensions.',
+    note: 'The geometry of two facing mirrors. A diagram of the principle, not of any one attraction.',
+    // Design lab only. Not the Infinity Tunnel, which has no mirrors (owner, 27 Dec 2026).
+    generic: true,
   },
-  /** Home · Turnkey (owner request, 21 Dec 2026): replaces venuePlan there; venuePlan stays for the design lab. */
+  /**
+   * Home · Turnkey and Turnkey & Engineering · Spatial Planning (owner approval of Study A, 30 Dec 2026): a rendered
+   * cutaway with a floor-plan inset, both from one layout (scripts/artwork/venue-study/layout.mjs) and the approved
+   * attraction models. A picture, not an SVG: src/assets/venue-planning/, shown by VenueDrawing.astro.
+   */
+  venuePlanning: {
+    name: 'venue-planning',
+    basis: 'concept',
+    title: 'Amusement venue: spatial planning',
+    label: 'Illustrative cutaway of an indoor amusement venue seen from above, with its floor plan in the corner. A central concourse leads from the reception to a motion theatre with rows of seats facing a screen, a walkthrough haunted house, a mirror maze of pointed arches, an infinity tunnel, a planted jungle safari with a winding path, and a group of illusion rooms.',
+    note: 'Illustrative venue concept. Not a built project, and not to scale.',
+    notToScale: true,
+    sources: ['approved 3D models of the attractions', 'layout: scripts/artwork/venue-study/layout.mjs'],
+    limits: 'An illustrative arrangement. No dimensions, services, structure or safety information.',
+  },
+  /** Replaced on the site by venuePlanning (30 Dec 2026); kept but unused. Owner request, 21 Dec 2026: replaces venuePlan there; venuePlan stays for the design lab. */
   venueConcept: {
     name: 'venue-concept',
     basis: 'concept',
     title: 'Planning a whole venue',
-    label: 'Illustrative cut-away axonometric of an indoor entertainment hall planned as zones around a central concourse: an entrance with a ticket counter and queue rails, a motion theatre with two seat blocks on stepped tiers facing a screen, a walkthrough of themed rooms, a mirror maze, a virtual-reality area with egg-shaped capsules, and a group of illusion rooms. A dashed visitor route runs from the entrance to each zone.',
+    label: 'Illustrative cut-away axonometric of an indoor entertainment hall planned as zones around a central concourse: an entrance with a ticket counter and queue rails, a motion theatre with two seat blocks on stepped tiers facing a screen, a walkthrough of themed rooms, a mirror maze, an infinity tunnel, and a group of illusion rooms. A dashed visitor route runs from the entrance to each zone.',
     note: 'A planning concept showing how attraction zones and the visitor route can fit together in one hall. Illustrative only: not a real project, layout or scale.',
   },
   /**
-   * Turnkey & Engineering · Spatial Planning (21 Dec 2026): the same planning concept with each
+   * Replaced on the site by venuePlanning (30 Dec 2026); kept but unused. 21 Dec 2026: the same planning concept with each
    * zone's floor toned and the zones numbered (anchors from the generator's manifest).
    */
   venueConceptZoned: {
     name: 'venue-concept-zoned',
     basis: 'concept',
     title: 'A venue planned as zones',
-    label: 'Illustrative cut-away axonometric of an indoor entertainment hall divided into zones around a central concourse: 1 an entrance with a ticket counter and queue rails; 2 a motion theatre with two seat blocks on stepped tiers facing a screen; 3 a walkthrough of themed rooms; 4 a mirror maze; 5 a virtual-reality area with egg-shaped capsules; 6 a group of illusion rooms; 7 a dashed visitor route from the entrance to every zone.',
+    label: 'Illustrative cut-away axonometric of an indoor entertainment hall divided into zones around a central concourse: 1 an entrance with a ticket counter and queue rails; 2 a motion theatre with two seat blocks on stepped tiers facing a screen; 3 a walkthrough of themed rooms; 4 a mirror maze; 5 an infinity tunnel; 6 a group of illusion rooms; 7 a dashed visitor route from the entrance to every zone.',
     caption: 'A planning concept: how attraction zones and one visitor route can share a hall. Not a real project, layout or scale.',
     note: 'A planning concept: how attraction zones and one visitor route can share a hall. Not a real project, layout or scale.',
-    callouts: ['Entrance and tickets', 'Motion theatre', 'Walkthrough', 'Mirror maze', 'Virtual reality', 'Illusion rooms', 'Visitor route'],
+    callouts: ['Entrance and tickets', 'Motion theatre', 'Walkthrough', 'Mirror maze', 'Infinity tunnel', 'Illusion rooms', 'Visitor route'],
     notToScale: true,
-    sources: ['drawings: theatre-sheet, haunted-route, mirror-maze, vr-egg, ames-room, tilt-room'],
+    sources: ['drawings: theatre-sheet, haunted-route, mirror-maze, ames-room, tilt-room', 'media: infinity-tunnel photographs'],
     limits: 'Illustrative zones and route only. No dimensions, services, structure or equipment.',
   },
   venuePlan: {
     name: 'venue-plan',
     basis: 'concept',
     title: 'Planning a whole venue',
-    label: 'Illustrative isometric plan of an indoor entertainment hall with a motion theatre, a mirror maze, an infinite tunnel and a pair of VR capsules, joined by a dashed visitor route.',
+    label: 'Illustrative isometric plan of an indoor entertainment hall with a motion theatre, a mirror maze and an infinity tunnel, joined by a dashed visitor route.',
     note: 'An illustration of how attractions and the visitor route are planned together. Not a real project, layout or scale.',
   },
   ribbonConstruction: {
@@ -225,39 +242,6 @@ export const drawings: Art[] = [
     sources: ['record: mirror-maze.experience', 'principle: plane-mirror reflection', 'media: mirror-maze-red (floor lines on a triangular grid)'],
     open: ['Q-MM1'],
     limits: 'The red maze photograph’s floor lines suggest a triangular grid, but the company has not confirmed its layout (Q-MM1), so the caption says "typical arrangement".',
-  },
-  {
-    name: 'vr-egg',
-    basis: 'photographs',
-    // Condition Q-EGG1 confirmed by the owner (website approval, 21 Dec 2026).
-    view: 'Isometric',
-    format: 'plate',
-    placement: '9D VR Egg page, beside the lead photograph. Virtual Reality group.',
-    title: '9D VR Egg',
-    caption: 'Two one-seat capsules on one plinth, each opening edged with light, drawn from photographs of the installed product.',
-    callouts: ['Opening and seat', 'Side light', 'Plinth'],
-    label: 'Isometric drawing of two egg-shaped one-seat capsules side by side on a shared plinth. Each capsule’s opening faces forward and is edged with light; one capsule has a round light on its side. The plinth has a ribbed band and a row of light slots, on a floor plate with castors.',
-    notToScale: true,
-    sources: ['media: 9d-vr-egg-pair', 'media: 9d-vr-egg-booth'],
-    open: ['Q-EGG1', 'Q-EGG2', 'Q-EGG3', 'Q-EGG4'],
-    limits: 'Outer form only. Not drawn: the motion base inside the plinth, seat construction, dimensions, and the kiosk seen beside it in one photograph (Q-EGG4).',
-  },
-  {
-    name: 'vr-egg-views',
-    section: 'Form and Installation',
-    basis: 'photographs',
-    // Condition Q-EGG1 confirmed by the owner (website approval, 21 Dec 2026).
-    view: 'Front and side elevations',
-    format: 'sheet',
-    placement: '9D VR Egg page, "Form" section (optional; the isometric may be enough).',
-    title: '9D VR Egg, front and side',
-    caption: 'Front and side views of the two capsules on their plinth, drawn from photographs.',
-    callouts: [],
-    label: 'Front and side elevations on one ground line. Front: two egg-shaped capsules with oval openings edged with light, on a plinth with a ribbed band. Side: one capsule, the second hidden behind it, its opening seen edge-on and a round light on its side.',
-    notToScale: true,
-    sources: ['media: 9d-vr-egg-pair', 'media: 9d-vr-egg-booth'],
-    open: ['Q-EGG2', 'Q-EGG3'],
-    limits: 'Proportions read from photographs; no dimensions.',
   },
   {
     name: 'theatre-sheet',

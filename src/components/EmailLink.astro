@@ -2,6 +2,7 @@
 /**
  * Mailto link with basic entity obfuscation against naive scrapers. It still renders as a
  * normal, readable, clickable address without JavaScript. It does not prevent harvesting.
+ * An optional `icon` slot goes inside the link, before the text.
  */
 import { publicContact } from '../config/company.ts';
 import { mailtoHref } from '../lib/enquiry.ts';
@@ -19,7 +20,8 @@ const { class: cls = '', subject, body, source = 'page', label } = Astro.props;
 const ent = (s: string) => [...s].map((c) => `&#${c.codePointAt(0)};`).join('');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const href = mailtoHref(publicContact.email, { subject, body });
-const html = `<a href="${ent(href)}" class="${esc(cls)}" data-track="mailto_open" data-track-source="${esc(source)}">${label ? esc(label) : ent(publicContact.email)}</a>`;
+const icon = Astro.slots.has('icon') ? (await Astro.slots.render('icon')).trim() : '';
+const html = `<a href="${ent(href)}" class="${esc(cls)}" data-track="mailto_open" data-track-source="${esc(source)}">${icon}${label ? esc(label) : ent(publicContact.email)}</a>`;
 ---
 
 <Fragment set:html={html} />

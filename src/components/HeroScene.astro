@@ -1,0 +1,90 @@
+---
+/**
+ * Homepage hero artwork: the approved Motion Theatre scene (transparent render, approved 24 Dec 2026).
+ * An illustration, not a photograph. Two compositions: desktop (8:7) and stacked/mobile (11:10).
+ * The files are already sized and compressed from the masters (docs/MEDIA_GUIDE.md → Hero artwork),
+ * so they are served as they are; Astro would re-encode them.
+ *
+ * It is one flat picture: motion.ts tilts it as a single plane ([data-hero-scene]), so the seats,
+ * audience, screen and T-Rex always keep their relationship.
+ */
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/hero/motion-theatre-hero-*.{avif,webp}', { eager: true });
+const srcset = (view: 'desktop' | 'mobile', ext: 'avif' | 'webp') =>
+  Object.entries(files)
+    .filter(([path]) => path.includes(`-${view}-`) && path.endsWith(ext))
+    .map(([, m]) => m.default)
+    .sort((a, b) => a.width - b.width)
+    .map((m) => `${m.src} ${m.width}w`)
+    .join(', ');
+const fallback = files['../assets/hero/motion-theatre-hero-mobile-1100.webp'].default;
+const wide = '(min-width: 1024px)';
+const wideSizes = 'min(55vw, 900px)';
+const stackedSizes = '(min-width: 640px) 576px, 94vw';
+---
+
+<div class="hero-scene" data-hero-scene>
+  <picture>
+    <source media={wide} type="image/avif" srcset={srcset('desktop', 'avif')} sizes={wideSizes} width="2000" height="1750" />
+    <source media={wide} type="image/webp" srcset={srcset('desktop', 'webp')} sizes={wideSizes} width="2000" height="1750" />
+    <source type="image/avif" srcset={srcset('mobile', 'avif')} sizes={stackedSizes} />
+    <img
+      src={fallback.src}
+      srcset={srcset('mobile', 'webp')}
+      sizes={stackedSizes}
+      width="1100"
+      height="1000"
+      alt="Illustration of a Motion Theatre: two rows of guests in 3D glasses react as a T-Rex bursts out of the screen towards them"
+      fetchpriority="high"
+      decoding="async"
+      draggable="false"
+    />
+  </picture>
+</div>
+
+<style>
+  /* Stacked layout: below the button, close to the panel's edges. */
+  .hero-scene {
+    align-self: end;
+    justify-self: center;
+    width: calc(100% + 1.75rem);
+    max-width: 36rem;
+    margin-inline: -0.875rem;
+    pointer-events: none;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Desktop: right side of the panel, whole at any panel shape. Below 1280px it keeps to
+     the bottom, so the audience stays clear of the tagline; from there it is centred. */
+  @media (min-width: 1024px) {
+    .hero-scene {
+      position: absolute;
+      top: 0.625rem;
+      right: max(0.5rem, calc((100% - 1248px) * 0.1625));
+      bottom: 0.625rem;
+      width: min(55%, 900px);
+      max-width: none;
+      place-self: end stretch;
+      margin: 0;
+      /* The pivot is the audience: see motion.ts. */
+      transform-origin: 20% 74%;
+    }
+    img {
+      height: 100%;
+      object-fit: contain;
+    }
+    picture {
+      display: block;
+      height: 100%;
+    }
+  }
+  @media (min-width: 1280px) {
+    .hero-scene {
+      align-self: stretch;
+    }
+  }
+</style>

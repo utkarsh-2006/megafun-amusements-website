@@ -9,6 +9,7 @@
  *   data-draw                SVG path drawn on load (hero ribbon)
  *   data-draw-scroll         SVG path drawn as its section scrolls through
  *   data-parallax="0.12"     subtle vertical drift relative to scroll
+ *   data-hero-stage / -scene  the hero artwork tilts slightly with a mouse, as one rigid plane
  *   data-progress            element scaled on X with section scroll progress
  */
 import { gsap } from 'gsap';
@@ -40,6 +41,37 @@ if (reduce) {
   for (const path of gsap.utils.toArray<SVGPathElement>('[data-draw]')) {
     const len = path.getTotalLength();
     gsap.fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut', delay: 0.2 });
+  }
+
+  // Hero scene: the whole artwork is one plane, turned a few degrees towards the pointer. Its pivot
+  // (transform-origin, HeroScene.astro) sits at the audience, so the screen and T-Rex travel furthest.
+  // Mouse on desktop layouts only; gsap.matchMedia resets it if the layout or motion setting changes.
+  const stage = document.querySelector<HTMLElement>('[data-hero-stage]');
+  const scene = stage?.querySelector<HTMLElement>('[data-hero-scene]');
+  if (stage && scene) {
+    gsap.matchMedia().add('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.set(scene, { transformPerspective: 1400, willChange: 'transform' });
+      const to = (prop: string) => gsap.quickTo(scene, prop, { duration: 1.1, ease: 'power3.out' });
+      const [turn, tip, x, y] = [to('rotationY'), to('rotationX'), to('x'), to('y')];
+      const aim = (nx: number, ny: number) => {
+        turn(nx * 2.6);
+        tip(ny * -1.8);
+        x(nx * -6);
+        y(ny * -4);
+      };
+      const move = (e: PointerEvent) => {
+        if (e.pointerType === 'touch') return;
+        const r = stage.getBoundingClientRect();
+        aim(gsap.utils.clamp(-1, 1, ((e.clientX - r.left) / r.width) * 2 - 1), gsap.utils.clamp(-1, 1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      };
+      const rest = () => aim(0, 0);
+      stage.addEventListener('pointermove', move, { passive: true });
+      stage.addEventListener('pointerleave', rest);
+      return () => {
+        stage.removeEventListener('pointermove', move);
+        stage.removeEventListener('pointerleave', rest);
+      };
+    });
   }
 
   // Paths drawn with scroll (process track).

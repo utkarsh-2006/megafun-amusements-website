@@ -9,7 +9,8 @@ secondaryCategories: []
 summary: "A room built on a slant that makes balance and gravity feel wrong."
 experience:
   - text: "The room is built at an angle while its contents appear level, so guests seem to lean impossibly and objects appear to roll uphill."
-    verified: true
+    # Neither the company’s text nor the photograph shows objects rolling uphill (27 Dec 2026).
+    verified: false
     visitor: "The room is built at an angle while its contents appear level, so guests seem to lean impossibly."
     claims:
       - { phrase: "roll uphill", question: "Q-TR2" }
@@ -17,6 +18,7 @@ features: []
 variants: []
 suitableVenues: []
 media:
+  - "illusion-unassigned-leaning"
   - "tilt-room-photo"
 specifications: []
 related: []

@@ -11,9 +11,9 @@ export const pageCopy = {
   attractions: {
     /** /attractions/ introduction (owner, 21 Dec 2026: manufacturing location and installation await confirmation). */
     lead: {
-      text: 'Motion theatres, themed walkthroughs, illusion attractions, virtual reality equipment and shooting simulators, manufactured in Chennai and installed at the venue.',
+      text: 'Motion theatres, themed walkthroughs and illusion attractions, manufactured in Chennai and installed at the venue.',
       verified: true,
-      visitor: 'Motion theatres, themed walkthroughs, illusion attractions, virtual reality equipment and shooting simulators.',
+      visitor: 'Motion theatres, themed walkthroughs and illusion attractions.',
       claims: [
         { phrase: 'manufactured in Chennai', question: 'Q-MFG1' },
         { phrase: 'installed at the venue', question: 'Q-MFG2 / C2' },

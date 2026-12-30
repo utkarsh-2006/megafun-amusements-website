@@ -1,4 +1,4 @@
-name: "Kaleidoscope Illusion"
+name: "Kaleidoscope"
 slug: kaleidoscope-illusion
 operationalStatus: active
 status: published
@@ -7,7 +7,8 @@ primaryCategory: illusion-experiences
 secondaryCategories: []
 summary:
   text: "A walk-in kaleidoscope of mirrored surfaces that repeats guests into patterns."
-  verified: true
+  # Not settled by the references: the photograph shows a guest at an opening, not inside (27 Dec 2026).
+  verified: false
   visitor: "A kaleidoscope of mirrored surfaces that repeats guests into patterns."
   claims:
     - { phrase: "walk-in kaleidoscope", question: "Q-KA1" }

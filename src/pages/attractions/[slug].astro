@@ -1,22 +1,25 @@
 ---
 /**
- * Attraction profile: exactly three products have one (owner, 21 Dec 2026): Haunted House,
- * Jungle Safari and the Motion Theatre. Every other product is explained on its category page.
- * One composition, the same for all three (illustrations explain, photographs show):
+ * Attraction profile: five products have one: Haunted House, Jungle Safari and the Motion Theatre
+ * (owner, 21 Dec 2026), Infinity Tunnel and Mirror Maze (owner, 27 Dec 2026). Every other product is
+ * explained on its category page. One composition, identical on all of them (owner, 25 Dec 2026: no buttons in the opening, no Specifications section;
+ * illustrations explain, photographs show):
  *
- *   1 Opening     category and name (cols 1–6) · statement and actions (cols 7–12), then the
- *                 product's main drawing as a plate across the page (when one is registered).
- *   2 About       the record's facts (cols 1–3) beside what guests experience (cols 5–12).
- *   3 Drawings    every further drawing in its own section, presented by its role.
- *   4 Specifications (verified only) · Installed at · Related.
- *   5 Photographs & Videos  every real photograph, clip and film of the product, together.
- *   6 Enquiry, then the footer.
+ *   1 Opening     category and name (cols 1–6) · statement and email link (cols 7–12), then the
+ *                 product's main visual across the page: a render that opens into a 3D model
+ *                 (InstallationViewer, JungleViewer, HauntedViewer, TunnelViewer,
+ *                 MazeViewer), or its drawing as a plate.
+ *                 Directly under it, what guests experience (cols 1–5) and the record's facts (cols 7–12).
+ *   2 Room Layout (Infinity Tunnel: How It Works) and every further drawing, each in its own section.
+ *   3 Installed at · Related.
+ *   4 Photographs & Videos  every real photograph, clip and film of the product, together.
+ *   5 Enquiry, then the footer.
  *
  * Figures are numbered in reading order. Drawing classes stay in the registry, not on screen; an
  * illustrative drawing's caption says so in words. Drawings with open conditions appear in
  * preview builds only. Review notes show in reviewer mode only.
  */
-import { ArrowRight, FileText } from '@lucide/astro';
+import { Mail } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import PhotoRows, { type Cell } from '../../components/PhotoRows.astro';
@@ -27,6 +30,11 @@ import EmailLink from '../../components/EmailLink.astro';
 import DraftFlag from '../../components/DraftFlag.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import Drawing from '../../components/Drawing.astro';
+import InstallationViewer from '../../components/InstallationViewer.astro';
+import JungleViewer from '../../components/JungleViewer.astro';
+import HauntedViewer from '../../components/HauntedViewer.astro';
+import TunnelViewer from '../../components/TunnelViewer.astro';
+import MazeViewer from '../../components/MazeViewer.astro';
 import ReviewNotes from '../../components/ReviewNotes.astro';
 import { site, imageFor } from '../../lib/content.ts';
 import { ratioOf } from '../../lib/media-layout.ts';
@@ -44,7 +52,7 @@ const a = r.attractionById.get(Astro.props.id) as Attraction;
 const category = r.categoryById.get(a.primaryCategory);
 const categoryHref = category ? (category.hasPage ? `/attractions/category/${category.slug}/` : `/attractions/#${category.slug}`) : undefined;
 const venues = a.suitableVenues.map((v) => r.venueById.get(v)).filter((v) => !!v);
-const specs = a.specifications; // confirmed values only: resolve.ts drops unverified ones in every mode
+const specs = a.specifications; // not shown here; they only decide the enquiry's lead text
 const projects = r.projects.filter((p) => p.attractions.includes(a.id));
 const related = relatedAttractions(r, a);
 const successor = a.successor ? r.attractionById.get(a.successor) : undefined;
@@ -57,8 +65,42 @@ const arts = a.drawings.map((n) => artworkByName(n)).filter((x): x is Art => !!x
 let n = 0;
 const fig = () => `Fig. ${++n}`;
 const leadArt = arts[0];
-const leadFig = leadArt ? fig() : undefined;
-const plates = arts.slice(1).map((x) => ({ art: x, fig: fig(), dark: x.basis === 'concept', wide: x.format === 'sheet' }));
+// Jungle Safari: one possible room as an approved, animated 3D model (owner, 25 Dec 2026).
+const hasRoom = a.slug === 'jungle-safari';
+// Haunted House: the approved 3D walkthrough replaces its opening drawing, which stays on the record for other pages.
+const hasHaunt = a.slug === 'haunted-house';
+// Infinity Tunnel and Mirror Maze: their approved 3D figures (owner, 27 Dec 2026). The maze's principle drawing follows as "How It Works".
+const hasTunnel = a.slug === 'infinity-tunnel';
+const hasMaze = a.slug === 'mirror-maze';
+// A 3D figure that is the main visual by itself, so every drawing on the record keeps its own section below.
+const ownVisual = hasRoom || hasTunnel || hasMaze;
+// These pages describe the experience in full; the category page keeps the record's one line.
+const experience = hasRoom
+  ? [
+      'Guests follow a path through an indoor jungle, past animatronic animals and dinosaurs, with snakes among the plants and birds on the branches.',
+      'Artificial trees, hanging vines and dense foliage surround the route, and coloured lighting gives it the atmosphere of a jungle at night.',
+    ]
+  : hasHaunt
+    ? [...a.experience, 'Hospital beds, coffins, a swing and wrapped figures stand close to the path, in dark rooms with low coloured light.']
+    : hasTunnel
+      ? [...a.experience, 'Ahead, the marks draw together towards a dark point, while the walkway and its handrails stay still.']
+      : hasMaze
+        ? [...a.experience, 'Pointed arches frame the openings and the mirrors alike, and coloured light fills the passages, so a way through and its reflection look the same until guests reach them.']
+        : a.experience;
+const roomLayout = hasRoom
+  ? 'This 3D model illustrates one possible Jungle Safari room layout. The selection, arrangement and quantity of animatronic figures, themed props and decorative elements can be customised to suit each client’s requirements.'
+  : hasHaunt
+    ? 'This 3D model illustrates one possible Haunted House layout, with a single route that leads from the entrance through one scene after another to the exit. The rooms, figures and lighting shown are illustrative, and the layout is planned to suit each client’s site.'
+    : hasTunnel
+      ? 'The straight walkway, its handrails, the curtains and the stairs at each end all stand still. Only the round lining turns, together with the patterned surfaces around both doorways, so the whole space around the guest moves as one.'
+      : hasMaze
+        ? 'This 3D model illustrates one possible Mirror Maze layout: a compact room of pointed arches, some open and some filled with mirror, with one way through and one dead end. The layout, colours and markings shown are illustrative.'
+        : undefined;
+const layoutTitle = hasTunnel ? 'How It Works' : 'Room Layout';
+const leadFig = leadArt || ownVisual ? fig() : undefined;
+// The one product with an approved 3D model of the whole installation (owner, 24 Dec 2026).
+const has3d = a.slug === 'motion-theatre';
+const plates = (ownVisual ? arts : arts.slice(1)).map((x) => ({ art: x, fig: fig(), dark: x.basis === 'concept', wide: x.format === 'sheet' }));
 
 // Photographs & Videos: equal-height rows, every photograph whole (the same pattern as category pages).
 const photoCells: Cell[] = a.photos.map((m) => ({ media: m, caption: m.caption ?? a.name }));
@@ -97,63 +139,63 @@ const jsonLd = {
           </p>
         )
       }
-      <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-end">
+      <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-baseline-last">
         <div class="col-span-4 sm:col-span-8 lg:col-span-6">
           {category && <p class="meta" data-hero-line><a href={categoryHref} class="hover:text-text">{category.name}</a></p>}
           <h1 id="h-product" class="t-display mt-4 max-w-[14ch]" data-hero-line>{a.name}</h1>
         </div>
-        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pb-2" data-hero-line>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7" data-hero-line>
           <p class="t-statement">{a.summary}</p>
           <DraftFlag when={a.draft} label="Draft — awaiting approval" class="mt-4" />
-          {
-            !a.retired && (
-              <div class="mt-8 flex flex-wrap items-center gap-3">
-                <a href={contactHref({ intent: 'project', source: 'attraction', item: a.slug })} class="btn btn-primary" data-track="project_cta_click" data-track-source="attraction" data-track-item={a.slug}>
-                  Discuss this attraction <ArrowRight class="arrow" aria-hidden="true" />
-                </a>
-                <a href={contactHref({ intent: 'specification', source: 'attraction', item: a.slug })} class="btn btn-outline" data-track="specification_cta_click" data-track-source="attraction" data-track-item={a.slug}>
-                  <FileText aria-hidden="true" /> Request specifications
-                </a>
-              </div>
-            )
-          }
-          <p class="mt-4 text-[0.9rem] text-muted">Prefer email? <EmailLink class="link" source="attraction" subject={projectDraft.subject} body={projectDraft.body} label="Email about this attraction" /></p>
+          <p class="mt-6">
+            <EmailLink class="link" source="attraction" subject={projectDraft.subject} body={projectDraft.body} label="Email about this attraction">
+              <Mail slot="icon" class="mr-[0.5em] inline-block size-[1.1em] align-[-0.18em]" aria-hidden="true" />
+            </EmailLink>
+          </p>
         </div>
       </div>
+      {hasRoom && <div class="mt-14 lg:mt-20" data-hero-line><JungleViewer fig={leadFig} /></div>}
+      {hasTunnel && <div class="mt-14 lg:mt-20" data-hero-line><TunnelViewer fig={leadFig} /></div>}
+      {hasMaze && <div class="mt-14 lg:mt-20" data-hero-line><MazeViewer fig={leadFig} /></div>}
       {
-        leadArt && (
+        leadArt && !ownVisual && (
           <div class="mt-14 lg:mt-20" data-hero-line>
-            <Drawing name={leadArt.name} variant="plate" fig={leadFig} dark={leadArt.basis === 'concept'} />
+            {has3d ? <InstallationViewer fig={leadFig} /> : hasHaunt ? <HauntedViewer fig={leadFig} /> : <Drawing name={leadArt.name} variant="plate" fig={leadFig} dark={leadArt.basis === 'concept'} />}
           </div>
         )
       }
-    </div>
-  </section>
-
-  <!-- 2 About: the record's facts beside what guests experience -->
-  <section class="wrap section" aria-labelledby="h-about">
-    <div class="grid-12 gap-y-12">
-      <div class="col-span-4 sm:col-span-8 lg:col-span-3" data-reveal>
-        <h2 id="h-about" class="sr-only">About the {a.name}</h2>
-        <dl class="facts">
-          {
-            facts.map((f) => (
-              <div>
-                <dt class="meta">{f.k}</dt>
-                {f.v.map((v) => <dd>{f.href ? <a href={f.href} class="hover:underline">{v}</a> : v}</dd>)}
-              </div>
-            ))
-          }
+      <div class="grid-12 mt-12 gap-y-12 lg:mt-16">
+        <div class="col-span-4 border-t border-line pt-[0.85rem] sm:col-span-8 lg:col-span-5" data-reveal>
+          <h2 class="meta">What guests experience</h2>
+          <div class="t-statement mt-4 max-w-[36ch] space-y-5">{experience.map((p) => <p>{p}</p>)}</div>
+        </div>
+        <dl class="facts facts-split col-span-4 self-start sm:col-span-8 lg:col-span-6 lg:col-start-7" data-reveal>
+          {facts.map((f) => (
+            <div>
+              <dt class="meta">{f.k}</dt>
+              {f.v.map((v) => <dd>{f.href ? <a href={f.href} class="hover:underline">{v}</a> : v}</dd>)}
+            </div>
+          ))}
         </dl>
       </div>
-      <div class="col-span-4 sm:col-span-8 lg:col-span-8 lg:col-start-5" data-reveal>
-        <p class="meta">What guests experience</p>
-        <div class="mt-5 max-w-[60ch] space-y-5 text-[1.125rem] leading-[1.7]">{a.experience.map((p) => <p>{p}</p>)}</div>
-      </div>
     </div>
   </section>
 
-  <!-- 3 Drawings, each presented by its role -->
+  <!-- 2 Room Layout: the 3D model is one example (Infinity Tunnel: what turns and what stands still) -->
+  {
+    roomLayout && (
+      <section class="border-t border-line bg-white" aria-labelledby="h-room">
+        <div class="wrap section grid-12 gap-y-6">
+          <h2 id="h-room" class="t-h2 col-span-4 sm:col-span-8 lg:col-span-3" data-reveal>{layoutTitle}</h2>
+          <p class="t-lead col-span-4 max-w-[58ch] sm:col-span-8 lg:col-span-8 lg:col-start-5" data-reveal>
+            {roomLayout}
+          </p>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 2b Drawings, each presented by its role -->
   {
     plates.map((p) =>
       p.wide ? (
@@ -178,26 +220,7 @@ const jsonLd = {
     )
   }
 
-  <!-- 4 Specifications: only when the record has them -->
-  {
-    specs.length > 0 && (
-      <section class="border-t border-line bg-white" aria-labelledby="h-specs">
-        <div class="wrap section grid-12 gap-y-10">
-          <h2 id="h-specs" class="t-h2 col-span-4 sm:col-span-8 lg:col-span-3" data-reveal>Specifications</h2>
-          <dl class="col-span-4 border-t border-text sm:col-span-8 lg:col-span-8 lg:col-start-5" data-reveal>
-            {specs.map((s) => (
-              <div class="grid grid-cols-2 gap-6 border-b border-line py-4">
-                <dt class="text-muted">{s.label}</dt>
-                <dd class="font-semibold">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-    )
-  }
-
-  <!-- 4b Installed at (derived from project records) -->
+  <!-- 3 Installed at (derived from project records) -->
   {
     projects.length > 0 && (
       <section class="border-t border-line" aria-labelledby="h-installs">
@@ -209,7 +232,7 @@ const jsonLd = {
     )
   }
 
-  <!-- 4c Related -->
+  <!-- 3b Related -->
   {
     related.length > 0 && (
       <section class="border-t border-line" aria-labelledby="h-related">
@@ -221,7 +244,7 @@ const jsonLd = {
     )
   }
 
-  <!-- 5 Photographs & Videos (penultimate) -->
+  <!-- 4 Photographs & Videos (penultimate) -->
   {
     hasMedia && (
       <section class="border-t border-line" aria-labelledby="h-media">
@@ -237,7 +260,7 @@ const jsonLd = {
           </div>
           <div class="after-head grid gap-y-14 lg:gap-y-20">
             {photoCells.length > 0 && <div data-reveal><PhotoRows cells={photoCells} target={3.2} lightbox={`product-${a.slug}`} /></div>}
-            {filmCells.length > 0 && <div data-reveal><PhotoRows cells={filmCells} target={filmTarget} /></div>}
+            {filmCells.length > 0 && <div class="films" data-reveal><PhotoRows cells={filmCells} target={filmTarget} /></div>}
           </div>
         </div>
       </section>
@@ -261,7 +284,20 @@ const jsonLd = {
 <style>
   .figcap { font-size: 0.8125rem; line-height: 1.55; color: var(--color-muted); }
   .figcap :global(b) { font-weight: 600; color: var(--color-text); }
+  /* A tall clip by itself keeps a watchable size; beside others it shares their row. */
+  .films :global(.photo-row-keep:has(> :only-child)) { width: min(72%, 20rem) !important; }
+  .films :global(.photo-row-keep > .photo-cell:only-child) { flex-grow: 1; }
   .facts > div { padding: 0.85rem 0; border-top: 1px solid var(--color-line); }
   .facts > div:last-child { border-bottom: 1px solid var(--color-line); }
   .facts dd { margin-top: 0.25rem; font-weight: 600; }
+  .facts-split dd { text-wrap: balance; }
+  /* Beside the experience text: the label column is only as wide as the longest label, so values start right
+     beside it and take the rest of the column. Stacked below 1024px. */
+  @media (min-width: 64rem) {
+    .facts-split { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 2.5rem; }
+    .facts-split > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-content: start; align-items: first baseline; padding-top: 0.45rem; }
+    .facts-split dt { grid-column: 1; }
+    .facts-split dd { grid-column: 2; margin-top: 0; }
+    .facts-split dd + dd { margin-top: 0.4rem; }
+  }
 </style>

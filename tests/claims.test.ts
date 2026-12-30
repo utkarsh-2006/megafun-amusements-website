@@ -79,8 +79,6 @@ if (existsSync('dist/attractions')) {
       ['attractions/haunted-house/', ['PLC-controlled show sequence', 'sensor-triggered effects']],
       ['attractions/jungle-safari/', ['gorilla']],
       ['attractions/motion-theatre/', ['polarised', 'smoke, snow and bubbles']],
-      ['attractions/category/virtual-reality/', ['electric motion base']],
-      ['attractions/category/interactive-games/', ['omni-directional']],
       ['attractions/category/illusion-experiences/', ['walk-in']],
       ['', ['FRP moulding facility', 'Hydraulic motion platforms']],
     ];

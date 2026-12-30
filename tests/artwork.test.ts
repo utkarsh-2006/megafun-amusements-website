@@ -26,8 +26,8 @@ test('owner conditions (21 Dec 2026): generic diagrams are never attachable; con
   const prod = new Set(usableArtwork(false));
   const prev = new Set(usableArtwork(true));
   for (const n of ['mirror-hexagon', 'mirror-triangle', 'mirror-square']) assert.ok(!prod.has(n) && !prev.has(n), `${n} must stay generic`);
-  // Conditions Q-ID1, Q-MM1 and Q-EGG1 confirmed by the owner (website approval, 21 Dec 2026).
-  for (const n of ['vr-egg', 'vr-egg-views', 'mirror-maze']) assert.ok(prod.has(n) && prev.has(n), `${n} is approved`);
+  // Conditions Q-ID1 and Q-MM1 confirmed by the owner (website approval, 21 Dec 2026).
+  for (const n of ['mirror-maze']) assert.ok(prod.has(n) && prev.has(n), `${n} is approved`);
   assert.ok(drawings.every((d) => !d.conditions?.length), 'no drawing carries an open condition');
   for (const n of ['ames-room', 'beuchet-chair', 'tilt-room', 'theatre-sheet', 'haunted-route', 'motion-theatre']) assert.ok(prod.has(n), `${n} is approved`);
   const byName = new Map(drawings.map((d) => [d.name, d]));

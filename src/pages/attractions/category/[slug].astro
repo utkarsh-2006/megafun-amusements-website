@@ -7,7 +7,10 @@
  *   2 The attractions one block per product: its drawing or principle diagram (or the company's
  *                    promotional artwork when no drawing exists) beside what it is and what guests
  *                    experience. A product with neither is a clean text block. No photographs here.
- *                    Products with their own page (Themed, Immersive) link to it.
+ *                    Products with their own page link to it and keep their 3D figure there; the
+ *                    Infinity Tunnel, which has no drawing, shows a still of its model.
+ *                    Attractions presented on a grouped page follow as that group's entry: its
+ *                    name, summary and each member's photograph and name, all linking there.
  *   3 Further         only verified explanations that add something (Illusion: generic mirror
  *                    principles, never attached to a product; "also suited" products).
  *   4 Photographs & Videos  every real photograph and clip of the products explained here, plus
@@ -16,11 +19,14 @@
  *
  * Copy is visitor text only (claim gate); reviewer mode lists what was withheld and why.
  */
+import { Image } from 'astro:assets';
+import tunnelStill from '../../../assets/infinity-tunnel/outside-1280.webp';
 import Base from '../../../layouts/Base.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import CategoryFilter from '../../../components/CategoryFilter.astro';
 import ProductExplainer from '../../../components/category/ProductExplainer.astro';
 import Drawing from '../../../components/Drawing.astro';
+import GroupEntry from '../../../components/GroupEntry.astro';
 import Photo from '../../../components/Photo.astro';
 import PhotoRows, { type Cell } from '../../../components/PhotoRows.astro';
 import AttractionRow from '../../../components/AttractionRow.astro';
@@ -40,32 +46,40 @@ const r = await site();
 const c = r.categoryById.get(Astro.props.id) as Category;
 const filter = r.categories.filter((x) => x.attractions.length > 0);
 const offered = c.attractions.filter((a) => a.presentation !== 'held');
+// Attractions presented together on a grouped page are listed in its entry, not in blocks of their own (owner, 27 Dec 2026).
+const groups = r.groups.filter((g) => g.category === c.id);
+const alone = offered.filter((a) => a.destination !== 'group');
 const held = r.preview ? c.attractions.filter((a) => a.presentation === 'held') : [];
 
 /* ── 2 The attractions ───────────────────────────────────────────────────────────────────── */
 const artsOf = (a: Attraction) => a.drawings.map((n) => artworkByName(n)).filter((x): x is Art => !!x);
 type Block = { a: Attraction; arts: Art[]; promo?: Media };
-const blocks: Block[] = [...offered, ...held]
+// A still of the approved 3D model for the one product page without a drawing (owner, 27 Dec 2026).
+const stillOf = (b: Block) => (b.a.slug === 'infinity-tunnel' && b.a.hasPage ? tunnelStill : undefined);
+const blocks: Block[] = [...alone, ...held]
   .map((a) => ({ a, arts: artsOf(a), promo: a.promotional[0] }))
-  .sort((x, y) => Number(y.a.hasPage) - Number(x.a.hasPage) || Number(y.arts.length > 0) - Number(x.arts.length > 0) || Number(!!y.promo) - Number(!!x.promo) || x.a.name.localeCompare(y.a.name));
-const visual = blocks.filter((b) => b.arts.length > 0 || b.promo);
-const textOnly = blocks.filter((b) => b.arts.length === 0 && !b.promo);
+  .sort((x, y) => Number(y.a.hasPage) - Number(x.a.hasPage) || Number(y.arts.length > 0 || !!stillOf(y)) - Number(x.arts.length > 0 || !!stillOf(x)) || Number(!!y.promo) - Number(!!x.promo) || x.a.name.localeCompare(y.a.name));
+const visual = blocks.filter((b) => b.arts.length > 0 || b.promo || stillOf(b));
+const textOnly = blocks.filter((b) => !visual.includes(b));
 // Held products (preview only) sit in a reviewer-only block, so visitors never see an empty list.
 const textShown = textOnly.filter((b) => b.a.presentation !== 'held');
 const textHeld = textOnly.filter((b) => b.a.presentation === 'held');
 let n = 0;
 const fig = () => `Fig. ${++n}`;
-const figs = new Map(visual.flatMap((b) => b.arts.map((x) => [`${b.a.id}:${x.name}`, fig()] as const)));
+const figs = new Map(visual.flatMap((b) => {
+  const [first, ...rest] = b.arts.map((x) => `${b.a.id}:${x.name}`);
+  return [first, stillOf(b) ? `${b.a.id}:still` : undefined, ...rest].filter((k): k is string => !!k).map((k) => [k, fig()] as const);
+}));
 
 /* ── 3 Further information (verified, only where it adds something) ──────────────────────── */
 // Generic mirror principles: approved as principle diagrams, never attached to one product.
 const principles = c.id === 'illusion-experiences' ? ['mirror-square', 'mirror-hexagon', 'mirror-triangle'].map((x) => artworkByName(x)).filter((x): x is Art => !!x) : [];
 
 /* ── 4 Photographs & Videos ──────────────────────────────────────────────────────────────── */
-// Products with their own page keep their media there. Category-level media: records tied to
+// Products with their own page, or on a grouped page, keep their media there. Category-level media: records tied to
 // this category but to no product (identity unconfirmed), named neutrally in their captions.
 const attached = new Set(r.attractions.flatMap((a) => [...a.stills, ...a.videos].map((m) => m.id)));
-const own = offered.filter((a) => !a.hasPage);
+const own = alone.filter((a) => !a.hasPage);
 const loose = [...r.media.values()].filter((m) => m.category === c.id && !attached.has(m.id) && !m.placeholder);
 const photos = [...own.flatMap((a) => a.photos), ...loose.filter((m) => m.kind === 'image' && m.nature !== 'promotional')];
 const films = [...own.flatMap((a) => a.videos.filter((m) => !m.placeholder)), ...loose.filter((m) => m.kind === 'video')];
@@ -113,6 +127,7 @@ const count = offered.length;
         {
           visual.map((b, i) => {
             const lead = b.arts[0];
+            const still = stillOf(b);
             const wide = lead?.format === 'sheet';
             const flip = i % 2 === 1 && !wide;
             return (
@@ -121,9 +136,14 @@ const count = offered.length;
                   <div class:list={['col-span-4 sm:col-span-8', wide ? 'lg:col-span-12' : 'lg:col-span-5', flip && 'lg:col-start-8 lg:row-start-1']}>
                     <ProductExplainer a={b.a} />
                   </div>
-                  <div class:list={['col-span-4 sm:col-span-8', wide ? 'lg:col-span-12' : flip ? 'lg:col-span-6 lg:col-start-1 lg:row-start-1' : 'lg:col-span-6 lg:col-start-7']}>
+                  {(lead || still || b.promo) && <div class:list={['col-span-4 sm:col-span-8', wide ? 'lg:col-span-12' : flip ? 'lg:col-span-6 lg:col-start-1 lg:row-start-1' : 'lg:col-span-6 lg:col-start-7']}>
                     {lead ? (
                       <Drawing name={lead.name} variant="plate" fig={figs.get(`${b.a.id}:${lead.name}`)} />
+                    ) : still ? (
+                      <figure>
+                        <Image src={still} widths={[640, 960, 1280]} sizes="(min-width:1024px) 620px, 100vw" alt="3D render of the Infinity Tunnel: a long round tube between two red fabric walls, with a red curtain and metal stairs at each end." class="block h-auto w-full border border-line-strong" />
+                        <figcaption class="figcap mt-3"><b>{figs.get(`${b.a.id}:still`)}</b>&ensp;{b.a.name}, 3D model drawn from photographs and video</figcaption>
+                      </figure>
                     ) : (
                       b.promo && (
                         <figure>
@@ -132,7 +152,7 @@ const count = offered.length;
                         </figure>
                       )
                     )}
-                  </div>
+                  </div>}
                   {b.arts.slice(1).map((x) => (
                     <div class="col-span-4 sm:col-span-8 lg:col-span-12">
                       <Drawing name={x.name} variant="plate" fig={figs.get(`${b.a.id}:${x.name}`)} />
@@ -143,6 +163,7 @@ const count = offered.length;
             );
           })
         }
+        {groups.map((g) => <GroupEntry group={g} wide />)}
       </div>
 
       {

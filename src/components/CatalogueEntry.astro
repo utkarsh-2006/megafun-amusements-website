@@ -16,11 +16,13 @@
  */
 import { ArrowRight } from '@lucide/astro';
 import Photo from './Photo.astro';
+import PresentationImage from './PresentationImage.astro';
 import Drawing from './Drawing.astro';
 import DraftFlag from './DraftFlag.astro';
 import { artworkByName } from '../config/artwork.ts';
 import { contactHref } from '../lib/enquiry.ts';
 import type { Attraction, Media } from '../lib/resolve.ts';
+import type { PresentationView } from '../lib/presentation.ts';
 
 export type EntryKind = 'photo' | 'drawing' | 'pending';
 interface Props {
@@ -29,6 +31,8 @@ interface Props {
   ratio: number;
   /** The image shown (`photo` kind): a photograph, or promotional artwork. */
   media?: Media;
+  /** Presentation picture shown instead of the photograph (main catalogue only). */
+  view?: PresentationView;
   /** CSS `sizes` for the photograph. */
   sizes: string;
   /** Formats line (variants), if any. */
@@ -37,7 +41,7 @@ interface Props {
   /** Hide the summary under the tile (it is shown beside it instead). */
   bare?: boolean;
 }
-const { a, kind, ratio, sizes, formats, headingLevel = 3, bare = false, media = a.photos[0] ?? a.promotional[0] } = Astro.props;
+const { a, kind, ratio, sizes, formats, headingLevel = 3, bare = false, view, media = a.photos[0] ?? a.promotional[0] } = Astro.props;
 const H = `h${headingLevel}` as 'h3' | 'h4';
 const art = kind === 'drawing' ? artworkByName(a.drawing) : undefined;
 const enquire = contactHref({ intent: 'specification', source: 'attractions', item: a.slug });
@@ -52,7 +56,9 @@ const page = a.destination !== 'catalogue' ? a.href : undefined;
 >
   <div class="relative">
     {
-      kind === 'photo' ? (
+      kind === 'photo' && view ? (
+        <PresentationImage view={view} sizes={sizes} />
+      ) : kind === 'photo' ? (
         <Photo media={media} sizes={sizes} />
       ) : kind === 'drawing' && art ? (
         <div class="cat-drawing" data-basis={art.basis}>
