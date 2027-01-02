@@ -93,7 +93,9 @@ test('YouTube films are placed where the owner asked', () => {
   assert.ok(media('jungle-safari').includes('jungle-safari-walkthrough'));
   assert.ok(media('infinity-tunnel').includes('tunnel-ride'), 'identified as the Infinity Tunnel (owner, 27 Dec 2026)');
   assert.ok(!records.some((r) => (r.media as string[]).includes('showcase-compilation')), 'the compilation is company-wide, not one product’s');
-  assert.match(readFileSync('src/pages/index.astro', 'utf8'), /media\.get\('showcase-compilation'\)/);
+  // The compilation plays on Turnkey & Engineering only (owner, 2 Jan 2027: it left the homepage).
+  assert.match(readFileSync('src/config/page-copy.ts', 'utf8'), /id: 'showcase-compilation'/);
+  assert.doesNotMatch(readFileSync('src/pages/index.astro', 'utf8'), /VideoEmbed|<Photo\b|showcase-compilation/);
 });
 
 // Built output (npm run verify builds both before the tests run).

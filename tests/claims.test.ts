@@ -80,7 +80,7 @@ if (existsSync('dist/attractions')) {
       ['attractions/jungle-safari/', ['gorilla']],
       ['attractions/motion-theatre/', ['polarised', 'smoke, snow and bubbles']],
       ['attractions/category/illusion-experiences/', ['walk-in']],
-      ['', ['FRP moulding facility', 'Hydraulic motion platforms']],
+      ['', ['in-house technical capabilities', '5D and 7D']], // the FRP paragraph and the Motion-Based row left Home on 2 Jan 2027
     ];
     for (const [p, words] of expect) {
       const text = visibleText(page(p)).toLowerCase();

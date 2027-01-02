@@ -1,16 +1,18 @@
 ---
 /**
  * Turnkey & Engineering (21 Dec 2026; plan: docs/TURNKEY_PAGE_PLAN.md). Brief §4.5.
+ * Sections B–D: owner's selection, 31 Dec 2026. Motion: owner, 1 Jan 2027 (src/scripts/turnkey-motion.ts, this page only).
  * Always present (top-level navigation). One 12-column grid; each section composes it differently:
  *
  *   A Introduction          H1 (columns 1–7) and the page's one-sentence description (8–12),
  *                           then a ruled contents row (one cell per section shown).
- *   B Spatial Planning      ≥1280px: text column 1–3 beside the drawing sheet on 4–12
- *                           (VenueDrawing: the venue cutaway with its plan inset, and its caption).
- *   C How We Work           heading 1–5, lead 7–12, then the stage diagram across 1–12 (StageRibbon).
- *   D Engineering & Manufacturing  ≥1280px: the company film on 1–8, text and "Seen in the film"
- *                           on 9–12. Capability records reach visitors only once confirmed
- *                           (reviewers see the unconfirmed ones). Omitted when nothing can be shown.
+ *   B Spatial Planning      heading 1–6, body 7–12, then (≥1200px) the drawing on 1–9 with the four
+ *                           considerations on 10–12, ruled to exactly the drawing's height.
+ *   C How We Work           heading 1–4, lead 5–12, then three full-width phase bands (PhaseBands).
+ *   D Engineering & Manufacturing  heading 1–6, text 7–12, then the company film on 1–9 with "Seen in
+ *                           the film" on 10–12 at the film's height. Capability records reach visitors
+ *                           only once confirmed (reviewers see the unconfirmed ones). Omitted when
+ *                           nothing can be shown.
  *   Credentials and case studies when they exist, then the enquiry.
  *
  * Copy: src/config/page-copy.ts (claim-gated); stages and capabilities: capability records.
@@ -23,7 +25,7 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import EnquiryClose from '../../components/EnquiryClose.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
 import VenueDrawing from '../../components/VenueDrawing.astro';
-import StageRibbon from '../../components/turnkey/StageRibbon.astro';
+import PhaseBands from '../../components/turnkey/PhaseBands.astro';
 import DraftFlag from '../../components/DraftFlag.astro';
 import ReviewNotes from '../../components/ReviewNotes.astro';
 import { site, formatDate, imageFor } from '../../lib/content.ts';
@@ -113,27 +115,23 @@ const review = [
 
   <!-- B Spatial Planning -->
   <section id="spatial-planning" class="scroll-mt-24" aria-labelledby="h-planning">
-    <div class="wrap pt-16 pb-20 lg:pt-24 lg:pb-32">
-      <div class="grid-12 gap-y-12">
-        <div class="col-span-4 sm:col-span-8 xl:col-span-3" data-reveal>
-          <div class="xl:sticky xl:top-28">
-            <h2 id="h-planning" class="t-h2">Spatial Planning</h2>
-            <p class="mt-6 max-w-[56ch] text-[1.0625rem] leading-[1.65] text-muted">{copy.planning.body}</p>
-            <dl class="mt-10 grid gap-x-5 gap-y-6 sm:grid-cols-2 xl:grid-cols-1">
-              {
-                copy.planning.considerations.map((x) => (
-                  <div class="border-t border-line pt-4">
-                    <dt class="text-[1rem] font-semibold">{x.name}</dt>
-                    <dd class="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">{x.text}</dd>
-                  </div>
-                ))
-              }
-            </dl>
-          </div>
-        </div>
-        <div class="col-span-4 sm:col-span-8 lg:col-span-12 xl:col-span-9 xl:col-start-4">
-          <VenueDrawing framed sizes="(min-width: 90rem) 960px, (min-width: 80rem) 68vw, 94vw" />
-        </div>
+    <div class="wrap tk-pad">
+      <div class="tk-grid">
+        <h2 id="h-planning" class="t-h2 tk-h">Spatial Planning</h2>
+        <p class="tk-lead">{copy.planning.body}</p>
+      </div>
+      <div class="tk-grid tk-set tk-plan" data-sheet>
+        <VenueDrawing framed reveal={false} sizes="(min-width: 75rem) 942px, 94vw" />
+        <dl class="tk-notes">
+          {
+            copy.planning.considerations.map((x) => (
+              <div>
+                <dt>{x.name}</dt>
+                <dd>{x.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
       </div>
     </div>
   </section>
@@ -141,20 +139,16 @@ const review = [
   <!-- C How We Work -->
   {
     stages.length > 0 && (
-      <section id="how-we-work" class="scroll-mt-24 border-y border-line bg-white" aria-labelledby="h-stages">
-        <div class="wrap section">
-          <div class="grid-12 gap-y-5" data-reveal>
-            <h2 id="h-stages" class="t-h2 col-span-4 sm:col-span-8 lg:col-span-5">How We Work</h2>
-            <p class="t-lead col-span-4 max-w-[46ch] text-muted sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-2">{shown(copy.stagesLead)}</p>
-          </div>
-          <div class="mt-14 lg:mt-20" style="--sr-ground:#fff" data-reveal>
-            <StageRibbon stages={stages} />
-          </div>
-          {r.preview && (<div class="mt-6 flex flex-wrap gap-2" data-review-note>
-            {stages.map((st) => <ModelTag model={st.deliveryModel} confirmed={st.deliveryModelConfirmed} />)}
-            <DraftFlag when={stages.some((s) => s.draft)} />
-          </div>)}
+      <section id="how-we-work" class="scroll-mt-24 border-t border-line bg-white" aria-labelledby="h-stages">
+        <div class="wrap tk-grid tk-stages-head">
+          <h2 id="h-stages" class="t-h2">How We Work</h2>
+          <p class="t-lead">{shown(copy.stagesLead)}</p>
         </div>
+        <PhaseBands stages={stages} />
+        {r.preview && (<div class="wrap flex flex-wrap gap-2 py-6" data-review-note>
+          {stages.map((st) => <ModelTag model={st.deliveryModel} confirmed={st.deliveryModelConfirmed} />)}
+          <DraftFlag when={stages.some((s) => s.draft)} />
+        </div>)}
       </section>
     )
   }
@@ -163,19 +157,26 @@ const review = [
   {
     (showEngineering || pending.length > 0) && (
       <section id="engineering" class="scroll-mt-24" aria-labelledby="h-engineering" data-review-note={showEngineering ? undefined : ''}>
-        <div class="wrap section">
-          <div class="grid-12 gap-y-10 xl:grid-rows-[auto_1fr]">
-            <div class="col-span-4 sm:col-span-8 xl:col-span-4 xl:col-start-9 xl:row-start-1" data-reveal>
-              <h2 id="h-engineering" class="t-h2 max-w-[12ch]">Engineering &amp; Manufacturing</h2>
-              {shown(copy.engineeringLead) && <p class="mt-6 max-w-[44ch] text-[1.0625rem] leading-[1.65] text-muted">{shown(copy.engineeringLead)}</p>}
-            </div>
-            {seen.length > 0 && film && (
-                <div class="col-span-4 sm:col-span-8 xl:col-span-4 xl:col-start-9 xl:row-start-2 xl:self-end" data-reveal>
+        <div class="wrap tk-pad">
+          <div class="tk-grid">
+            <h2 id="h-engineering" class="t-h2 tk-h">Engineering &amp; Manufacturing</h2>
+            {shown(copy.engineeringLead) && <p class="tk-lead">{shown(copy.engineeringLead)}</p>}
+          </div>
+          {film && (
+            <div class="tk-grid tk-set tk-film">
+              <figure>
+                <div class="tk-screen" data-drift>
+                  <VideoEmbed media={film} poster={poster} posterAlt={posterRecord?.alt} view={presentationView('motion-theatre', 'home')} variant="feature" />
+                </div>
+                <figcaption>{film.textAlternative}<DraftFlag when={film.draft} class="mt-2" /></figcaption>
+              </figure>
+              {seen.length > 0 && (
+                <div class="tk-seen">
                   <p class="meta">Seen in the film</p>
-                  <ul class="mt-3 border-b border-line">
+                  <ul>
                     {seen.map((x) => (
-                      <li class="border-t border-line">
-                        <a href={x.href} class="group flex items-center justify-between gap-4 py-3.5">
+                      <li>
+                        <a href={x.href} class="group">
                           <span>
                             <span class="block font-semibold">{x.name}</span>
                             <span class="block text-[0.875rem] text-muted">{x.note}</span>
@@ -186,21 +187,13 @@ const review = [
                     ))}
                   </ul>
                 </div>
-            )}
-            {film && (
-              <figure class="col-span-4 row-start-2 sm:col-span-8 xl:col-span-8 xl:col-start-1 xl:row-span-2 xl:row-start-1" data-reveal>
-                <div class="relative aspect-video overflow-hidden rounded-[var(--radius-photo)] bg-ink-950">
-                  <VideoEmbed media={film} poster={poster} posterAlt={posterRecord?.alt} view={presentationView('motion-theatre', 'home')} variant="feature" />
-                </div>
-                <figcaption class="mt-3 text-[0.875rem] text-muted">{film.textAlternative}</figcaption>
-                <DraftFlag when={film.draft} class="mt-2" />
-              </figure>
-            )}
-          </div>
+              )}
+            </div>
+          )}
           {r.preview && capabilities.length > 0 && (
-            <dl class="grid-12 mt-16 gap-y-8 lg:mt-20" data-reveal>
+            <dl class="grid-12 mt-16 gap-y-8 lg:mt-20" data-review-note>
               {capabilities.map((c) => (
-                <div class="col-span-4 border-t border-line-strong pt-5 sm:col-span-4 lg:col-span-4" data-review-note>
+                <div class="col-span-4 border-t border-line-strong pt-5 sm:col-span-4 lg:col-span-4">
                   <dt class="text-[1.125rem] font-semibold">{c.name}</dt>
                   <dd class="mt-2 max-w-[40ch] text-[0.9375rem] leading-relaxed text-muted">{c.description}</dd>
                   <dd class="mt-3 flex flex-wrap gap-2"><ModelTag model={c.deliveryModel} confirmed={c.deliveryModelConfirmed} /><DraftFlag when={c.draft} /></dd>
@@ -269,3 +262,110 @@ const review = [
   <div class="pt-3"><EnquiryClose source="turnkey" /></div>
   <ReviewNotes items={review} />
 </Base>
+
+<script>
+  import '../../scripts/turnkey-motion.ts';
+</script>
+
+<style>
+  /* Sections B–D share one 12-column grid from 1024px and read as a single column below it. */
+  .tk-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .tk-pad { padding-block: 4.5rem 5rem; }
+  .tk-lead { margin-top: 1.25rem; max-width: 58ch; font-size: 1.0625rem; line-height: 1.65; color: var(--color-muted); text-wrap: pretty; }
+  .tk-set { margin-top: 2.5rem; }
+  .tk-set :global(figcaption), .tk-seen .meta { text-wrap: balance; }
+
+  /* B: the four considerations */
+  .tk-notes { margin-top: 2rem; }
+  .tk-notes > div { padding-block: 1rem 1.35rem; border-top: 1px solid var(--color-line-strong); }
+  .tk-notes > div:last-child { border-bottom: 1px solid var(--color-line-strong); }
+  .tk-notes dt { font-family: var(--font-display); font-size: 1.25rem; font-weight: 620; line-height: 1.2; letter-spacing: -0.01em; }
+  .tk-notes dd { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.55; color: var(--color-muted); text-wrap: pretty; }
+
+  /* C: the head above the bands */
+  .tk-stages-head { padding-block: 4.5rem 3rem; }
+  .tk-stages-head .t-lead { margin-top: 1.1rem; max-width: 46ch; color: var(--color-muted); text-wrap: pretty; }
+
+  /* D: the film and what is seen in it */
+  .tk-film { margin-top: 2.25rem; }
+  .tk-screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-photo); background: var(--color-ink-950); }
+  .tk-film figcaption { margin-top: 0.75rem; font-size: 0.875rem; color: var(--color-muted); }
+  .tk-seen { margin-top: 2rem; }
+  .tk-seen .meta { margin-bottom: 0.75rem; }
+  .tk-seen li { border-top: 1px solid var(--color-line-strong); }
+  .tk-seen li:last-child { border-bottom: 1px solid var(--color-line-strong); }
+  .tk-seen a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.95rem; }
+
+  /* ---- Motion ---- */
+  /* B: the drawing's arrival. The sheet and its title are there first; the copies go when it is done. */
+  .tk-plan :global(picture) { position: relative; }
+  .tk-plan :global(.sheet) { --title: inset(0 76% 86.5% 0); --venue: polygon(24% 0, 100% 0, 100% 73.7%, 71.6% 73.7%, 69% 77%, 69% 100%, 0 100%, 0 13.5%, 24% 13.5%); position: absolute; inset: 0; border: 1px solid var(--color-line-strong); background: #fcfcfa; }
+  .tk-plan :global(.sheet img) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .tk-plan :global(.sheet-title) { opacity: 1; clip-path: var(--title); }
+  .tk-plan :global(.sheet-plan) { clip-path: polygon(71.6% 73.7%, 100% 73.7%, 100% 100%, 69% 100%, 69% 77%); }
+  .tk-plan :global(.sheet-venue) { clip-path: var(--venue); transform: translateY(14px); }
+  .tk-plan :global(.is-drawn img) { opacity: 1; transform: none; }
+  .tk-plan :global(.is-drawn .sheet-plan) { transition: opacity 0.45s ease-out; }
+  .tk-plan :global(.is-drawn .sheet-venue) { transition: opacity 0.65s ease-out 0.4s, transform 0.9s var(--ease-out-quint) 0.4s; }
+  /* The phone drawing has a larger title. */
+  @media (max-width: 40rem) {
+    .tk-plan :global(.sheet) { --title: inset(0 62% 81.5% 0); --venue: polygon(38% 0, 100% 0, 100% 73.7%, 71.6% 73.7%, 69% 77%, 69% 100%, 0 100%, 0 18.5%, 38% 18.5%); }
+  }
+
+  /* D: the film's picture leans with the mouse inside its frame, and the play button can be pressed. */
+  .tk-screen :global([data-presentation] img) { transition: transform 0.7s var(--ease-out-quint); }
+  .tk-screen :global([data-video-play] .size-14) { transition: scale 0.3s, transform 0.35s var(--ease-out-quint); }
+  @media (prefers-reduced-motion: no-preference) {
+    .tk-screen.is-leaning :global([data-presentation] img) { transform: translate(calc(var(--dx, 0) * -5px), calc(var(--dy, 0) * -3px)) scale(1.02); }
+    .tk-screen :global([data-video-play]:active .size-14) { transform: scale(0.92); transition-duration: 0.1s; }
+  }
+
+  /* D: the whole row of a link is tinted: on quickly, off slowly. */
+  .tk-seen li { position: relative; }
+  .tk-seen li::before { content: ''; position: absolute; inset: 0 -0.875rem; background: var(--color-brand-deep); opacity: 0; pointer-events: none; transition: opacity 0.5s ease-out; }
+  .tk-seen a { position: relative; }
+  .tk-seen li:has(a:focus-visible)::before { opacity: 0.07; transition-duration: 0.14s; }
+  @media (hover: hover) {
+    .tk-seen li:hover::before { opacity: 0.07; transition-duration: 0.14s; }
+  }
+
+  @media (min-width: 40rem) and (max-width: 74.99rem) {
+    .tk-notes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+    .tk-notes > div:nth-child(3) { border-bottom: 1px solid var(--color-line-strong); }
+  }
+  @media (min-width: 64rem) {
+    .tk-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
+    .tk-pad { padding-block: 7rem 7.5rem; }
+    .tk-h { grid-column: 1 / 7; }
+    .tk-lead { grid-column: 7 / 13; margin-top: 0.45rem; }
+    .tk-set { margin-top: 3.75rem; }
+    .tk-plan > :global(figure), .tk-notes { grid-column: 1 / -1; }
+
+    .tk-stages-head { padding-block: 7rem 4rem; }
+    .tk-stages-head .t-h2 { grid-column: 1 / 5; }
+    .tk-stages-head .t-lead { grid-column: 5 / 13; margin-top: 0.35rem; }
+
+    /* The list is exactly the film's height; the caption hangs below both. */
+    .tk-film > figure { display: contents; }
+    .tk-screen { grid-column: 1 / 10; grid-row: 1; }
+    .tk-film figcaption { grid-column: 1 / 10; grid-row: 2; }
+    .tk-seen { grid-column: 10 / 13; grid-row: 1; display: grid; grid-template-rows: auto 1fr; margin: 0; }
+    .tk-seen .meta { line-height: 1; }
+    .tk-seen ul { display: grid; grid-template-rows: repeat(3, 1fr); }
+    .tk-seen a { height: 100%; }
+  }
+  /* "How We Work" stays on one line in its four columns. */
+  @media (min-width: 64rem) and (max-width: 74.99rem) {
+    .tk-stages-head .t-h2 { font-size: 2.45rem; }
+  }
+  @media (min-width: 75rem) {
+    /* The considerations are exactly the drawing's height; the caption hangs below both. */
+    .tk-plan > :global(figure) { display: contents; }
+    .tk-plan :global(picture) { grid-column: 1 / 10; grid-row: 1; }
+    .tk-plan :global(figcaption) { grid-column: 1 / 10; grid-row: 2; }
+    .tk-notes { grid-column: 10 / 13; grid-row: 1; display: grid; grid-template-rows: repeat(4, 1fr); margin: 0; }
+    .tk-notes > div { padding-block: 1.15rem 0; }
+    .tk-notes dt { font-size: 1.375rem; }
+    .tk-notes dd { font-size: 1rem; }
+  }
+</style>

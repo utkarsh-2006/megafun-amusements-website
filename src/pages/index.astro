@@ -2,23 +2,19 @@
 /**
  * Homepage — the company overview. Copy comes from src/config/homepage.ts (owner's refined
  * draft) and lives only here; Attractions and Turnkey & Engineering carry the detail and are
- * linked, not repeated. Data-driven sections (venues, work, updates) render only when their
+ * linked, not repeated. Engineering and Turnkey introduce that page (owner, 2 Jan 2027: "Direction A"):
+ * the film, the venue drawing and the stage descriptions are only there. Data-driven sections (venues, work, updates) render only when their
  * content gates pass; section numbers follow what renders.
  */
 import { ArrowRight } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Ribbon from '../components/Ribbon.astro';
 import HeroScene from '../components/HeroScene.astro';
-import Photo from '../components/Photo.astro';
-import showcaseWide from '../assets/showcase/motion-theatre-components.webp';
-import showcaseNarrow from '../assets/showcase/motion-theatre-components-narrow.webp';
 import PhotoRows, { type Cell } from '../components/PhotoRows.astro';
-import Artwork from '../components/Artwork.astro';
-import VenueDrawing from '../components/VenueDrawing.astro';
-import { artwork } from '../config/artwork.ts';
+import CategoryRows from '../components/home/CategoryRows.astro';
+import ProjectJourney from '../components/home/ProjectJourney.astro';
 import SectionHead from '../components/SectionHead.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import ProcessTrack from '../components/ProcessTrack.astro';
 import NewsCard from '../components/NewsCard.astro';
 import EnquiryClose from '../components/EnquiryClose.astro';
 import DraftFlag from '../components/DraftFlag.astro';
@@ -29,7 +25,8 @@ import { presentationView } from '../lib/presentation.ts';
 import { contactHref } from '../lib/enquiry.ts';
 import { company } from '../config/company.ts';
 import { homepage as h } from '../config/homepage.ts';
-import { shown, shownList, withheldOf, withheldList } from '../lib/claims.ts';
+import { pageCopy } from '../config/page-copy.ts';
+import { shown, withheldOf, openClaims } from '../lib/claims.ts';
 import ReviewNotes from '../components/ReviewNotes.astro';
 import { previewMode } from '../config/build.ts';
 
@@ -46,7 +43,7 @@ const venues = r.venues;
 const verify = 'Awaiting owner verification';
 
 // Portfolio groups (company copy) linked to whichever mapped categories are published.
-const groups = h.portfolio.groups.filter((g) => shown(g.text)).map((g) => {
+const groups = h.portfolio.groups.filter((g) => !('onHome' in g) && shown(g.text)).map((g) => {
   const cats = (g.categories as readonly string[]).map((id) => r.categoryById.get(id)).filter((c) => !!c);
   const thumbs = cats.flatMap((c) => c.attractions).slice(0, 3);
   const href = cats.length === 1 && cats[0].hasPage ? `/attractions/category/${cats[0].slug}/` : cats.length ? `/attractions/#${cats[0].slug}` : undefined;
@@ -74,13 +71,23 @@ const portfolioCells: Cell[] = portfolioPicks.flat().map(({ a, m }) => ({
 }));
 let n = 0;
 const portfolioRows = portfolioPicks.map((row) => row.map(() => n++));
-// Company-wide attraction showcase (owner, 21 Dec 2026): a YouTube compilation of several
-// attractions, click to play (falls back to the drawing until the record may be shown).
-const showcase = r.media.get('showcase-compilation');
+// The Turnkey page's sections that exist in this build, by the same conditions as that page.
+const film = r.media.get(pageCopy.turnkey.film.id);
+const hasEngineering = (film && !film.placeholder && film.external) || r.capabilities.some((c) => c.kind !== 'delivery_stage' && (!c.claims?.length || c.verified === true));
+const turnkey = '/turnkey-engineering/';
+const engineeringHref = hasEngineering ? `${turnkey}#engineering` : turnkey;
+const turnkeyLinks = [
+  { label: 'Turnkey & Engineering', href: turnkey },
+  { label: 'Spatial Planning', href: `${turnkey}#spatial-planning` },
+  ...(stages.length ? [{ label: 'How We Work', href: `${turnkey}#how-we-work` }] : []),
+  ...(hasEngineering ? [{ label: 'Engineering & Manufacturing', href: engineeringHref }] : []),
+];
+const disciplines = openClaims(h.engineering.disciplines.lead).length === 0 ? h.engineering.disciplines : undefined;
 // Reviewer mode: homepage copy withheld or rewritten until confirmed.
 const review = [
   ...h.portfolio.groups.flatMap((g) => withheldOf(`Portfolio · ${g.title}`, g.text)),
-  ...withheldList('Engineering', h.engineering.body),
+  ...withheldOf('Engineering', h.engineering.intro),
+  ...withheldOf('Engineering · disciplines', h.engineering.disciplines.lead),
 ];
 
 ---
@@ -168,24 +175,7 @@ const review = [
         </div>
       )
     }
-    <ol class="mt-20 border-t border-text lg:mt-28">
-      {
-        groups.map((g) => (
-          <li class="group relative border-b border-line" data-reveal>
-            <div class="grid-12 gap-y-2 py-6 lg:items-baseline lg:py-8">
-              <h3 class:list={['col-span-4 text-[clamp(1.3rem,1.1rem+0.8vw,1.75rem)] leading-tight font-semibold tracking-[-0.015em] sm:col-span-8 lg:col-span-4', g.href && 'transition-colors group-hover:text-brand-deep']}>
-                {g.href ? <a href={g.href} class="after:absolute after:inset-0 after:content-['']">{g.title}</a> : g.title}
-              </h3>
-              <p class="col-span-4 text-muted sm:col-span-6 lg:col-span-5 lg:col-start-5">{g.text}</p>
-              <p class="meta col-span-4 flex items-center gap-3 sm:col-span-2 sm:justify-end lg:col-span-3 lg:col-start-10">
-                {g.count > 0 ? `${g.count} ${g.count === 1 ? 'attraction' : 'attractions'}` : ''}
-                {g.href && <ArrowRight class="size-4 text-text transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />}
-              </p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+    <CategoryRows rows={groups} />
     <DraftFlag when={!h.approved} label={verify} class="mt-6" />
   </section>
 
@@ -209,49 +199,48 @@ const review = [
     )
   }
 
-  <!-- ── Engineering (the one ink section between hero and close) ─────────── -->
+  <!-- ── Engineering (the one ink section between hero and close): what the work draws on ─────────── -->
   <section class="px-3 sm:px-4" aria-labelledby="h-engineering">
     <div class="stage on-dark">
-      <div class="wrap section grid-12 gap-y-12 lg:items-center">
-        <div class="col-span-4 sm:col-span-8 lg:col-span-6" data-reveal>
-          {
-            showcase && !showcase.placeholder ? (
-              <figure>
-                <Photo media={showcase} tone="dark" cover={{ wide: showcaseWide, narrow: showcaseNarrow }} />
-                <figcaption class="meta mt-3">{showcase.caption}. {showcase.textAlternative}</figcaption>
-              </figure>
-            ) : (
-              <Artwork name={artwork.motionTheatre.name} label={artwork.motionTheatre.label} dark />
-            )
-          }
-        </div>
-        <div class="col-span-4 sm:col-span-8 lg:col-span-5 lg:col-start-8" data-reveal>
+      <div class="wrap section grid-12 gap-y-12">
+        <div class:list={['col-span-4 sm:col-span-8', disciplines ? 'lg:col-span-5' : 'lg:col-span-8']} data-reveal>
           <p class="meta">Engineering</p>
           <h2 id="h-engineering" class="t-h2 mt-4">{h.engineering.heading}</h2>
-          <div class="prose-mf mt-8 text-on-dark-muted">{shownList(h.engineering.body).map((p) => <p>{p}</p>)}</div>
+          <p class="mt-8 max-w-[44ch] text-[1.05rem] leading-relaxed text-on-dark-muted">{shown(h.engineering.intro)}</p>
           <DraftFlag when={!h.approved} label={verify} class="mt-4" />
-          <a href="/turnkey-engineering/" class="link mt-8 inline-flex items-center gap-2">Turnkey &amp; Engineering <ArrowRight class="size-4" aria-hidden="true" /></a>
+          <a href={engineeringHref} class="link mt-8 inline-flex items-center gap-2">Engineering &amp; Manufacturing <ArrowRight class="size-4" aria-hidden="true" /></a>
         </div>
+        {
+          disciplines && (
+            <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7" data-reveal>
+              <div class="disciplines">
+                <p class="meta" id="disciplines">{shown(disciplines.lead)}</p>
+                <ul aria-labelledby="disciplines">{disciplines.items.map((d) => <li>{d}</li>)}</ul>
+              </div>
+            </div>
+          )
+        }
       </div>
     </div>
   </section>
 
-  <!-- ── Turnkey: one venue, planned whole ─────────────────────────────────── -->
+  <!-- ── Turnkey: one room being finished, and the way to the page that explains it ─────────── -->
   <section aria-labelledby="h-turnkey">
     <div class="wrap section">
-      <div class="grid-12 gap-y-10 lg:items-center">
+      <div class="grid-12 gap-y-6" data-reveal>
         <div class="col-span-4 sm:col-span-8 lg:col-span-6">
-          <VenueDrawing sizes="(min-width: 90rem) 640px, (min-width: 64rem) 46vw, 94vw" />
-        </div>
-        <div class="col-span-4 sm:col-span-8 lg:col-span-5 lg:col-start-8" data-reveal>
           <p class="meta">Turnkey delivery</p>
           <h2 id="h-turnkey" class="t-h2 mt-4">{h.turnkey.heading}</h2>
-          <div class="prose-mf mt-8 text-[1.05rem]">{h.turnkey.body.map((p) => <p>{p}</p>)}</div>
+        </div>
+        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7 lg:pt-[2.3rem]">
+          <p class="t-lead text-muted">{h.turnkey.body[0]}</p>
           <DraftFlag when={!h.approved} label={verify} class="mt-4" />
-          <a href="/turnkey-engineering/" class="link mt-6 inline-flex items-center gap-2">How a project runs <ArrowRight class="size-4" aria-hidden="true" /></a>
         </div>
       </div>
-      {stages.length > 0 && <div class="mt-20 lg:mt-28"><ProcessTrack stages={stages} compact /></div>}
+      {stages.length > 0 && <ProjectJourney stages={stages} />}
+      <nav class="turnkey-links" aria-label="Turnkey &amp; Engineering page">
+        {turnkeyLinks.map((l) => <a href={l.href}>{l.label} <ArrowRight class="size-4" aria-hidden="true" /></a>)}
+      </nav>
     </div>
   </section>
 
@@ -302,9 +291,39 @@ const review = [
   <ReviewNotes items={review} />
 </Base>
 
+<script>
+  import '../scripts/home-motion.ts';
+</script>
+
 <style>
   /* About facts: a compact group under the heading, within its column (no cards, no long rules). */
   .about-facts { display: flex; flex-wrap: wrap; gap: 1.25rem 2.25rem; max-width: 28rem; }
   .about-facts > div { min-width: 0; padding-left: 0.875rem; border-left: 1px solid var(--color-line-strong); }
   .about-facts dd { margin-top: 0.35rem; font-family: var(--font-display); font-size: 1.125rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+
+  /* Engineering: one ruled panel. Its title takes the first cell, so an odd number of disciplines fills two columns. */
+  .disciplines { --rule: 1px solid rgb(255 255 255 / 0.2); border: var(--rule); border-radius: 0.75rem; }
+  .disciplines p { padding: 1rem 1.25rem; }
+  .disciplines li { display: flex; align-items: center; min-height: 3.5rem; padding: 0.75rem 1.25rem; border-top: var(--rule); font-family: var(--font-display); font-size: clamp(1.25rem, 1.05rem + 0.55vw, 1.6rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+  @media (min-width: 40rem) {
+    .disciplines { display: grid; }
+    .disciplines p { grid-area: 1 / 1; display: flex; align-items: center; width: 50%; height: 25%; padding: 0 1.25rem; }
+    .disciplines ul { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(5.25rem, 1fr); }
+    .disciplines li { padding: 1rem 1.25rem; }
+    .disciplines li:first-child { grid-column: 2; border-top: 0; }
+    .disciplines li:nth-child(odd) { border-left: var(--rule); }
+  }
+
+  /* The four ways into Turnkey & Engineering. */
+  .turnkey-links { display: grid; margin-top: 3.5rem; border-top: 1px solid var(--color-text); }
+  .turnkey-links a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 0; border-bottom: 1px solid var(--color-line); font-weight: 600; transition: color 0.3s; }
+  .turnkey-links a:first-child { color: var(--color-blue-700); }
+  .turnkey-links a :global(svg) { flex: none; transition: transform 0.5s var(--ease-out-quint); }
+  .turnkey-links a:hover { color: var(--color-brand-deep); }
+  .turnkey-links a:hover :global(svg) { transform: translateX(5px); }
+  @media (min-width: 64rem) {
+    .turnkey-links { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 1.5rem; margin-top: 2.75rem; }
+    .turnkey-links a { border-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .turnkey-links a:hover :global(svg) { transform: none; } }
 </style>

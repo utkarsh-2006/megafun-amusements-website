@@ -1,0 +1,113 @@
+---
+/**
+ * Turnkey & Engineering · How We Work (owner, 31 Dec 2026: "Page A: Open sheet"). The six stage
+ * records as three full-width phase bands, Plan · Develop · Deliver, whose ground deepens from pale
+ * to brand violet towards delivery. The phases are a reading aid, not a statement about who
+ * delivers a stage. Numbered, because the stages are a real sequence.
+ *
+ *   ≥1024px  phase name on columns 1–4, its two stages on 5–8 and 9–12.
+ *   640px +  phase name above its two stages, side by side.
+ *   <640px   one ordered list.
+ *
+ * Place it directly in a full-width section, outside `.wrap`: each band holds its own.
+ * Names and descriptions come from the capability records.
+ *
+ * Motion (owner, 1 Jan 2027; src/scripts/turnkey-motion.ts): the strip under a mouse lifts as one rigid
+ * surface, words included, and tilts about its horizontal axis: the edge nearer the pointer comes up
+ * (`--n`, -1 top to 1 bottom). The band's own box never moves, so nothing shifts. Reduced motion keeps the light and shade only.
+ */
+interface Props {
+  stages: { name: string; description: string }[];
+}
+const { stages } = Astro.props;
+// Any other number of stages has no agreed phases: one band without a phase name.
+const bands = stages.length === 6
+  ? ['Plan', 'Develop', 'Deliver'].map((phase, i) => ({ phase, first: i * 2, stages: stages.slice(i * 2, i * 2 + 2) }))
+  : [{ phase: undefined, first: 0, stages }];
+---
+
+<div class="phase-set" data-strips>
+{
+  bands.map((b, i) => (
+    <div class={`phase-band phase-tone-${i + 1}`}>
+      <div class="phase-surface">
+      <div class="wrap phase-in">
+        {b.phase && <h3 class="phase-title">{b.phase}</h3>}
+        <ol class="phase-stages" start={b.first + 1}>
+          {b.stages.map((s, k) => (
+            <li class="phase-stage">
+              <p class="phase-num" aria-hidden="true">{String(b.first + k + 1).padStart(2, '0')}</p>
+              <h4 class="phase-name">
+                <span class="sr-only">Stage {b.first + k + 1}: </span>
+                {s.name}
+              </h4>
+              <p class="phase-text">{s.description}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+      </div>
+    </div>
+  ))
+}
+</div>
+
+<style>
+  .phase-band { --ground: #eeecf5; --num: var(--color-blue-700); --body: var(--color-muted); }
+  .phase-tone-2 { --ground: #dcd2f0; --num: var(--color-brand-deep); --body: #463c63; }
+  .phase-tone-3 { --ground: var(--color-brand-deep); --num: #e2c9ff; --body: #d9cdee; color: #fff; }
+
+  .phase-in { padding-block: 2.25rem 2.5rem; }
+  .phase-title { font-size: 2.75rem; font-weight: 640; line-height: 1; letter-spacing: -0.025em; }
+  .phase-stage { margin-top: 1.6rem; }
+  .phase-num { font-family: var(--font-display); font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.02em; color: var(--num); }
+  .phase-name { margin-top: 0.35rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 620; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+  .phase-text { margin-top: 0.5rem; font-size: 1rem; line-height: 1.6; color: var(--body); text-wrap: pretty; }
+
+  @media (min-width: 40rem) {
+    .phase-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  }
+  @media (min-width: 64rem) {
+    .phase-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; padding-block: 3.25rem 3.5rem; }
+    .phase-title { grid-column: 1 / 5; font-size: 4.5rem; line-height: 0.86; }
+    .phase-stages { grid-column: 5 / 13; }
+    .phase-stage { margin: 0; max-width: 22rem; }
+  }
+
+  /* ---- The lift ---- */
+  /* Behind each surface its neighbours carry on underneath (--above, --below), so a raised edge never shows a
+     gap; the surface runs past both sides of the window, so its tilted corners stay out of sight. */
+  .phase-set { overflow-x: clip; }
+  .phase-band { --n: 0; --light: rgb(255 255 255 / 0.6); --dusk: rgb(22 15 43 / 0.07); --rim: rgb(255 255 255 / 0.9); --above: #fff; --below: #dcd2f0; position: relative; z-index: 0; background: linear-gradient(var(--above) 50%, var(--below) 50%); transition: z-index 0.6s linear, box-shadow 0s 0.6s; }
+  .phase-tone-2 { --light: rgb(255 255 255 / 0.5); --dusk: rgb(63 5 123 / 0.1); --rim: rgb(255 255 255 / 0.75); --above: #eeecf5; --below: var(--color-brand-deep); }
+  .phase-tone-3 { --light: rgb(190 130 255 / 0.3); --dusk: rgb(14 4 34 / 0.34); --rim: rgb(226 201 255 / 0.5); --above: #dcd2f0; --below: var(--color-paper); }
+  .phase-surface { position: relative; z-index: 1; margin-inline: -2rem; padding-inline: 2rem; background: var(--ground); transition: transform 0.6s var(--ease-out-quint); }
+  .phase-in { position: relative; z-index: 1; }
+
+  /* Shade thrown on the neighbours, above and below; drawn once, only its opacity changes. */
+  .phase-band::before, .phase-band::after { content: ''; position: absolute; inset-inline: 0; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease-out-quint); }
+  .phase-band::before { bottom: calc(100% - 10px); height: 44px; background: linear-gradient(to top, rgb(22 15 43 / 0.24), rgb(22 15 43 / 0.24) 10px, rgb(22 15 43 / 0.1) 20px, rgb(22 15 43 / 0.03) 32px, transparent); }
+  .phase-band::after { top: calc(100% - 16px); height: 72px; background: linear-gradient(rgb(22 15 43 / 0.42), rgb(22 15 43 / 0.36) 16px, rgb(22 15 43 / 0.16) 30px, rgb(22 15 43 / 0.05) 50px, transparent); }
+
+  /* Light on the surface: one layer for each way it can face, cross-faded by the pointer's height. */
+  .phase-surface::before, .phase-surface::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease-out-quint); }
+  .phase-surface::before { background: linear-gradient(var(--rim), var(--rim)) top / 100% 1px no-repeat, linear-gradient(var(--light), transparent 55%, var(--dusk)); }
+  .phase-surface::after { background: linear-gradient(var(--rim), var(--rim)) top / 100% 1px no-repeat, linear-gradient(var(--dusk), transparent 45%, var(--light)); }
+
+  /* The hard 2px edges cover the sliver left by each neighbour as it gives way. */
+  .phase-band.is-lifted { z-index: 3; box-shadow: 0 -2px 0 var(--above), 0 2px 0 var(--below); transition: none; }
+  .is-lifted.phase-band::before, .is-lifted.phase-band::after, .is-lifted > .phase-surface, .is-lifted > .phase-surface::before, .is-lifted > .phase-surface::after { transition-duration: 0.4s; }
+  .is-lifted.phase-band::before { opacity: calc(0.6 - var(--n) * 0.4); }
+  .is-lifted.phase-band::after { opacity: calc(0.75 + var(--n) * 0.25); }
+  .is-lifted > .phase-surface::before { opacity: calc(0.65 - var(--n) * 0.65); }
+  .is-lifted > .phase-surface::after { opacity: var(--n); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Chosen by eye against 4 and 8 degrees and the opposite direction. The camera stands back more than a
+       window width, so the tilt never visibly stretches the words. */
+    .is-lifted > .phase-surface { transform: perspective(120vw) translateY(calc(-7px + var(--n) * 4px)) rotateX(calc(var(--n) * 6deg)); }
+    /* The neighbours give way a little. */
+    .is-lifted + .phase-band > .phase-surface { transform: translateY(2px); }
+    .phase-band:has(+ .is-lifted) > .phase-surface { transform: translateY(-2px); }
+  }
+</style>

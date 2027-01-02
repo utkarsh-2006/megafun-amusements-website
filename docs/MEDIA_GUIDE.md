@@ -102,7 +102,7 @@ Renders of the approved 3D models for the homepage portfolio and the main attrac
 
 ## Venue planning drawing
 
-One picture for the homepage's Turnkey section and Turnkey & Engineering → Spatial Planning (owner, 30 Dec 2026: Study A).
+The picture of Turnkey & Engineering → Spatial Planning (owner, 30 Dec 2026: Study A). It was also on Home until 2 Jan 2027; Home now has its own line drawing, made in code (`RoomDrawing.astro`, `roomStages` in `src/config/artwork.ts`).
 
 - **Where:** `src/assets/venue-planning/venue-planning.jpg`, and `venue-planning-phone.jpg` (the same drawing with a larger title, up to 640px wide). Shown by `VenueDrawing.astro`; description and caption in `src/config/artwork.ts` (`venuePlanning`, class `concept`).
 - **What it shows:** a cutaway of a whole venue with its floor plan in the corner. Both come from one layout, `scripts/artwork/venue-study/layout.mjs`; the attractions are read-only copies of the approved 3D models. Illustrative: no dimensions, scale, structure or safety information, and no legend, numbers or labels.

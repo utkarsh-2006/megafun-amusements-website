@@ -48,6 +48,10 @@ Revised 19 December 2026 (implementation of `docs/FINAL_DESIGN_DIRECTION.md`).
 - **Rules:** a 1 px `text`-coloured rule opens a group (catalogue groups, definition lists, fact rows); `line`-coloured hairlines separate rows inside it.
 - **Stage**: an inset dark panel with a 28 px radius. Used for the hero, the one Engineering section on Home and Turnkey, the enquiry close and the 404.
 
+### Attraction pages (owner, 2 Jan 2027)
+
+Product and grouped pages have their own type scale, one job per size (`src/styles/attraction.css`): name (48–116 px) · section heading (32–56) · experience (22–30) · lead (22–26) · text (16) · label (15). Text and figure stand on the figure's own colour (`src/config/attraction-grounds.ts`). Do not use these classes on other pages.
+
 ## Photography (revised 19 December 2026)
 
 - **No photograph is cropped.** Photographs display at their natural proportions (`Photo.astro`). A fixed region with `object-fit: contain` is used only by the legacy `MediaFrame`.
@@ -87,6 +91,8 @@ Buttons: `.btn` plus `.btn-primary` (deep purple), `.btn-light`, `.btn-outline` 
 | `data-parallax="0.1"` | Subtle drift |
 | `data-hero-stage` / `data-hero-scene` | The hero artwork turns slightly towards a mouse as one rigid plane and returns to rest (desktop pointers only) |
 | `data-reveal` | Batched fade and rise once, when scrolled into view |
+
+Two pages have their own small script, without GSAP: `home-motion.ts` (`data-rows`, `data-journey`) and `turnkey-motion.ts`. Their raised surfaces share one physical language: a surface lifts a few pixels with its words on it, tilts towards the pointer and throws a shadow; its box never moves.
 
 - Reduced motion: GSAP is never downloaded and content renders statically.
 - No JS: nothing is hidden. The `motion-ok` class that hides reveal targets is added only when motion will run, and it is removed after 2.5 s if `motion.ts` fails to load.

@@ -1,0 +1,113 @@
+/*
+ * Attraction pages, "On its ground" (owner, 2 Jan 2027): product pages and grouped pages.
+ * Title, text and figure stand on the figure's own background colour (--ground, src/config/attraction-grounds.ts).
+ * One type scale with one job per size: name · lead · experience · text · label. See docs/ARCHITECTURE.md → Product pages.
+ */
+.at-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
+.at-label { font-size: 0.9375rem; font-weight: 560; line-height: 1.4; color: var(--color-muted); }
+.at-label a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.at-name { margin: 0.6rem 0 0 -0.03em; font-size: clamp(3rem, 1rem + 6.6vw, 7.25rem); font-weight: 670; letter-spacing: -0.042em; line-height: 0.9; }
+.at-lead { font-family: var(--font-display); font-optical-sizing: auto; font-size: clamp(1.35rem, 1.1rem + 0.6vw, 1.625rem); font-weight: 440; letter-spacing: -0.018em; line-height: 1.26; }
+.at-mail { margin-top: 1.1rem; font-size: 1.0625rem; }
+
+/* ── Product page: the opening. The ground runs to both edges of the window. ─────────────── */
+.at-open { background: var(--ground); padding-block: 2.5rem 1.5rem; }
+.at-open .at-title { grid-column: 1 / span 8; margin-top: 4rem; }
+.at-open .at-summary { grid-column: 9 / -1; align-self: end; }
+.at-open.on-dark { color: #fff; }
+.at-open.on-dark .at-label { color: #c3cad8; }
+.at-open.on-dark .at-label a:hover { color: #fff; }
+
+/* The figure has no frame: its picture stands on the ground, its controls on the page below. */
+.at-figure .sheet.sheet { border-color: transparent; background: transparent; }
+.at-figure .stage3d { box-shadow: 0 0 0 100vmax var(--ground); clip-path: inset(-1px -100vmax 0); }
+.at-figure .sheet.sheet > .strip, .at-figure .sheet.sheet .panel, .at-figure .sheet.sheet .body > :not(.stage3d) { padding-inline: 0; }
+/* A pale studio backdrop melts into the ground at its sides and top; never over the inside view, and not while the picture has keyboard focus. */
+.at-blend .stage3d::before {
+  content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, var(--ground), transparent 9%, transparent 91%, var(--ground)), linear-gradient(var(--ground), transparent 12%);
+}
+.at-blend .stage3d > :is(.start, .tools, .notes, .leader, .dot) { z-index: 4; }
+.at-blend .inside .stage3d::before, .at-blend .stage3d:has(canvas:focus-visible)::before { display: none; }
+
+/* ── Product page: the experience, with the facts and the room note beside it ─────────────── */
+.at-explain { padding-block: 3.5rem 7rem; }
+.at-explain h2 { font-family: var(--font-sans); font-size: 1.0625rem; font-weight: 620; letter-spacing: 0; line-height: 1.35; }
+.at-experience { grid-column: 1 / span 7; }
+.at-experience p { margin-top: 0.9rem; max-width: 36ch; font-family: var(--font-display); font-optical-sizing: auto; font-size: clamp(1.35rem, 1.05rem + 0.95vw, 1.875rem); font-weight: 440; letter-spacing: -0.02em; line-height: 1.3; }
+.at-aside { grid-column: 9 / -1; }
+.at-facts > div { padding-bottom: 1rem; }
+.at-facts dt { font-size: 0.9375rem; color: var(--color-muted); }
+.at-facts dd { font-weight: 600; line-height: 1.5; }
+.at-note { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--color-line-strong); }
+.at-note p { margin-top: 0.5rem; font-size: 1rem; line-height: 1.6; color: var(--color-muted); }
+
+/* ── Further drawings, related pages, photographs ─────────────────────────────────────────── */
+.at-h2 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem); font-weight: 650; letter-spacing: -0.03em; line-height: 1; }
+.at-drawing { padding-bottom: 7rem; }
+.at-drawing.on-dark { padding-top: 7rem; }
+.at-drawing .at-h2 { margin-bottom: 2.25rem; }
+.at-more { padding-block: 3.5rem; border-top: 1px solid var(--color-line-strong); }
+.at-more h2 { grid-column: 1 / span 4; max-width: 14ch; font-size: 1.5rem; font-weight: 620; letter-spacing: -0.02em; line-height: 1.15; }
+.at-more ul { grid-column: 5 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.5rem; }
+.at-more li { position: relative; }
+.at-more h3 { font-family: var(--font-sans); font-size: 1.1875rem; font-weight: 620; letter-spacing: 0; line-height: 1.5; }
+.at-more h3 a::after { content: ''; position: absolute; inset: 0; }
+.at-more li:hover h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.at-more p { margin-top: 0.35rem; max-width: 34ch; line-height: 1.5; color: var(--color-muted); }
+.at-media { padding-block: 6rem 7rem; background: #fff; }
+.at-media-head { display: flex; flex-wrap: wrap; align-items: last baseline; gap: 1rem 3rem; }
+.at-media-head p { flex: 1 1 20rem; max-width: 48ch; color: var(--color-muted); }
+.at-media-body { display: grid; gap: 3.5rem; margin-top: 2.5rem; }
+
+/* ── Grouped page: the opening, then one band per illusion, its text beside its figure ────── */
+.at-group { padding-block: 2.5rem 5rem; }
+.at-group .at-label { margin-top: 4rem; font-size: 1.0625rem; }
+.at-group .at-name { max-width: 16ch; }
+.at-group .at-grid { margin-top: 2.5rem; align-items: start; }
+.at-group .at-side { grid-column: 1 / span 6; }
+.at-group .at-lead { max-width: 30ch; }
+.at-group .at-toc { grid-column: 9 / -1; }
+.at-toc li { border-bottom: 1px solid var(--color-line-strong); }
+.at-toc a { display: block; padding-block: 0.6rem; font-weight: 600; }
+.at-toc a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.at-band { background: var(--ground); scroll-margin-top: 4rem; }
+.at-band-in { display: grid; align-items: stretch; }
+.at-band-text { display: flex; flex-direction: column; padding: 3.5rem 2.5rem 3.5rem 0; }
+.at-band h2 { font-size: clamp(2.25rem, 1.1rem + 2.7vw, 3.75rem); font-weight: 670; letter-spacing: -0.04em; line-height: 0.92; }
+.at-band .at-lead { margin-top: 1.25rem; }
+.at-band h3 { margin-top: auto; padding-top: 2rem; font-family: var(--font-sans); letter-spacing: 0; color: #4d4763; }
+.at-band .at-text { margin-top: 0.4rem; line-height: 1.6; }
+.at-band .at-text p + p { margin-top: 0.75rem; }
+.at-band .sheet.sheet { border: 0; background: transparent; }
+.at-band .sheet.sheet .strip { border: 0; }
+.at-band-figure { align-self: center; min-width: 0; }
+
+@media (min-width: 64rem) {
+  /* The text starts on the page's own left edge (.wrap: 85rem, 3rem padding); the figure runs to the window's right edge. */
+  .at-band-in { grid-template-columns: calc(max(0px, (100% - 85rem) / 2) + 3rem) clamp(18rem, 27.7vw, 25rem) minmax(0, 1fr); }
+  .at-band-text { grid-column: 2; }
+  .at-band-figure { grid-column: 3; }
+}
+@media (max-width: 63.99rem) {
+  .at-grid { display: block; }
+  .at-open, .at-group { padding-top: 1.5rem; }
+  .at-open .at-title, .at-group .at-label { margin-top: 2.25rem; }
+  .at-open .at-summary { margin-top: 1rem; }
+  .at-explain { padding-block: 2.5rem 4rem; }
+  .at-aside { margin-top: 2.5rem; }
+  .at-facts > div { display: grid; grid-template-columns: 6rem 1fr; column-gap: 1rem; }
+  .at-facts dd { grid-column: 2; }
+  .at-drawing { padding-bottom: 4rem; }
+  .at-drawing.on-dark { padding-top: 4rem; }
+  .at-more h2 { max-width: none; }
+  .at-more ul { grid-template-columns: 1fr; margin-top: 1.5rem; }
+  .at-media { padding-block: 4rem; }
+  .at-group { padding-bottom: 3rem; }
+  .at-group .at-grid { margin-top: 1.25rem; }
+  .at-group .at-toc { margin-top: 2rem; }
+  .at-band-in { display: block; }
+  .at-band-text { padding: 2.75rem 1.25rem 1.75rem; }
+  .at-band h3 { margin-top: 0; padding-top: 1.25rem; }
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) { .at-band-text { padding-inline: 2rem; } }

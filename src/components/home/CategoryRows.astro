@@ -1,0 +1,78 @@
+---
+/**
+ * Home · the attraction families as ruled rows (owner, 2 Jan 2027: "Raised strip"). The row under a mouse,
+ * or reached by keyboard, lifts as one sheet with its words on it and tilts a little towards the pointer,
+ * in the same physical language as the Turnkey page's phase bands. Every row without a page stays still.
+ *
+ * The `li` is the row's fixed box: it holds the hairline, the scroll reveal and the focus ring, and never
+ * moves, so nothing shifts. Only `.face` inside it is transformed. Never transform the h3: it would become
+ * the containing block of the link's full-row hit area. Behaviour: src/scripts/home-motion.ts.
+ * Without script, or on touch, these are plain linked rows.
+ */
+import { ArrowRight } from '@lucide/astro';
+
+interface Props {
+  rows: { title: string; text: string; href?: string; count: number }[];
+}
+const { rows } = Astro.props;
+---
+
+<ol class="mt-20 border-t border-text lg:mt-28" data-rows>
+  {
+    rows.map((g) => (
+      <li class="relative border-b border-line" data-row={g.href ? 'link' : undefined} data-reveal>
+        <div class="face">
+          <div class="grid-12 gap-y-2 py-6 lg:items-baseline lg:py-8">
+            <h3 class="col-span-4 text-[clamp(1.3rem,1.1rem+0.8vw,1.75rem)] leading-tight font-semibold tracking-[-0.015em] sm:col-span-8 lg:col-span-4">
+              {g.href ? <a href={g.href} class="after:absolute after:inset-0 after:content-['']">{g.title}</a> : g.title}
+            </h3>
+            <p class="col-span-4 text-muted sm:col-span-6 lg:col-span-5 lg:col-start-5">{g.text}</p>
+            <p class="meta col-span-4 flex items-center gap-3 sm:col-span-2 sm:justify-end lg:col-span-3 lg:col-start-10">
+              {g.count > 0 ? `${g.count} ${g.count === 1 ? 'attraction' : 'attractions'}` : ''}
+              {g.href && <ArrowRight class="arrow-mark size-4 text-text" aria-hidden="true" />}
+            </p>
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .face { position: relative; isolation: isolate; }
+  h3 { font-variation-settings: 'wght' 600; transition: color 0.35s, font-variation-settings 0.5s var(--ease-out-quint); }
+  .face :global(.arrow-mark) { overflow: visible; transition: transform 0.6s var(--ease-out-quint); }
+  li[data-row='link']:hover h3, .is-lifted h3 { color: var(--color-brand-deep); }
+  h3 a:focus-visible { outline: none; }
+  li:has(a:focus-visible) { outline: 3px solid var(--color-blue-700); outline-offset: 6px; border-radius: 2px; }
+  /* On touch the row answers the press. */
+  li[data-row='link']:active { background: color-mix(in oklab, var(--color-brand-deep) 6%, transparent); }
+
+  @media (min-width: 64rem) {
+    /* The heavier weight of a raised title must not wrap it. */
+    h3 { white-space: nowrap; }
+  }
+
+  @media (min-width: 40rem) {
+    li { z-index: 0; }
+    .is-lifted { z-index: 3; }
+    .face { margin-inline: -1.75rem; padding-inline: 1.75rem; border-radius: 3px; transition: transform 0.6s var(--ease-out-quint); }
+    /* The sheet: light falls from the side the pointer is on. Drawn once; only its opacity changes. */
+    .face::before {
+      content: ''; position: absolute; z-index: -1; inset: -1px 0; border-radius: 3px; pointer-events: none; opacity: 0;
+      background: linear-gradient(#fff, #fff) top / 100% 1px no-repeat, linear-gradient(calc(180deg + var(--x, 0) * 14deg), #fff, #f1edfa);
+      box-shadow: 0 1px 1px rgb(22 15 43 / 0.08), 0 10px 18px -6px rgb(22 15 43 / 0.14), 0 26px 44px -18px rgb(63 5 123 / 0.3);
+      transition: opacity 0.45s var(--ease-out-quint);
+    }
+    .is-lifted .face::before { opacity: 1; transition-duration: 0.25s; }
+    .is-lifted h3 { font-variation-settings: 'wght' 690; }
+  }
+
+  @media (min-width: 40rem) and (prefers-reduced-motion: no-preference) {
+    .is-lifted .face { transform: perspective(1600px) translateY(-5px) rotateX(calc(var(--y, 0) * -3.4deg)) rotateY(calc(var(--x, 0) * 0.9deg)); transition-duration: 0.35s; }
+    .is-lifted .face :global(.arrow-mark) { transform: translateX(8px) scale(1.25); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    h3, .face::before { transition-duration: 0.01s !important; }
+  }
+</style>

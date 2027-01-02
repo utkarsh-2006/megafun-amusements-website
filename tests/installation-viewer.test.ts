@@ -55,13 +55,13 @@ test('every component has a real explanation and a point on the model to join it
 });
 
 test('all product pages share one composition', () => {
-  // Owner, 25 Dec 2026: the same opening, order and facts on every product page; nothing here depends on the product.
+  // Owner, 25 Dec 2026, composition of 2 Jan 2027: the same opening, order and facts on every product page; only the ground's colour differs.
   const page = readFileSync('src/pages/attractions/[slug].astro', 'utf8');
   const at = (s: string) => {
     assert.equal(page.split(s).length, 2, `${s} must appear once`);
     return page.indexOf(s);
   };
-  const order = [at('id="h-product"'), at('<p class="t-statement">{a.summary}'), at('label="Email about this attraction"'), at('<JungleViewer fig'), at('<InstallationViewer fig'), at('What guests experience</h2>'), at('<dl class="facts facts-split'), at('id="h-media"')];
+  const order = [at('id="h-product"'), at('<p class="at-lead">{a.summary}'), at('label="Email about this attraction"'), at('<JungleViewer fig'), at('<InstallationViewer fig'), at('What guests experience</h2>'), at('<dl class="at-facts">'), at('id="h-room"'), at('id="h-media"')];
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
   assert.doesNotMatch(page, /InstallationDetails|Prefer email|Request specifications|h-specs|btn btn-/);
 });

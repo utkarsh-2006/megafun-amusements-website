@@ -1,12 +1,13 @@
 ---
 /**
- * Grouped attraction page (owner, 27 Dec 2026): several illusions presented together, in the
- * product pages' language but with one section per attraction instead of one product per page.
+ * Grouped attraction page (owner, 27 Dec 2026; "On its ground", 2 Jan 2027): several illusions presented
+ * together, in the product pages' type and spacing but with one band per attraction instead of one page per product.
  *
- *   1 Opening      category and name (cols 1–6) · statement and email link (cols 7–12), then the
- *                  attractions on this page, each name leading to its section.
- *   2 Attractions  one section each, in the group's order: name · summary, what guests experience and its
- *                  own email link · its 3D figure (IllusionViewer). No photographs or drawings here.
+ *   1 Opening      category and name · summary and email link, with the attractions on this page beside them,
+ *                  each name leading to its band.
+ *   2 Attractions  one band each, in the group's order, on its figure's own ground (src/config/attraction-grounds.ts):
+ *                  name, summary, what guests experience and its own email link at the left · its 3D figure
+ *                  (IllusionViewer) at the right. Always text left, never alternating. No photographs or drawings here.
  *   3 More         the other illusion pages.
  *   4 Photos       one gallery for the whole page (owner, 29 Dec 2026): the real photographs of all its
  *                  attractions, in their order, whole and captioned.
@@ -14,7 +15,7 @@
  *
  * No drawings and no Specifications.
  */
-import { ArrowDown, ArrowRight, Mail } from '@lucide/astro';
+import { Mail } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import DraftFlag from './DraftFlag.astro';
@@ -22,6 +23,7 @@ import EmailLink from './EmailLink.astro';
 import EnquiryClose from './EnquiryClose.astro';
 import IllusionViewer from './IllusionViewer.astro';
 import Lightbox from './Lightbox.astro';
+import MoreAttractions from './MoreAttractions.astro';
 import Photo from './Photo.astro';
 import ReviewNotes from './ReviewNotes.astro';
 import { site, imageFor } from '../lib/content.ts';
@@ -30,6 +32,8 @@ import { attractionHref } from '../lib/resolve.ts';
 import { composeDraft } from '../lib/enquiry.ts';
 import { figures } from '../config/illusion-figures.ts';
 import { photoCopies } from '../config/attraction-groups.ts';
+import { groundOf } from '../config/attraction-grounds.ts';
+import '../styles/attraction.css';
 
 interface Props {
   slug: string;
@@ -63,98 +67,64 @@ const cover = photos[0]?.media;
 
 <Base title={group.name} description={group.seoDescription} pageType="attraction-group" ogImage={cover ? imageFor(cover)?.src : undefined}>
   <!-- 1 Opening -->
-  <section class="border-b border-line" aria-labelledby="h-group">
-    <div class="wrap pt-8 pb-14 lg:pt-10 lg:pb-20">
+  <section class="at-group" aria-labelledby="h-group">
+    <div class="wrap">
       <div class="gp-crumbs"><Breadcrumbs items={[{ label: 'Attractions', href: '/attractions/' }, { label: category.name, href: categoryHref }, { label: group.name }]} /></div>
-      <div class="grid-12 mt-12 gap-y-6 lg:mt-20 lg:items-baseline-last">
-        <div class="col-span-4 sm:col-span-8 lg:col-span-6">
-          <p class="meta" data-hero-line><a href={categoryHref} class="hover:text-text">{category.name}</a></p>
-          <h1 id="h-group" class="t-display mt-4 max-w-[14ch]" data-hero-line>{group.name}</h1>
-        </div>
-        <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7" data-hero-line>
-          <p class="t-statement">{group.summary}</p>
-          <p class="mt-6">
+      <p class="at-label" data-hero-line><a href={categoryHref}>{category.name}</a></p>
+      <h1 id="h-group" class="at-name" data-hero-line>{group.name}</h1>
+      <div class="at-grid">
+        <div class="at-side" data-hero-line>
+          <p class="at-lead">{group.summary}</p>
+          <p class="at-mail">
             <EmailLink class="link" source="attraction" subject={groupDraft.subject} body={groupDraft.body} label="Email about these attractions">
               <Mail slot="icon" class="mr-[0.5em] inline-block size-[1.1em] align-[-0.18em]" aria-hidden="true" />
             </EmailLink>
           </p>
         </div>
+        <nav class="at-toc" aria-label="Attractions on this page" data-hero-line>
+          <ul>{sections.map(({ a }) => <li><a href={`#${a.slug}`}>{a.name}</a></li>)}</ul>
+        </nav>
       </div>
-      <nav class="mt-14 lg:mt-20" aria-label="Attractions on this page" data-hero-line>
-        <ul class:list={['grid gap-x-6 border-t border-text sm:border-t-0', sections.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4']}>
-          {sections.map(({ a }) => (
-            <li class="border-b border-line sm:border-t sm:border-b-0 sm:border-t-text">
-              <a href={`#${a.slug}`} class="group flex items-center justify-between gap-4 py-4 text-[1.0625rem] font-semibold">
-                <span class="decoration-1 underline-offset-4 group-hover:underline">{a.name}</span>
-                <ArrowDown class="size-4 shrink-0 text-muted transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
   </section>
 
-  <!-- 2 The attractions -->
+  <!-- 2 The attractions, one band each -->
   {
-    sections.map(({ a, draft, fig3d }, i) => (
-      <section id={a.slug} class:list={['scroll-mt-20 border-line', i > 0 && 'border-t', i % 2 === 0 && 'bg-white']} aria-labelledby={`h-${a.slug}`}>
-        <div class="wrap section">
-          <div class="grid-12 gap-y-6" data-reveal>
-            <h2 id={`h-${a.slug}`} class="t-h2 col-span-4 sm:col-span-8 lg:col-span-5">{a.name}</h2>
-            <div class="col-span-4 sm:col-span-8 lg:col-span-6 lg:col-start-7">
-              <p class="t-statement">{a.summary}</p>
-              {a.experience.length > 0 && (
-                <div class="mt-8 border-t border-line pt-[0.85rem]">
-                  <h3 class="meta">What guests experience</h3>
-                  <div class="mt-3 max-w-[52ch] space-y-4 leading-[1.7]">{a.experience.map((p) => <p>{p}</p>)}</div>
-                </div>
-              )}
-              <DraftFlag when={a.draft} label="Draft — awaiting approval" class="mt-4" />
-              <p class="mt-6">
-                <EmailLink class="link" source="attraction" subject={draft.subject} body={draft.body} label={`Email about ${a.name}`}>
-                  <Mail slot="icon" class="mr-[0.5em] inline-block size-[1.1em] align-[-0.18em]" aria-hidden="true" />
-                </EmailLink>
-              </p>
-            </div>
+    sections.map(({ a, draft, fig3d }) => (
+      <section id={a.slug} class="at-band" style={`--ground: ${groundOf(a.slug).colour}`} aria-labelledby={`h-${a.slug}`}>
+        <div class="at-band-in">
+          <div class="at-band-text">
+            <h2 id={`h-${a.slug}`}>{a.name}</h2>
+            <p class="at-lead">{a.summary}</p>
+            {a.experience.length > 0 && (
+              <>
+                <h3 class="at-label">What guests experience</h3>
+                <div class="at-text">{a.experience.map((p) => <p>{p}</p>)}</div>
+              </>
+            )}
+            <DraftFlag when={a.draft} label="Draft — awaiting approval" class="mt-4" />
+            <p class="at-mail">
+              <EmailLink class="link" source="attraction" subject={draft.subject} body={draft.body} label={`Email about ${a.name}`}>
+                <Mail slot="icon" class="mr-[0.5em] inline-block size-[1.1em] align-[-0.18em]" aria-hidden="true" />
+              </EmailLink>
+            </p>
           </div>
-          {fig3d && <div class="mt-12 lg:mt-16"><IllusionViewer slug={a.slug} fig={fig3d} /></div>}
+          {fig3d && <div class="at-band-figure"><IllusionViewer slug={a.slug} fig={fig3d} /></div>}
         </div>
       </section>
     ))
   }
 
   <!-- 3 The other illusion pages -->
-  {
-    more.length > 0 && (
-      <section class="border-t border-line" aria-labelledby="h-more">
-        <div class="wrap section-tight grid-12 gap-y-6">
-          <h2 id="h-more" class="t-h3 col-span-4 sm:col-span-8 lg:col-span-3" data-reveal>More {category.name}</h2>
-          <ul class="col-span-4 border-t border-text sm:col-span-8 lg:col-span-9 lg:col-start-4" data-reveal>
-            {more.map((m) => (
-              <li class="group relative flex items-start gap-6 border-b border-line py-5">
-                <div class="min-w-0 flex-1 sm:grid sm:grid-cols-2 sm:gap-6">
-                  <h3 class="text-[1.125rem] leading-snug font-semibold tracking-[-0.01em] lg:text-[1.25rem]">
-                    <a href={m.href} class="decoration-1 underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline">{m.name}</a>
-                  </h3>
-                  <p class="mt-1 text-[0.95rem] text-muted sm:mt-0.5">{m.text}</p>
-                </div>
-                <ArrowRight class="mt-1 size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 group-hover:text-text" aria-hidden="true" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )
-  }
+  {more.length > 0 && <MoreAttractions id="h-more" title={`More ${category.name}`} items={more} />}
 
   <!-- 4 Photos: one gallery for the whole page -->
   {
     photos.length > 0 && (
-      <section class="border-t border-line bg-white" aria-labelledby="h-photos" data-photos>
-        <div class="wrap section">
-          <h2 id="h-photos" class="t-h2" data-reveal>Photos</h2>
-          <div class="after-head gp-row" data-reveal>
+      <section class="at-media" aria-labelledby="h-photos" data-photos>
+        <div class="wrap">
+          <h2 id="h-photos" class="at-h2" data-reveal>Photos</h2>
+          <div class="gp-row mt-10" data-reveal>
             {photos.map(({ media, caption, ratio }) => (
               <figure style={`--r:${ratio.toFixed(4)}`}>
                 <div class="relative" data-lightbox-item data-gallery={group.slug} data-caption={caption}>
@@ -173,7 +143,7 @@ const cover = photos[0]?.media;
 
   <!-- 5 Enquiry -->
   <div class="pt-3">
-    <EnquiryClose source="category" item={category.slug} title="Planning an illusion attraction?" lead="Tell us which illusions interest you, and about the venue and the space. We will prepare a draft email you can review and send." />
+    <EnquiryClose source="category" item={category.slug} title="Planning an illusion attraction?" lead="Tell us which illusions interest you, and about the venue and the space. We will prepare a draft email you can review and send." compact />
   </div>
   <Lightbox />
 </Base>

@@ -73,7 +73,7 @@ export const artwork = {
     generic: true,
   },
   /**
-   * Home · Turnkey and Turnkey & Engineering · Spatial Planning (owner approval of Study A, 30 Dec 2026): a rendered
+   * Turnkey & Engineering · Spatial Planning only (it left Home on 2 Jan 2027; owner approval of Study A, 30 Dec 2026): a rendered
    * cutaway with a floor-plan inset, both from one layout (scripts/artwork/venue-study/layout.mjs) and the approved
    * attraction models. A picture, not an SVG: src/assets/venue-planning/, shown by VenueDrawing.astro.
    */
@@ -86,6 +86,18 @@ export const artwork = {
     notToScale: true,
     sources: ['approved 3D models of the attractions', 'layout: scripts/artwork/venue-study/layout.mjs'],
     limits: 'An illustrative arrangement. No dimensions, services, structure or safety information.',
+  },
+  /**
+   * Home · Turnkey (owner, 2 Jan 2027): one room in six states, drawn in code by components/home/RoomDrawing.astro.
+   */
+  roomStages: {
+    name: 'room-stages',
+    basis: 'concept',
+    title: 'One room, from outline to opening',
+    label: 'Line drawing of one room taking shape: an outline, a chosen attraction, working lines, separate parts, the assembled room, and the room lit and running.',
+    note: 'Illustrative drawing. Not to scale.',
+    notToScale: true,
+    limits: 'A generic room. No dimensions, seat type, mechanism, services or safety information.',
   },
   /** Replaced on the site by venuePlanning (30 Dec 2026); kept but unused. Owner request, 21 Dec 2026: replaces venuePlan there; venuePlan stays for the design lab. */
   venueConcept: {

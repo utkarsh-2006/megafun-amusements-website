@@ -1,0 +1,105 @@
+---
+/**
+ * Home · Turnkey (owner, 2 Jan 2027: "Direction A, Home introduces"). One room being finished beside the three
+ * phases, Plan · Develop · Deliver, with the names of their six stages and nothing else: what happens in a stage
+ * is explained only on Turnkey & Engineering. The phases are a reading aid, as on that page.
+ *
+ * One timeline moves the drawing and the phases together (src/scripts/home-motion.ts). It plays once, by itself,
+ * when the drawing comes into view; the mouse has no part in it. Pressing a stage takes the drawing to it. The
+ * small round button pauses, resumes and replays it; it is absent without script and under reduced motion. The
+ * markup is the finished state, so without script, or under reduced motion, the drawing is complete. The script
+ * turns the stage names into buttons, so there is no dead control without it.
+ *
+ * Any other number of stages has no agreed phases or drawing states: the finished room and a plain list.
+ */
+import { Pause, Play } from '@lucide/astro';
+import RoomDrawing from './RoomDrawing.astro';
+import { artwork } from '../../config/artwork.ts';
+
+interface Props {
+  stages: { name: string }[];
+}
+const { stages } = Astro.props;
+const phases = stages.length === 6 ? ['Plan', 'Develop', 'Deliver'].map((name, i) => ({ name, first: i * 2 + 1, stages: stages.slice(i * 2, i * 2 + 2) })) : undefined;
+---
+
+<div class="journey" data-journey={phases ? '' : undefined}>
+  <figure class="journey-fig">
+    <div class="journey-plane"><RoomDrawing /></div>
+    <figcaption class="meta">{artwork.roomStages.note}</figcaption>
+    {phases && (
+      <button type="button" class="replay" aria-label="Play animation" data-replay hidden>
+        <span><Play class="play" aria-hidden="true" /><Pause class="pause" aria-hidden="true" /></span>
+      </button>
+    )}
+  </figure>
+  {
+    phases ? (
+      <ol class="phases">
+        {phases.map((p) => (
+          <li class="phase">
+            <h3>{p.name}</h3>
+            <ol start={p.first}>
+              {p.stages.map((s, k) => (
+                <li data-step={p.first + k} class={p.first + k === stages.length ? 'is-now' : 'is-past'}>
+                  <span class="step">{s.name}</span>
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <ol class="plain">{stages.map((s) => <li>{s.name}</li>)}</ol>
+    )
+  }
+</div>
+
+<style>
+  .journey { display: grid; gap: 2rem; margin-top: 3rem; }
+  .journey-fig { position: relative; min-width: 0; }
+  .journey-fig figcaption { margin-top: 0.75rem; }
+
+  /* On the caption's line, at the drawing's right edge. Out of the flow, so it takes no room. */
+  .replay { position: absolute; right: -4px; bottom: calc(0.65rem - 22px); display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; color: var(--color-brand-deep); }
+  .replay span { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--color-line-strong); border-radius: 50%; background: #fff; transition: border-color 0.3s, background-color 0.3s, color 0.3s; }
+  .replay :global(svg) { grid-area: 1 / 1; width: 14px; height: 14px; fill: currentColor; stroke-width: 1.5; transition: opacity 0.25s; }
+  .replay :global(.play) { translate: 1px 0; }
+  .replay :global(.pause), .replay.is-playing :global(.play) { opacity: 0; }
+  .replay.is-playing :global(.pause) { opacity: 1; }
+  .replay:active span { background: var(--color-brand-deep); color: #fff; }
+  .replay:focus-visible { outline: none; }
+  .replay:focus-visible span { outline: 3px solid var(--color-blue-700); outline-offset: 2px; }
+  @media (hover: hover) { .replay:hover span { border-color: var(--color-brand-deep); background: var(--color-brand-deep); color: #fff; } }
+
+  .phases, .plain { align-self: center; }
+  .phase, .plain li { position: relative; border-top: 1px solid var(--color-line-strong); padding-block: 1.35rem 1.5rem; }
+  .phase:last-child, .plain li:last-child { border-bottom: 1px solid var(--color-line-strong); }
+  /* A phase's rule fills with the timeline (`--p`, 0 to 1). */
+  .phase::before { content: ''; position: absolute; inset: -1px 0 auto; height: 3px; background: var(--color-brand-deep); transform: scaleX(var(--p, 1)); transform-origin: left; }
+  .phase h3 { font-size: clamp(2.3rem, 1.5rem + 2.9vw, 4rem); font-weight: 640; line-height: 0.95; letter-spacing: -0.03em; color: #6b6484; transition: color 0.6s; }
+  .phase:has(.is-past) h3 { color: var(--color-text); }
+  .phase:has(.is-now) h3 { color: var(--color-brand-deep); }
+  .phase ol { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: 0.55rem; }
+  /* `.step` is a span that the script replaces with a button of the same size. */
+  .phase :global(.step) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 550; text-align: left; color: var(--color-muted); transition: color 0.5s; }
+  .phase :global(button.step) { cursor: pointer; }
+  .phase .is-past :global(.step) { color: var(--color-text); }
+  .phase .is-now :global(.step) { color: var(--color-brand-deep); }
+  .plain li { font-weight: 550; }
+
+  @media (min-width: 64rem) {
+    .journey { grid-template-columns: 7fr 5fr; gap: 1.5rem 5rem; align-items: center; margin-top: 2.5rem; }
+    .journey-plane { max-width: 37rem; margin-inline: auto; }
+    .replay { right: calc((100% - min(100%, 37rem)) / 2 - 4px); }
+  }
+  @media (max-width: 63.98rem) { .journey-fig { max-width: 560px; } }
+  @media (max-width: 39.98rem) {
+    /* On a phone the drawing stays in view while the names pass beneath it. */
+    .journey-fig { position: sticky; top: 72px; z-index: 2; background: var(--color-paper); padding-block: 0.25rem 0.75rem; }
+    .replay { bottom: calc(1.4rem - 22px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phase h3, .phase :global(.step) { transition: none; }
+  }
+</style>
