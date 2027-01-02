@@ -120,7 +120,15 @@ From `lg` up, the ribbon SVG is placed in a percentage box inside the hero (`top
 
 ## Product pages
 
-`src/pages/attractions/[slug].astro` gives every product page, now and in future, the Motion Theatre page's composition (owner, 25 Dec 2026): category and name beside the summary and "Email about this attraction" · the main visual · what guests experience beside the record's facts · room layout and further drawings · related · Photographs & Videos · enquiry. The opening has no buttons and there is no Specifications section; specifications stay on the records. Only the visual, and sections with their own content, differ by product.
+`src/pages/attractions/[slug].astro` gives every product page, now and in future, one composition: "On its ground" (owner, 2 Jan 2027; it replaces the layout of 25 Dec 2026).
+
+- **Opening**: category and name (columns 1–8), summary and "Email about this attraction" (9–12), then the main visual, all on the figure's own background colour, edge to edge. The figure has no frame; its controls sit on the page below.
+- **Experience**: what guests experience in large type (1–7); the record's facts and the room layout note beside it (9–12).
+- **Then**: further drawings · installed at · related (`MoreAttractions.astro`) · Photographs & Videos · enquiry (`<EnquiryClose compact />`: smaller, without the ribbon).
+
+The opening has no buttons and there is no Specifications section; specifications stay on the records. Only the ground, the visual, and sections with their own content, differ by product.
+
+**Grounds** (`src/config/attraction-grounds.ts`): one colour per product page and per illusion, read from the edge of its render. `dark` turns the text light; `blend` fades the edges of a pale studio backdrop into the ground (never over the Infinity Tunnel's inside view). A new attraction needs an entry; `tests/attraction-grounds.test.ts` checks that it exists and that text on it reaches 4.5:1. Styles are in `src/styles/attraction.css`, which also overrides the viewers' outer frame; the viewer components themselves are unchanged.
 
 ## Grouped attraction pages
 
@@ -128,7 +136,7 @@ Two pages present seven illusions together (owner, 27 Dec 2026). They are not pr
 
 - **Authored once** in `src/config/attraction-groups.ts`: slug, name, category, summary and members in display order. The attractions' own names and text stay on their records.
 - **Resolver**: `groups`; each member gets `destination: 'group'` and `href: /attractions/{group}/#{slug}`, so every link follows. A group slug cannot be used by an attraction.
-- **Page** (`AttractionGroupPage.astro`): category, name, summary and "Email about these attractions"; the attractions' names as anchors; one section per attraction (owner, 29 Dec 2026): name, summary, what guests experience and "Email about {name}" · its 3D figure; other Illusion Experiences; one Photos section for the whole page; enquiry. No photographs or drawings between the attractions (the records keep their drawings, unused here). The photographs share one height at their own proportions, in one row from 1024 px. `photoCopies` (same config file) lists second files of a photograph already shown.
+- **Page** (`AttractionGroupPage.astro`): category, name, summary and "Email about these attractions"; the attractions' names as anchors; one band per attraction (owner, 29 Dec 2026 and 2 Jan 2027), on its figure's own ground: name, summary, what guests experience and "Email about {name}" at the left · its 3D figure at the right, running to the window's edge (stacked below 1024 px); other Illusion Experiences; one Photos section for the whole page; enquiry. No photographs or drawings between the attractions (the records keep their drawings, unused here). The photographs share one height at their own proportions, in one row from 1024 px. `photoCopies` (same config file) lists second files of a photograph already shown.
 - **Listings** (`GroupEntry.astro`): the catalogue and the category page show each group as one entry with a picture of every member: presentation pictures on the catalogue, photographs on the category page.
 - **Redirects**: old addresses of the seven lead to their sections (`inGroup` in `src/config/redirects.ts`).
 
@@ -227,6 +235,16 @@ For another attraction: build a light pack whose shapes and picture layout match
 `HeroScene.astro` places the approved Motion Theatre artwork (one transparent picture, `src/assets/hero/`) in the hero. From 1024 px it is absolutely positioned on the right, in front of the curve; it does not affect the panel's height. Below 1280 px it keeps to the bottom so the audience stays clear of the tagline; from 1280 px it is vertically centred. Below 1024 px a separate mobile picture is stacked under the button.
 
 With a mouse, `motion.ts` turns the whole picture as **one rigid plane** (at most 2.6° left/right, 1.8° up/down, 6 px of drift) and eases it back to rest when the pointer leaves. The pivot is the audience (`transform-origin: 20% 74%`), so the screen and T-Rex travel furthest without being separated. Never transform people, seats, screen or dinosaur individually. It does not run on touch, below 1024 px or under reduced motion, and the text is never transformed.
+
+## Homepage interactions
+
+Owner, 2 Jan 2027. `src/scripts/home-motion.ts` runs on Home only, without a library.
+
+- **Category rows** (`components/home/CategoryRows.astro`): the row under a mouse, or focused by keyboard, lifts as one sheet and tilts up to 3.4°. The `li` never moves, so nothing shifts and the ring, hairline and hit area stay put; only `.face` inside it is transformed. Never transform the `h3`: it would shrink the link's full-row hit area. A family without a page does not react. Below 640 px and on touch the rows are plain and tint when pressed.
+- **The room drawing** (`ProjectJourney.astro`, `RoomDrawing.astro`): one timeline (owner, 2 Jan 2027, replacing hover and scroll states). Time is a single number, 0 (bare grid) to 6 (finished room), one unit per stage; every part of the drawing and the three phase rules are functions of it (`score` in the script), so they cannot fall out of step. It plays once, about 8 seconds, when 45% of the drawing is on screen, and waits while it is out of view. The round button beside the caption pauses and resumes it, and afterwards replays it from the beginning (the drawing clears first); it is not there without script or under reduced motion. There is one clock, so nothing can overlap. It does not scrub with the scroll and the mouse has no part in it. Pressing a stage name travels to that stage through everything between; out of sight, the room goes back to finished. On phones the drawing stays under the header while the names pass. With any number of stages other than six, the finished room and a plain list show.
+- To change the choreography, edit `score`: each part's keys must have settled at whole numbers, because those are the moments a visitor can stop at.
+- The markup is the finished state. Without script nothing is hidden and the stage names are text (the script turns them into buttons). Under reduced motion the rows change light and colour only, and the drawing starts finished.
+- Links to `#how-we-work` and `#engineering` appear only when the Turnkey page has those sections (same conditions in `src/pages/index.astro`).
 
 ## Office map
 

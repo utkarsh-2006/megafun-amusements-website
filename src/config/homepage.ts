@@ -51,6 +51,8 @@ export const homepage = {
         categories: ['immersive-theatres'],
       },
       {
+        // Not shown on Home (owner, 2 Jan 2027); the approved text is kept.
+        onHome: false,
         title: 'Motion-Based Attractions',
         text: {
           text: "Hydraulic motion platforms, flying theatres and advanced motion simulation systems that create engaging, dynamic experiences.",
@@ -76,13 +78,25 @@ export const homepage = {
 
   engineering: {
     heading: 'Engineering Expertise & Innovation',
-    body: [
-      {
-        text: "Engineering and product development are central to our approach to amusement attraction manufacturing. Our in-house technical capabilities encompass hydraulics, pneumatics, mechatronics, electronics, automation, control systems and animatronics.",
+    /** Shown, with the disciplines as a list. */
+    intro: {
+      text: "Engineering and product development are central to our approach to amusement attraction manufacturing.",
+      verified: true,
+      visitor: "Engineering and product development are central to how we approach amusement attractions, which bring together movement, audiovisual effects and interactive elements.",
+      claims: [{ phrase: "attraction manufacturing", question: "C1" }],
+    },
+    /** One claim: if `lead` is ever reopened, the whole list is withheld with it. */
+    disciplines: {
+      lead: {
+        text: "Our in-house technical capabilities encompass",
         verified: true,
-        visitor: "Engineering and product development are central to how we approach amusement attractions, which bring together movement, audiovisual effects and interactive elements.",
-        claims: [{ phrase: "in-house technical capabilities", question: "C5" }, { phrase: "hydraulics, pneumatics, mechatronics", question: "C5" }, { phrase: "attraction manufacturing", question: "C1" }],
+        visitor: null,
+        claims: [{ phrase: "in-house technical capabilities", question: "C5" }],
       },
+      items: ['Hydraulics', 'Pneumatics', 'Mechatronics', 'Electronics', 'Automation', 'Control systems', 'Animatronics'],
+    },
+    /** Approved, but no longer shown on Home (owner, 2 Jan 2027). Kept here; not on any other page either. */
+    notShown: [
       {
         text: "Bringing these disciplines together allows us to develop attractions that integrate mechanical movement, electronic control systems, audiovisual effects and interactive elements.",
         verified: true,
@@ -100,6 +114,7 @@ export const homepage = {
 
   turnkey: {
     heading: 'Complete Turnkey Amusement Solutions',
+    /** Home shows the first paragraph only (owner, 2 Jan 2027); the second is kept, not displayed. */
     body: [
       'Mega Fun Amusements supports amusement projects across the complete delivery journey, from initial concept development and attraction selection to design, engineering, manufacturing, installation, testing and commissioning.',
       'We work with customers to understand their available space, intended audience, operational requirements and project objectives, helping them identify suitable attractions and develop entertainment environments around their needs.',

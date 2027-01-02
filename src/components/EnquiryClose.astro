@@ -16,6 +16,8 @@ interface Props {
   item?: string;
   /** Primary CTA label */
   cta?: string;
+  /** Shorter closing for attraction pages: smaller than the page's own title, and without the ribbon, which has no clear space there. */
+  compact?: boolean;
 }
 const {
   title = 'Have a venue or project in mind?',
@@ -23,27 +25,30 @@ const {
   source,
   item,
   cta = 'Discuss a Project',
+  compact = false,
 } = Astro.props;
 ---
 
 <section class="px-3 pb-3 sm:px-4 sm:pb-4" aria-labelledby="enquiry-close">
   <div class="stage on-dark">
-    <Ribbon class="pointer-events-none absolute -right-40 -bottom-24 w-[900px] max-w-none text-white/60 opacity-70 sm:-right-24 lg:w-[1100px]" id="close-ribbon" />
-    <div class="wrap relative grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
-      <div class="lg:col-span-7" data-reveal>
-        <p class="meta">Start a conversation</p>
-        <h2 id="enquiry-close" class="t-display mt-5 max-w-[16ch]">{title}</h2>
-        <p class="t-lead mt-6 max-w-[48ch] text-on-dark-muted">{lead}</p>
-        <div class="mt-10 flex flex-wrap gap-3">
-          <a href={contactHref({ intent: 'project', source, item })} class="btn btn-light" data-track="project_cta_click" data-track-source={source} data-track-item={item}>
-            {cta} <ArrowRight class="arrow" aria-hidden="true" />
-          </a>
-          <a href={`tel:${publicContact.phone.tel}`} class="btn btn-ghost-dark" data-track="phone_click" data-track-source={source}>
-            <Phone aria-hidden="true" /> {publicContact.phone.display}
-          </a>
+    {!compact && <Ribbon class="pointer-events-none absolute -right-40 -bottom-24 w-[900px] max-w-none text-white/60 opacity-70 sm:-right-24 lg:w-[1100px]" id="close-ribbon" />}
+    <div class:list={['wrap relative grid', compact ? 'gap-10 py-14 lg:gap-14 lg:py-20' : 'gap-12 py-20 lg:grid-cols-12 lg:py-28']}>
+      <div class:list={compact ? 'lg:grid lg:grid-cols-12 lg:gap-x-6' : 'lg:col-span-7'} data-reveal>
+        <p class:list={['meta', compact && 'lg:col-span-12']}>Start a conversation</p>
+        <h2 id="enquiry-close" class:list={compact ? 'mt-3 max-w-[15ch] text-[clamp(2.2rem,1.3rem+3.2vw,4rem)] leading-[0.98] font-[650] tracking-[-0.035em] lg:col-span-7 lg:mt-4' : 't-display mt-5 max-w-[16ch]'}>{title}</h2>
+        <div class:list={[compact && 'lg:col-span-5 lg:mt-6']}>
+          <p class:list={['text-on-dark-muted', compact ? 'mt-5 leading-[1.6] lg:mt-0' : 't-lead mt-6 max-w-[48ch]']}>{lead}</p>
+          <div class:list={['flex flex-wrap gap-3', compact ? 'mt-8' : 'mt-10']}>
+            <a href={contactHref({ intent: 'project', source, item })} class="btn btn-light" data-track="project_cta_click" data-track-source={source} data-track-item={item}>
+              {cta} <ArrowRight class="arrow" aria-hidden="true" />
+            </a>
+            <a href={`tel:${publicContact.phone.tel}`} class="btn btn-ghost-dark" data-track="phone_click" data-track-source={source}>
+              <Phone aria-hidden="true" /> {publicContact.phone.display}
+            </a>
+          </div>
         </div>
       </div>
-      <ul class="grid gap-3 self-end lg:col-span-5" data-reveal>
+      <ul class:list={['grid gap-3', compact ? 'lg:grid-cols-[1fr_1fr_auto] lg:items-center' : 'self-end lg:col-span-5']} data-reveal>
         <li>
           <a href={contactHref({ intent: 'service', source })} class="group flex items-center gap-4 rounded-2xl border border-white/15 bg-white/[0.04] p-5 transition-colors hover:border-white/40 hover:bg-white/[0.07]">
             <Wrench class="size-5 shrink-0 text-blue-300" aria-hidden="true" />

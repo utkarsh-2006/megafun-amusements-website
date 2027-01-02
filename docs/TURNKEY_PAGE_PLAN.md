@@ -83,3 +83,17 @@ The owner judged the first build too ordinary. Each section now composes the gri
   - Below 1280px the order is heading → film → list.
   - Capability records stay reviewer-only until confirmed. The local clips and product-page videos are untouched.
 - **Surfaces:** paper (intro, Spatial Planning, with a white sheet) → white band (How We Work) → paper (Engineering) → the ink enquiry. Only one dark panel remains: the enquiry.
+
+## Revision 3 (owner's selection, 31 Dec 2026)
+
+The three sections between the introduction and the enquiry follow the approved design explorations. It replaces the Revision 2 layouts of these sections; copy, drawing and film are unchanged.
+
+- **Spatial Planning** ("Page B"): heading on columns 1-6, body on 7-12. From 1200px the drawing sits on columns 1-9 and the four considerations on 10-12, ruled to exactly the drawing's height. Below that the considerations follow the drawing, in two columns from 640px.
+- **How We Work** ("Page A", `PhaseBands.astro`, replacing `StageRibbon.astro`): heading and lead on white, then Plan, Develop and Deliver as three full-width bands deepening to brand violet.
+- **Engineering & Manufacturing** ("Page B"): heading on columns 1-6, text on 7-12. From 1024px the film sits on columns 1-9 and "Seen in the film" on 10-12 at the film's height, with the caption below.
+- **Motion** (owner, 1 Jan 2027, "Recommended" direction): this page only, in `src/scripts/turnkey-motion.ts` with its styles beside the markup. No library and no frame loop; the site-wide `motion.ts` is unchanged. At rest the page is identical to the static design.
+  - *How We Work:* the strip under a mouse lifts 3 to 11px as one rigid surface, words included, and tilts up to 6° about its horizontal axis. The edge nearer the pointer comes up. It throws shade on its neighbours, which give way by 2px. Strip boxes never move, so nothing shifts.
+  - *Spatial Planning:* once the picture has loaded and is on screen, the plan inset appears, then the building (about 1.3s, once). The overlay is then removed and only the original picture remains. Its regions are set as percentages in `.sheet` (`turnkey-engineering/index.astro`): **if the drawing is redrawn, check them.**
+  - *Film:* the picture leans up to 5px with the mouse at 102%, and the play button presses in.
+  - *Seen in the film:* a 7% violet tint on hover or keyboard focus.
+  - Touch gets no pointer effects. Reduced motion keeps only the light, shade and tint. Without JavaScript the page is the static design.

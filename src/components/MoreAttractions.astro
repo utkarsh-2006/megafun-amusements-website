@@ -1,0 +1,23 @@
+---
+/** "More {category}": the heading beside the names and one-line summaries of related pages (product and grouped pages). */
+interface Props {
+  id: string;
+  title: string;
+  items: { name: string; href: string; text: string }[];
+}
+const { id, title, items } = Astro.props;
+---
+
+<section class="at-more" aria-labelledby={id}>
+  <div class="wrap at-grid">
+    <h2 id={id} data-reveal>{title}</h2>
+    <ul data-reveal>
+      {items.map((m) => (
+        <li>
+          <h3><a href={m.href}>{m.name}</a></h3>
+          <p>{m.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
